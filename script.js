@@ -204,7 +204,7 @@ function initCountdown() {
         if (adesso >= CURRENT_MATCHDAY_START && adesso <= CURRENT_MATCHDAY_END) {
             document.querySelectorAll(".countdown-timer").forEach(el => el.innerHTML = `<span style='color:var(--accent-red); font-size:15px; font-weight:900;'>🔒 G${ACTIVE_MATCHDAY} IN CORSO (BLOCCATO)</span>`);
             const textEl = document.getElementById("welcome-deadline-text");
-            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Torna al termine dell'ultimo match.`;
+            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Il mercato riaprirà al termine dell'ultimo match.`;
             return;
         }
 
@@ -524,7 +524,7 @@ function updateHomeStatusBannerState() {
     } else {
         banner.className = "home-status-banner ready";
         icon.className = "fa-solid fa-trophy";
-        text.innerText = `Voti aggiornati! Guarda i risultati della giornata ${ultimaGiornataVoti}`;
+        text.innerText = `Voti aggiornati per la giornata ${ultimaGiornataVoti}! Guarda i risultati delle tue squadre`;
     }
 }
 
@@ -568,7 +568,7 @@ function renderWelcomeScreen() {
     if (!isMarketOpen()) {
         document.getElementById("new-team-creation-area").style.display = "none";
         document.getElementById("tokens-exhausted-msg").style.display = "block";
-        document.getElementById("tokens-exhausted-msg").innerText = "🔒 Non è più possibile creare o modificare rose per questo turno.";
+        document.getElementById("tokens-exhausted-msg").innerText = "🔒 Il mercato è chiuso. Non è più possibile creare o modificare rose per questo turno.";
     } else if (gettoniRimasti <= 0) {
         document.getElementById("new-team-creation-area").style.display = "none";
         document.getElementById("tokens-exhausted-msg").style.display = "block";
@@ -683,7 +683,7 @@ async function apriSchermataClassifica(giornata) {
         const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
         document.getElementById("classifica-heading-text").innerText = esistonoVotiGiornata
             ? `Classifica della giornata n°${giornata}`
-            : `Squadre iscritte – Gior. n°${giornata}`;
+            : `Squadre iscritte – Giornata n°${giornata}`;
 
         if (tutteSquadreLega.length === 0) {
             tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nessuna squadra iscritta per la giornata n°${giornata}.</td></tr>`;

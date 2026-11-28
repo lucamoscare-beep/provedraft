@@ -2862,58 +2862,15 @@ h1, h2, h3, h4 { margin: 0 0 10px 0; font-weight: 700; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
 }
 
-/* Su mobile il 3° tile (Missioni) si estende su tutta la larghezza per bilanciare la griglia */
-@media (max-width: 767px) {
-    .home-quick-grid .quick-nav-tile:nth-child(3) {
-        grid-column: 1 / -1;
-    }
-}
-
-/* Su tablet/desktop 3 colonne allineate */
 @media (min-width: 768px) {
     .home-quick-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
-/* Pulsante largo in basso per il Test Draft */
-.home-test-footer {
-    margin-top: 6px;
-    margin-bottom: 24px;
-}
-
-.btn-home-test-wide {
-    width: 100%;
-    min-height: 48px;
-    padding: 13px 18px;
-    border-radius: 12px;
-    border: 1.5px dashed rgba(167, 139, 250, 0.7);
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(79, 70, 229, 0.16));
-    color: #e9d5ff;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    box-shadow: 0 4px 16px rgba(109, 40, 217, 0.25);
-    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-.btn-home-test-wide:hover,
-.btn-home-test-wide:active {
-    transform: translateY(-2px);
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(79, 70, 229, 0.26));
-    border-color: #c4b5fd;
-    color: #ffffff;
-}
 .quick-nav-tile {
     display: flex;
     align-items: center;
