@@ -522,9 +522,10 @@ function updateHomeStatusBannerState() {
     } else {
         banner.className = "home-status-banner ready";
         icon.className = "fa-solid fa-trophy";
-        text.innerText = `Voti aggiornati per la giornata ${ultimaGiornataVoti}! Guarda i risultati delle tue squadre`;
+        text.innerHTML = `Voti giornata ${ultimaGiornataVoti} disponibili! <span>Guarda la classifica <i class="fa-solid fa-chevron-right"></i></span>`;
     }
 }
+
 
 function apriSchermataRegolamento() {
     const welcomeEl = document.getElementById("welcome-screen");
