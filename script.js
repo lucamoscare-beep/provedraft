@@ -71,6 +71,34 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
+// Helper per nascondere tutte le schermate principali
+function nascondiTutteLeSchermate() {
+    const ids = [
+        "welcome-screen",
+        "main-app",
+        "recap-screen",
+        "classifica-screen",
+        "profilo-screen",
+        "missioni-screen",
+        "admin-screen"
+    ];
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+}
+
+// Evidenzia la voce attiva nel footer globale
+function setActiveFooterNav(activeId) {
+    document.querySelectorAll(".footer-nav-btn").forEach(btn => {
+        btn.classList.remove("is-active");
+    });
+    if (activeId) {
+        const target = document.getElementById(activeId);
+        if (target) target.classList.add("is-active");
+    }
+}
+
 // Funzione di utilità per attivare il marquee solo se il testo è più lungo del contenitore
 function initMarquee(el, isInline = false) {
     if (!el) return;
@@ -333,8 +361,10 @@ async function handleRegister(e) {
 
         const modal = document.getElementById('auth-modal');
         const globalHeader = document.getElementById('global-header-bar');
+        const globalFooter = document.getElementById('global-footer-bar');
         if (modal) modal.style.display = 'none';
         if (globalHeader) globalHeader.style.display = 'flex';
+        if (globalFooter) globalFooter.style.display = 'block';
 
         mostraNotifica("Registrazione Completata", `Registrazione completata! Benvenuto, <strong>${username}</strong>.`, "success");
     } catch (err) {
@@ -357,11 +387,13 @@ async function handleLogin(e) {
 auth.onAuthStateChanged(async (user) => {
     const modal = document.getElementById('auth-modal');
     const globalHeader = document.getElementById('global-header-bar');
+    const globalFooter = document.getElementById('global-footer-bar');
 
     if (user) {
         currentUser = user;
         if (modal) modal.style.display = 'none';
         if (globalHeader) globalHeader.style.display = 'flex';
+        if (globalFooter) globalFooter.style.display = 'block';
 
         let displayUsername = getRealUsername(null, user);
         try {
@@ -392,6 +424,7 @@ auth.onAuthStateChanged(async (user) => {
         currentUser = null;
         if (modal) modal.style.display = 'flex';
         if (globalHeader) globalHeader.style.display = 'none';
+        if (globalFooter) globalFooter.style.display = 'none';
     }
 });
 
@@ -512,8 +545,9 @@ function updateHomeStatusBannerState() {
     const text = document.getElementById("home-status-text");
     const ultimaGiornataVoti = getUltimaGiornataConVoti();
 
-    container.style.display = "block";
+    if (!container || !banner || !icon || !text) return;
 
+    container.style.display = "block";
     banner.style.cursor = "pointer";
     banner.onclick = () => apriSchermataClassifica(ultimaGiornataVoti);
 
@@ -529,6 +563,13 @@ function updateHomeStatusBannerState() {
 }
 
 function vaiARegoleGuida() {
+    const welcomeScreen = document.getElementById("welcome-screen");
+    if (welcomeScreen && welcomeScreen.style.display === "none") {
+        nascondiTutteLeSchermate();
+        welcomeScreen.style.display = "block";
+    }
+    setActiveFooterNav("footer-nav-regolamento");
+
     const boxino = document.getElementById("istruzioni-4-passi-boxino");
     if (!boxino) return;
 
@@ -553,12 +594,9 @@ function chiudiRegoleGuida() {
 
 function renderWelcomeScreen() {
     chiudiRegoleGuida();
+    nascondiTutteLeSchermate();
     document.getElementById("welcome-screen").style.display = "block";
-    document.getElementById("main-app").style.display = "none";
-    document.getElementById("recap-screen").style.display = "none";
-    document.getElementById("classifica-screen").style.display = "none";
-    document.getElementById("profilo-screen").style.display = "none";
-    document.getElementById("admin-screen").style.display = "none";
+    setActiveFooterNav(null);
 
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
 
@@ -635,12 +673,9 @@ async function apriSchermataClassifica(giornata) {
     }
     currentSelectedMatchday = giornata;
 
-    document.getElementById("welcome-screen").style.display = "none";
-    document.getElementById("main-app").style.display = "none";
-    document.getElementById("recap-screen").style.display = "none";
-    document.getElementById("profilo-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("classifica-screen").style.display = "block";
-    document.getElementById("admin-screen").style.display = "none";
+    setActiveFooterNav("footer-nav-classifiche");
 
     renderMatchdayPills(giornata);
 
@@ -809,18 +844,19 @@ async function apriSchermataClassifica(giornata) {
     }
 }
 
+// ==========================================
+// PAGINA SEPARATA: STATISTICHE GIOCATORE
+// ==========================================
+
 async function apriProfiloUtente(targetUserId) {
     if (!targetUserId && currentUser) targetUserId = currentUser.uid;
     if (!targetUserId) return;
 
     isViewingOwnProfile = (currentUser && targetUserId === currentUser.uid);
 
-    document.getElementById("welcome-screen").style.display = "none";
-    document.getElementById("main-app").style.display = "none";
-    document.getElementById("recap-screen").style.display = "none";
-    document.getElementById("classifica-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("profilo-screen").style.display = "block";
-    document.getElementById("admin-screen").style.display = "none";
+    setActiveFooterNav("footer-nav-statistiche");
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -834,7 +870,7 @@ async function apriProfiloUtente(targetUserId) {
 
         const uData = userDoc.data();
         const username = getRealUsername(uData, null);
-        document.getElementById("profilo-username-title").innerText = `Profilo di ${username}`;
+        document.getElementById("profilo-username-title").innerText = `Statistiche di ${username}`;
 
         const profImg = document.getElementById("profilo-avatar-img");
         const cameraOverlay = document.querySelector("#profilo-screen .profilo-header .fa-camera")?.parentElement;
@@ -1014,12 +1050,51 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-podi-argento").innerText = argenti;
         document.getElementById("stat-podi-bronzo").innerText = bronzi;
 
-        renderizzaTraguardi(uData);
-
     } catch (err) {
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
         tornaAllaHome();
     }
+}
+
+// ==========================================
+// PAGINA SEPARATA: MISSIONI & TRAGUARDI
+// ==========================================
+
+async function apriSchermataMissioni(targetUserId) {
+    if (!targetUserId && currentUser) targetUserId = currentUser.uid;
+    if (!targetUserId) return;
+
+    nascondiTutteLeSchermate();
+    document.getElementById("missioni-screen").style.display = "block";
+    setActiveFooterNav("footer-nav-missioni");
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    try {
+        const userDoc = await db.collection("utenti").doc(targetUserId).get();
+        if (!userDoc.exists) {
+            mostraNotifica("Utente Non Trovato", "Impossibile trovare i dati delle missioni.", "error");
+            tornaAllaHome();
+            return;
+        }
+
+        const uData = userDoc.data();
+        const username = getRealUsername(uData, null);
+        const titleEl = document.getElementById("missioni-username-title");
+        if (titleEl) {
+            titleEl.innerHTML = `<i class="fa-solid fa-rocket"></i> Missioni di ${username}`;
+        }
+
+        renderizzaTraguardi(uData);
+    } catch (err) {
+        mostraNotifica("Errore Missioni", "Impossibile caricare le missioni.", "error");
+        tornaAllaHome();
+    }
+}
+
+async function vaiAMissioniProfilo() {
+    if (!currentUser) return;
+    await apriSchermataMissioni(currentUser.uid);
 }
 
 async function incrementaDraftTentatiCloud() {
@@ -1102,12 +1177,9 @@ async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata) {
 }
 
 function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ownerUserId = null) {
-    document.getElementById("welcome-screen").style.display = "none";
-    document.getElementById("main-app").style.display = "none";
-    document.getElementById("classifica-screen").style.display = "none";
-    document.getElementById("profilo-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("recap-screen").style.display = "block";
-    document.getElementById("admin-screen").style.display = "none";
+    setActiveFooterNav(sq && sq.isTest ? "footer-nav-allenati" : null);
 
     currentRecapSquadraObj = sq;
 
@@ -1134,7 +1206,7 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
         recapBadge.style.background = "rgba(139, 92, 246, 0.2)";
         recapBadge.style.borderColor = "#a78bfa";
         recapBadge.style.color = "#c4b5fd";
-        recapBadge.innerText = "🧪 TEST DRAFT (NON SALVATO)";
+        recapBadge.innerText = "🏋️ ALLENAMENTO (NON SALVATO SU FIREBASE)";
     } else {
         recapBadge.style.background = "rgba(16, 185, 129, 0.2)";
         recapBadge.style.borderColor = "var(--accent-neon-green)";
@@ -1253,6 +1325,7 @@ window.addEventListener("resize", () => {
 });
 
 function tornaAllaHome() {
+    isTestMode = false;
     const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
     if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "block";
 
@@ -1262,34 +1335,35 @@ function tornaAllaHome() {
     renderWelcomeScreen();
 }
 
+// ALLENATI: draft di allenamento senza alcun salvataggio su Firebase
 function avviaTestDraft() {
     if (customPlayersList.length < 24) {
         mostraNotifica("Lista Giocatori Non Pronta", "Caricamento giocatori in corso o file <strong>giocatori.xlsx</strong> non valido.", "warning");
         return;
     }
 
-    incrementaDraftTentatiCloud();
     isTestMode = true;
-    tempNomeSquadra = "🧪 Squadra Test Draft";
+    tempNomeSquadra = "🏋️ Allenamento Draft";
 
     document.getElementById("draft-panel").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <div>
-                <h2>Scegli il tuo giocatore (Test)</h2>
-                <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>
+                <h2>Allenati • Scegli il tuo giocatore</h2>
+                <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda • Non verrà salvato su Firebase</span>
             </div>
-            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia Test</button>
+            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
         </div>
         <div id="players" class="players-container"></div>
     `;
 
-    document.getElementById("btn-conferma-formazione").innerHTML = `<i class="fa-solid fa-vials"></i> Termina Test e Visualizza Recap`;
+    document.getElementById("btn-conferma-formazione").innerHTML = `<i class="fa-solid fa-dumbbell"></i> Termina Allenamento e Vedi Recap`;
 
     resetDraftState();
 
-    document.getElementById("welcome-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("main-app").style.display = "flex";
-    document.getElementById("current-draft-team-title").innerText = `Rosa Test: ${tempNomeSquadra}`;
+    document.getElementById("current-draft-team-title").innerText = `Rosa Allenamento (Nessun salvataggio)`;
+    setActiveFooterNav("footer-nav-allenati");
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     nextPick();
@@ -1343,9 +1417,10 @@ async function preparaEAvviaDraft() {
 
     resetDraftState();
 
-    document.getElementById("welcome-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("main-app").style.display = "flex";
     document.getElementById("current-draft-team-title").innerText = `Rosa: ${tempNomeSquadra} (Giornata ${ACTIVE_MATCHDAY})`;
+    setActiveFooterNav(null);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     nextPick();
@@ -1379,22 +1454,29 @@ function resetDraftState() {
 
 async function annullaERicominciaDraft() {
     const ok = await mostraConferma(
-        "Ricomincia Draft",
-        "Vuoi davvero ricominciare il draft? I giocatori selezionati verranno azzerati.",
+        isTestMode ? "Ricomincia Allenamento" : "Ricomincia Draft",
+        isTestMode
+            ? "Vuoi ricominciare il draft di allenamento? I giocatori selezionati verranno azzerati."
+            : "Vuoi davvero ricominciare il draft? I giocatori selezionati verranno azzerati.",
         "warning",
         "Sì, ricomincia",
         "No"
     );
     if (ok) {
-        incrementaDraftTentatiCloud();
-        const titleHtml = isTestMode ? '<h2>Scegli il tuo giocatore (Test)</h2>' : '<h2>Scegli il tuo giocatore</h2>';
-        const btnText = isTestMode ? 'Ricomincia Test' : 'Ricomincia Draft';
+        if (!isTestMode) {
+            incrementaDraftTentatiCloud();
+        }
+        const titleHtml = isTestMode ? '<h2>Allenati • Scegli il tuo giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
+        const subHtml = isTestMode
+            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda • Non verrà salvato su Firebase</span>'
+            : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>';
+        const btnText = 'Ricomincia';
 
         document.getElementById("draft-panel").innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <div>
                     ${titleHtml}
-                    <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>
+                    ${subHtml}
                 </div>
                 <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> ${btnText}</button>
             </div>
@@ -1854,30 +1936,8 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     renderPanchinaGrafica();
 }
 
-function rimuoviSlotSelezionato(ruolo, targetType, indexTitolare = null) {
-    if (targetType === "campo" || targetType.startsWith("campo_indice_")) {
-        let idx = indexTitolare;
-        if (targetType.startsWith("campo_indice_")) {
-            idx = parseInt(targetType.replace("campo_indice_", ""));
-        }
-        let titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
-        if (idx !== null && !isNaN(idx) && titolariRuolo[idx]) {
-            schierati = schierati.filter(s => s.nome !== titolariRuolo[idx].nome);
-        }
-    } else {
-        let index = parseInt(targetType);
-        if (!isNaN(index) && riserveSelezionate[ruolo][index]) {
-            riserveSelezionate[ruolo].splice(index, 1);
-        }
-    }
-    chiudiModale();
-    ripristinaCampoTattico();
-    renderSlots();
-    renderPanchinaGrafica();
-}
-
 function showModuloSelection() {
-    const headerTitle = isTestMode ? `Test Draft Completato!` : `Draft Completato per ${tempNomeSquadra}!`;
+    const headerTitle = isTestMode ? `Allenamento Completato!` : `Draft Completato per ${tempNomeSquadra}!`;
     const moduliDisponibili = [
         { codice: "4-4-2", label: "Equilibrato", desc: "4 Dif • 4 Cen • 2 Att" },
         { codice: "4-3-3", label: "Offensivo", desc: "4 Dif • 3 Cen • 3 Att" },
@@ -2044,6 +2104,7 @@ async function confermaFormazioneDefinitiva() {
         return;
     }
 
+    // Modalità Allenamento: nessun salvataggio su Firebase
     if (isTestMode) {
         const squadraTestObj = {
             giornata: ACTIVE_MATCHDAY,
@@ -2057,7 +2118,7 @@ async function confermaFormazioneDefinitiva() {
             isTest: true
         };
 
-        let currentUsername = "Test User";
+        let currentUsername = "Allenatore";
         if (currentUser) {
             try {
                 const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
@@ -2511,35 +2572,7 @@ function aggiornaAvatarGrafica(url) {
 }
 
 // ==========================================
-// ROUTING RAPIDO DALLA HOME ALLE MISSIONI
-// ==========================================
-
-async function vaiAMissioniProfilo() {
-    if (!currentUser) return;
-
-    await apriProfiloUtente(currentUser.uid);
-
-    setTimeout(() => {
-        const targetSection = document.getElementById("badge-grid-container");
-        if (targetSection) {
-            targetSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-            const parentCard = targetSection.closest('.profilo-section-card') || targetSection.parentElement;
-            if (parentCard) {
-                parentCard.style.transition = "transform 0.3s, border-color 0.3s";
-                parentCard.style.borderColor = "#a78bfa";
-                parentCard.style.transform = "scale(1.02)";
-                setTimeout(() => {
-                    parentCard.style.transform = "scale(1)";
-                    parentCard.style.borderColor = "rgba(255,255,255,0.05)";
-                }, 600);
-            }
-        }
-    }, 150);
-}
-
-// ==========================================
-// GESTIONE TRAGUARDI (ALTA LEGGIBILITÀ)
+// GESTIONE TRAGUARDI (PAGINA MISSIONI)
 // ==========================================
 
 function renderizzaTraguardi(uData) {
@@ -2677,10 +2710,9 @@ function avviaModificaFormazioneSalvata() {
         colonnaSinistraDraft.style.display = "none";
     }
 
-    document.getElementById("welcome-screen").style.display = "none";
-    document.getElementById("recap-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("main-app").style.display = "flex";
-    document.getElementById("admin-screen").style.display = "none";
+    setActiveFooterNav(null);
 
     document.getElementById("current-draft-team-title").innerText = `Modifica Formazione: ${sq.nomeSquadra} (G${giornataSquadra})`;
 
@@ -2814,12 +2846,9 @@ async function apriPannelloAdmin() {
         return;
     }
 
-    document.getElementById("welcome-screen").style.display = "none";
-    document.getElementById("main-app").style.display = "none";
-    document.getElementById("recap-screen").style.display = "none";
-    document.getElementById("classifica-screen").style.display = "none";
-    document.getElementById("profilo-screen").style.display = "none";
+    nascondiTutteLeSchermate();
     document.getElementById("admin-screen").style.display = "block";
+    setActiveFooterNav(null);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     caricaStatisticheAdmin();

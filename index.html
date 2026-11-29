@@ -49,7 +49,7 @@
         </button>
 
         <!-- Badge Profilo Utente -->
-        <div class="user-badge" onclick="apriProfiloUtente(currentUser.uid)" title="Il tuo Profilo e Statistiche">
+        <div class="user-badge" onclick="apriProfiloUtente(currentUser.uid)" title="Le tue Statistiche e Profilo">
             <img id="user-avatar-navbar" src="" alt="Avatar" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: none;">
             <div class="user-icon-circle" id="user-icon-fallback">
                 <i class="fa-solid fa-user"></i>
@@ -59,14 +59,12 @@
 
         <!-- Pulsante Logout -->
         <button class="btn-logout" onclick="logout()" title="Disconnettiti">
-            <i class="fa-solid fa-right-from-bracket"></i> Esci
+            <i class="fa-solid fa-right-from-bracket"></i> <span class="logout-txt">Esci</span>
         </button>
     </div>
 </header>
 
 <!-- MODALE AUTENTICAZIONE -->
-
-<!-- SCHERMATA DI BENVENUTO E AUTENTICAZIONE - DRAFTXI -->
 <div id="auth-modal" class="auth-landing-overlay">
     <!-- Sfondo animato con luci da stadio -->
     <div class="stadium-glow glow-left"></div>
@@ -254,15 +252,15 @@
             <span>Bentornato Mister!</span>
         </div>
         <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="vaiARegoleGuida()">
-            <i class="fa-solid fa-circle-info"></i> Regole
+            <i class="fa-solid fa-book-open"></i> Regolamento
         </button>
     </div>
 
-    <!-- BOX ISTRUZIONI (Aperto solo su richiesta) -->
+    <!-- BOX ISTRUZIONI / REGOLAMENTO (Aperto su richiesta) -->
     <div id="istruzioni-4-passi-boxino" class="istruzioni-boxino" style="display: none;">
         <div class="istruzioni-boxino-header">
-            <span><i class="fa-solid fa-book-open"></i> Come funziona in 4 passi</span>
-            <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi istruzioni">
+            <span><i class="fa-solid fa-book-open"></i> Regolamento • Come funziona in 4 passi</span>
+            <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -379,45 +377,9 @@
             <p style="color:var(--text-muted); font-size:12px;">Nessuna squadra ancora creata per questo turno.</p>
         </div>
     </div>
-
-    <!-- 7. GRIGLIA RAPIDA NAVIGAZIONE (CLASSIFICA, STATISTICHE, MISSIONI, TEST) -->
-    <div class="home-quick-grid">
-        <button type="button" onclick="apriSchermataClassifica()" class="quick-nav-tile tile-gold">
-            <i class="fa-solid fa-ranking-star"></i>
-            <div>
-                <div class="tile-title">Classifica</div>
-                <div class="tile-sub">Risultati e podi</div>
-            </div>
-        </button>
-
-        <button type="button" onclick="apriProfiloUtente(currentUser.uid)" class="quick-nav-tile tile-blue">
-            <i class="fa-solid fa-id-badge"></i>
-            <div>
-                <div class="tile-title">Statistiche</div>
-                <div class="tile-sub">Record e storico</div>
-            </div>
-        </button>
-
-        <button type="button" onclick="vaiAMissioniProfilo()" class="quick-nav-tile tile-purple">
-            <i class="fa-solid fa-rocket"></i>
-            <div>
-                <div class="tile-title">Missioni</div>
-                <div class="tile-sub">Badge e traguardi</div>
-            </div>
-        </button>
-
-        <button type="button" onclick="avviaTestDraft()" class="quick-nav-tile tile-slate">
-            <i class="fa-solid fa-vials"></i>
-            <div>
-                <div class="tile-title">Test Draft</div>
-                <div class="tile-sub">Prova senza gettoni</div>
-            </div>
-        </button>
-    </div>
 </div>
 
 <!-- SCHERMATA BACKOFFICE ADMIN -->
-
 <div id="admin-screen" style="display: none;" class="screen-container">
     <div class="admin-header-box">
         <h2>🛠️ Pannello di Controllo Amministratore</h2>
@@ -440,9 +402,7 @@
         </button>
     </div>
 
-
-
- <!-- GRID STRUMENTI ADMIN -->
+    <!-- GRID STRUMENTI ADMIN -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
         
         <!-- CARD 1: RICALCOLO MASSIVO VOTI -->
@@ -503,8 +463,6 @@
     </div>
 </div>
 
-
-
 <!-- PAGINA CLASSIFICA -->
 <div id="classifica-screen">
     <div class="classifica-header">
@@ -517,9 +475,7 @@
         </button>
     </div>
 
-
-
-<!-- NOTA INFORMATIVA SPARTIACQUE BUDGET -->
+    <!-- NOTA INFORMATIVA SPARTIACQUE BUDGET -->
     <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
         <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
         <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Residuo</strong> più alto.</span>
@@ -553,12 +509,10 @@
     </div>
 </div>
 
-
-
-<!-- PAGINA PROFILO E STATISTICHE UTENTE (La bacheca traguardi vive SOLO qui dentro) -->
+<!-- PAGINA SEPARATA: STATISTICHE DEL GIOCATORE -->
 <div id="profilo-screen">
     <div class="profilo-header">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
             <div style="position: relative; cursor: pointer;" onclick="document.getElementById('input-file-avatar').click()" title="Cambia foto profilo">
                 <img id="profilo-avatar-img" src="https://via.placeholder.com/60" alt="Avatar" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue);">
                 <div style="position: absolute; bottom: 0; right: 0; background: var(--accent-blue); color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px;">
@@ -566,12 +520,14 @@
                 </div>
             </div>
             <div>
-                <h2 id="profilo-username-title" style="margin:0; font-size:18px;">Profilo Utente</h2>
-                <span style="font-size:11px; color:var(--text-muted);">Tocca la foto per caricarne una nuova</span>
+                <h2 id="profilo-username-title" style="margin:0; font-size:18px;">Statistiche Giocatore</h2>
+                <span id="upload-foto-label" style="font-size:11px; color:var(--text-muted);">Tocca la foto per caricarne una nuova</span>
             </div>
         </div>
         <input type="file" id="input-file-avatar" accept="image/jpeg, image/png, image/webp" style="display: none;" onchange="caricaNuovaFotoProfiloBase64(event)">
-        <button onclick="tornaAllaHome()" class="btn-action-primary">Torna alla Home</button>
+        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 16px; font-size:12px;">
+            <i class="fa-solid fa-house"></i> Torna alla Home
+        </button>
     </div>
 
     <div class="stats-grid">
@@ -639,18 +595,29 @@
             <div class="stat-val" id="stat-podi-bronzo">0</div>
         </div>
     </div>
+</div>
 
+<!-- PAGINA SEPARATA: MISSIONI & TRAGUARDI -->
+<div id="missioni-screen" style="display: none;">
+    <div class="profilo-header">
+        <div>
+            <h2 id="missioni-username-title" style="margin:0; font-size:18px; color: var(--accent-gold);">
+                <i class="fa-solid fa-rocket"></i> Missioni & Traguardi
+            </h2>
+            <span style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi e sblocca i badge del tuo account</span>
+        </div>
+        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 16px; font-size:12px;">
+            <i class="fa-solid fa-house"></i> Torna alla Home
+        </button>
+    </div>
 
- <!-- SEZIONE TRAGUARDI & MISSIONI (Visibile SOLO nella pagina utente) -->
-    <div class="profilo-section-card" style="margin-top: 20px; background: rgba(30, 41, 59, 0.7); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); width: 100%; box-sizing: border-box; margin-bottom: 30px;">
+    <div class="profilo-section-card" style="background: rgba(30, 41, 59, 0.7); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.08); width: 100%; box-sizing: border-box;">
         <h3 style="font-size: 15px; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-medal" style="color: var(--accent-gold);"></i> Traguardi & Missioni
+            <i class="fa-solid fa-medal" style="color: var(--accent-gold);"></i> Elenco Missioni
         </h3>
         <div id="badge-grid-container" style="display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box;"></div>
     </div>
 </div>
-
-
 
 <!-- PAGINA PRINCIPALE DEL DRAFT -->
 <div id="main-app">
@@ -713,7 +680,7 @@
             </div>
 
             <div class="panel section-panchina" id="panchina-panel-container" style="display: none;">
-                <h2><i class="fa-solid fa-couch" style="color: var(--accent-gold);"></i> Panchina <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(2 Riserve per Ruolo)</span>	</h2>
+                <h2><i class="fa-solid fa-couch" style="color: var(--accent-gold);"></i> Panchina <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(2 Riserve per Ruolo)</span></h2>
                 <div id="panchina-grafica" class="panchina-container"></div>
             </div>
         </div>
@@ -779,7 +746,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap: wrap;">
             
-            <!-- NUOVO PULSANTE MODIFICA FORMAZIONE (Visibile SOLO all'autore a mercato aperto) -->
+            <!-- PULSANTE MODIFICA FORMAZIONE (Visibile SOLO all'autore a mercato aperto) -->
             <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
@@ -817,6 +784,36 @@
     </div>
 </div>
 
+<!-- FOOTER GLOBALE RIPETUTO IN OGNI PAGINA -->
+<footer id="global-footer-bar" class="global-footer" style="display: none;">
+    <nav class="global-footer-nav" aria-label="Navigazione principale">
+        <button type="button" id="footer-nav-classifiche" onclick="apriSchermataClassifica()" class="footer-nav-btn footer-gold">
+            <i class="fa-solid fa-ranking-star"></i>
+            <span>Classifiche</span>
+        </button>
+
+        <button type="button" id="footer-nav-statistiche" onclick="apriProfiloUtente(currentUser ? currentUser.uid : null)" class="footer-nav-btn footer-blue">
+            <i class="fa-solid fa-chart-column"></i>
+            <span>Statistiche</span>
+        </button>
+
+        <button type="button" id="footer-nav-missioni" onclick="vaiAMissioniProfilo()" class="footer-nav-btn footer-purple">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Missioni</span>
+        </button>
+
+        <button type="button" id="footer-nav-regolamento" onclick="vaiARegoleGuida()" class="footer-nav-btn footer-green">
+            <i class="fa-solid fa-book-open"></i>
+            <span>Regolamento</span>
+        </button>
+
+        <button type="button" id="footer-nav-allenati" onclick="avviaTestDraft()" class="footer-nav-btn footer-gym">
+            <i class="fa-solid fa-dumbbell"></i>
+            <span>Allenati</span>
+        </button>
+    </nav>
+</footer>
+
 <!-- MODALE DI SERVIZIO PERSONALIZZATA DRAFTXI -->
 <div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
     <div id="custom-alert-box" class="custom-modal-card alert-type-info">
@@ -850,7 +847,6 @@
     </div>
 </div>
 
-
 <!-- SDK Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -858,7 +854,6 @@
 
 <!-- Collegamento al file JavaScript esterno -->
 <script src="script.js"></script>
-
 
 </body>
 </html>
