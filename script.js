@@ -689,7 +689,7 @@ async function apriSchermataClassifica(giornata) {
                     <td style="color:var(--text-muted); font-size:12px;">In attesa voti</td>
                     <td style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo} cr</td>
                     <td style="text-align:right;">
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     </td>
@@ -741,7 +741,7 @@ async function apriSchermataClassifica(giornata) {
                         <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
                         <div class="podium-score">${leaderCard.punteggio} pt</div>
                         ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     `;
@@ -767,7 +767,7 @@ async function apriSchermataClassifica(giornata) {
                 <td style="font-weight:900; color:var(--accent-neon-green); font-size:13px;">${item.punteggio} pt</td>
                 <td style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo} cr</td>
                 <td style="text-align:right;">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </td>
@@ -840,28 +840,81 @@ function ottieniListaTraguardi(uData) {
     ];
 }
 
+function applicaStileScudettoMissioni() {
+    if (document.getElementById("stile-scudetto-missioni")) return;
+    const style = document.createElement("style");
+    style.id = "stile-scudetto-missioni";
+    style.textContent = `
+        .scudetto-missione-wrap {
+            position: relative;
+            width: 46px;
+            height: 52px;
+            padding: 2px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: polygon(50% 0%, 96% 14%, 92% 62%, 50% 100%, 8% 62%, 4% 14%);
+            transition: transform 0.16s ease, filter 0.16s ease;
+        }
+        .scudetto-missione-wrap:hover,
+        .scudetto-missione-wrap.active {
+            transform: translateY(-2px) scale(1.06);
+            filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.35));
+        }
+        .scudetto-missione-inner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+            clip-path: polygon(50% 0%, 96% 14%, 92% 62%, 50% 100%, 8% 62%, 4% 14%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 function nascondiBoxinoMissioneProfilo() {
     const box = document.getElementById("profilo-missione-boxino");
     if (box) {
         box.style.display = "none";
+        box.dataset.activeId = "";
         box.innerHTML = "";
     }
+    document.querySelectorAll(".scudetto-missione-wrap.active").forEach(el => el.classList.remove("active"));
 }
 
-function mostraBoxinoMissioneProfilo(titolo, descrizione, colore) {
+function mostraBoxinoMissioneProfilo(id, titolo, descrizione, colore) {
     const box = document.getElementById("profilo-missione-boxino");
     if (!box) return;
     box.style.display = "block";
+    box.dataset.activeId = id;
     box.style.borderColor = colore || "var(--accent-neon-green)";
     box.innerHTML = `
         <div style="font-size:12px; font-weight:800; color:#ffffff;">${titolo}</div>
-        <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${descrizione}</div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:3px; line-height:1.35;">${descrizione}</div>
     `;
 }
 
 function renderizzaBadgeMissioniProfilo(uData) {
+    applicaStileScudettoMissioni();
+
     const profiloScreen = document.getElementById("profilo-screen");
     if (!profiloScreen) return;
+
+    profiloScreen.querySelectorAll("h2, h3, h4, .profilo-section-card").forEach(el => {
+        if (
+            el.id !== "profilo-missioni-completate-section" &&
+            el.textContent &&
+            el.textContent.toLowerCase().includes("badge missioni riuscite")
+        ) {
+            const card = el.closest(".profilo-section-card") || el;
+            card.remove();
+        }
+    });
 
     let sezione = document.getElementById("profilo-missioni-completate-section");
     if (!sezione) {
@@ -870,13 +923,16 @@ function renderizzaBadgeMissioniProfilo(uData) {
         sezione.className = "profilo-section-card";
         sezione.style.marginTop = "20px";
         sezione.innerHTML = `
-            <h3 style="color: var(--accent-neon-green); font-size: 15px; margin-bottom: 10px;">
-                Missioni Completate
+            <h3 style="color: var(--accent-neon-green); font-size: 15px; margin-bottom: 12px;">
+                Missioni completate
             </h3>
-            <div id="profilo-badge-riuscite-grid" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"></div>
-            <div id="profilo-missione-boxino" style="display: none; margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent-neon-green);"></div>
+            <div id="profilo-badge-riuscite-grid" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;"></div>
+            <div id="profilo-missione-boxino" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent-neon-green);"></div>
         `;
         profiloScreen.appendChild(sezione);
+    } else {
+        const titleEl = sezione.querySelector("h3");
+        if (titleEl) titleEl.textContent = "Missioni completate";
     }
 
     nascondiBoxinoMissioneProfilo();
@@ -895,36 +951,25 @@ function renderizzaBadgeMissioniProfilo(uData) {
     riusciti.forEach(t => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.title = `${t.titolo}: ${t.descrizione}`;
-        btn.style.width = "40px";
-        btn.style.height = "40px";
-        btn.style.borderRadius = "10px";
-        btn.style.background = "rgba(15, 23, 42, 0.85)";
-        btn.style.border = `1px solid ${t.colore}`;
-        btn.style.color = t.colore;
-        btn.style.fontSize = "17px";
-        btn.style.display = "inline-flex";
-        btn.style.alignItems = "center";
-        btn.style.justifyContent = "center";
-        btn.style.cursor = "pointer";
-        btn.innerHTML = `<i class="${t.icona}"></i>`;
+        btn.className = "scudetto-missione-wrap";
+        btn.style.background = t.colore || "var(--accent-neon-green)";
+        btn.setAttribute("aria-label", t.titolo);
+        btn.innerHTML = `
+            <span class="scudetto-missione-inner" style="color:${t.colore || 'var(--accent-neon-green)'};">
+                <i class="${t.icona}"></i>
+            </span>
+        `;
 
-        btn.addEventListener("mouseenter", () => {
-            mostraBoxinoMissioneProfilo(t.titolo, t.descrizione, t.colore);
-        });
-        btn.addEventListener("mouseleave", () => {
-            nascondiBoxinoMissioneProfilo();
-        });
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
             const box = document.getElementById("profilo-missione-boxino");
             const giaVisibile = box && box.style.display === "block" && box.dataset.activeId === t.id;
             if (giaVisibile) {
-                box.dataset.activeId = "";
                 nascondiBoxinoMissioneProfilo();
             } else {
-                if (box) box.dataset.activeId = t.id;
-                mostraBoxinoMissioneProfilo(t.titolo, t.descrizione, t.colore);
+                nascondiBoxinoMissioneProfilo();
+                btn.classList.add("active");
+                mostraBoxinoMissioneProfilo(t.id, t.titolo, t.descrizione, t.colore);
             }
         });
 
@@ -1801,7 +1846,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
         let paramType = targetType === "campo_indice" ? `campo_indice_${indexTitolare}` : targetType;
 
         cardHtml += `
-            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
+            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\'")}', '${ruolo}', '${paramType}')">
                 <div>
                     <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                     <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -1848,7 +1893,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
     } else {
         titolariRuolo.forEach(p => {
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -1860,7 +1905,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
 
         riserveRuolo.forEach((p, idx) => {
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
