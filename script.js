@@ -526,7 +526,6 @@ function updateHomeStatusBannerState() {
     }
 }
 
-
 function apriSchermataRegolamento() {
     const welcomeEl = document.getElementById("welcome-screen");
     const boxino = document.getElementById("istruzioni-4-passi-boxino");
@@ -782,6 +781,104 @@ async function apriSchermataClassifica(giornata) {
     }
 }
 
+function ottieniListaTraguardi(uData) {
+    const squadre = (uData && uData.squadre) ? uData.squadre : [];
+    const numSquadre = squadre.length;
+    const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
+
+    return [
+        {
+            id: "primo_scatto",
+            titolo: "Primo Scatto",
+            descrizione: "Carica la tua foto profilo personalizzata",
+            icona: "fa-solid fa-camera",
+            colore: "var(--accent-blue)",
+            sbloccato: haFoto,
+            attuale: haFoto ? 1 : 0,
+            target: 1
+        },
+        {
+            id: "squadre_50",
+            titolo: "Mister Esperto",
+            descrizione: "Crea e salva 50 squadre",
+            icona: "fa-solid fa-shield-halved",
+            colore: "#38bdf8",
+            sbloccato: numSquadre >= 50,
+            attuale: numSquadre,
+            target: 50
+        },
+        {
+            id: "squadre_100",
+            titolo: "Centurione",
+            descrizione: "Crea e salva 100 squadre",
+            icona: "fa-solid fa-trophy",
+            colore: "var(--accent-gold)",
+            sbloccato: numSquadre >= 100,
+            attuale: numSquadre,
+            target: 100
+        },
+        {
+            id: "squadre_500",
+            titolo: "Leggenda della Panchina",
+            descrizione: "Crea e salva 500 squadre",
+            icona: "fa-solid fa-crown",
+            colore: "#a78bfa",
+            sbloccato: numSquadre >= 500,
+            attuale: numSquadre,
+            target: 500
+        },
+        {
+            id: "squadre_1000",
+            titolo: "Mitico 1000",
+            descrizione: "Raggiungi quota 1000 squadre iscritte!",
+            icona: "fa-solid fa-fire-flame-curved",
+            colore: "#f43f5e",
+            sbloccato: numSquadre >= 1000,
+            attuale: numSquadre,
+            target: 1000
+        }
+    ];
+}
+
+function renderizzaBadgeMissioniProfilo(uData) {
+    const profiloScreen = document.getElementById("profilo-screen");
+    if (!profiloScreen) return;
+
+    let grid = document.getElementById("profilo-badge-riuscite-grid");
+    if (!grid) {
+        const sezione = document.createElement("div");
+        sezione.className = "profilo-section-card";
+        sezione.style.marginTop = "20px";
+        sezione.innerHTML = `
+            <h3 style="color: var(--accent-neon-green); font-size: 16px; margin-bottom: 12px;">
+                <i class="fa-solid fa-medal"></i> Badge Missioni Riuscite
+            </h3>
+            <div id="profilo-badge-riuscite-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px;"></div>
+        `;
+        profiloScreen.appendChild(sezione);
+        grid = document.getElementById("profilo-badge-riuscite-grid");
+    }
+
+    const riusciti = ottieniListaTraguardi(uData).filter(t => t.sbloccato);
+
+    if (riusciti.length === 0) {
+        grid.innerHTML = `<p style="margin:0; font-size:12px; color:var(--text-muted);">Nessun badge missione ancora sbloccato.</p>`;
+        return;
+    }
+
+    grid.innerHTML = riusciti.map(t => `
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid ${t.colore};">
+            <div style="width: 34px; height: 34px; min-width: 34px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; font-size: 15px; color: ${t.colore};">
+                <i class="${t.icona}"></i>
+            </div>
+            <div style="min-width: 0;">
+                <div style="font-size: 12px; font-weight: 800; color: #ffffff; line-height: 1.2;">${t.titolo}</div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">${t.descrizione}</div>
+            </div>
+        </div>
+    `).join("");
+}
+
 async function apriProfiloUtente(targetUserId) {
     if (!targetUserId && currentUser) targetUserId = currentUser.uid;
     if (!targetUserId) return;
@@ -812,7 +909,7 @@ async function apriProfiloUtente(targetUserId) {
         if (uData && uData.photoURL && uData.photoURL.trim() !== "") {
             if (profImg) profImg.src = uData.photoURL;
         } else {
-            if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
+            if (profImg) profImg.src = "https://via.placeholder.com/60";
         }
 
         if (isViewingOwnProfile) {
@@ -957,6 +1054,8 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-podi-oro").innerText = ori;
         document.getElementById("stat-podi-argento").innerText = argenti;
         document.getElementById("stat-podi-bronzo").innerText = bronzi;
+
+        renderizzaBadgeMissioniProfilo(uData);
     } catch (err) {
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
         tornaAllaHome();
@@ -2344,7 +2443,7 @@ function aggiornaAvatarGrafica(url) {
         }
         if (navIcon) navIcon.style.display = "none";
     } else {
-        if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
+        if (profImg) profImg.src = "https://via.placeholder.com/60";
         if (navImg) navImg.style.display = "none";
         if (navIcon) navIcon.style.display = "inline-block";
     }
@@ -2355,62 +2454,7 @@ function renderizzaTraguardi(uData) {
     if (!container) return;
     container.innerHTML = "";
 
-    const squadre = (uData && uData.squadre) ? uData.squadre : [];
-    const numSquadre = squadre.length;
-    const haFoto = uData && uData.photoURL && uData.photoURL.trim() !== "";
-
-    const listaTraguardi = [
-        {
-            id: "primo_scatto",
-            titolo: "Primo Scatto",
-            descrizione: "Carica la tua foto profilo personalizzata",
-            icona: "fa-solid fa-camera",
-            colore: "var(--accent-blue)",
-            sbloccato: haFoto,
-            attuale: haFoto ? 1 : 0,
-            target: 1
-        },
-        {
-            id: "squadre_50",
-            titolo: "Mister Esperto",
-            descrizione: "Crea e salva 50 squadre",
-            icona: "fa-solid fa-shield-halved",
-            colore: "#38bdf8",
-            sbloccato: numSquadre >= 50,
-            attuale: numSquadre,
-            target: 50
-        },
-        {
-            id: "squadre_100",
-            titolo: "Centurione",
-            descrizione: "Crea e salva 100 squadre",
-            icona: "fa-solid fa-trophy",
-            colore: "var(--accent-gold)",
-            sbloccato: numSquadre >= 100,
-            attuale: numSquadre,
-            target: 100
-        },
-        {
-            id: "squadre_500",
-            titolo: "Leggenda della Panchina",
-            descrizione: "Crea e salva 500 squadre",
-            icona: "fa-solid fa-crown",
-            colore: "#a78bfa",
-            sbloccato: numSquadre >= 500,
-            attuale: numSquadre,
-            target: 500
-        },
-        {
-            id: "squadre_1000",
-            titolo: "Mitico 1000",
-            descrizione: "Raggiungi quota 1000 squadre iscritte!",
-            icona: "fa-solid fa-fire-flame-curved",
-            colore: "#f43f5e",
-            sbloccato: numSquadre >= 1000,
-            attuale: numSquadre,
-            target: 1000
-        }
-    ];
+    const listaTraguardi = ottieniListaTraguardi(uData);
 
     listaTraguardi.forEach(t => {
         const item = document.createElement("div");
