@@ -784,34 +784,35 @@
     </div>
 </div>
 
-<!-- FOOTER GLOBALE RIPETUTO IN OGNI PAGINA -->
-<footer id="global-footer-bar" class="global-footer" style="display: none;">
-    <nav class="global-footer-nav" aria-label="Navigazione principale">
-        <button type="button" id="footer-nav-classifiche" onclick="apriSchermataClassifica()" class="footer-nav-btn footer-gold">
+<!-- FOOTER GLOBALE RIPETUTO SU OGNI SCHERMATA -->
+<nav id="global-footer-bar" class="global-footer-nav" style="display: none;" aria-label="Menu rapido">
+    <div class="global-footer-inner">
+        <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
             <i class="fa-solid fa-ranking-star"></i>
-            <span>Classifiche</span>
+            <span class="footer-nav-label">Classifiche</span>
         </button>
 
-        <button type="button" id="footer-nav-statistiche" onclick="apriProfiloUtente(currentUser ? currentUser.uid : null)" class="footer-nav-btn footer-blue">
+        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente(currentUser.uid)" class="footer-nav-tile tile-blue">
             <i class="fa-solid fa-chart-column"></i>
-            <span>Statistiche</span>
+            <span class="footer-nav-label">Statistiche</span>
         </button>
 
-        <button type="button" id="footer-nav-missioni" onclick="vaiAMissioniProfilo()" class="footer-nav-btn footer-purple">
+        <button type="button" id="nav-footer-missioni" onclick="apriSchermataMissioni()" class="footer-nav-tile tile-purple">
             <i class="fa-solid fa-rocket"></i>
-            <span>Missioni</span>
+            <span class="footer-nav-label">Missioni</span>
         </button>
 
-        <button type="button" id="footer-nav-regolamento" onclick="vaiARegoleGuida()" class="footer-nav-btn footer-green">
+        <button type="button" id="nav-footer-regolamento" onclick="apriSchermataRegolamento()" class="footer-nav-tile tile-emerald">
             <i class="fa-solid fa-book-open"></i>
-            <span>Regolamento</span>
+            <span class="footer-nav-label">Regolamento</span>
         </button>
 
-        <button type="button" id="footer-nav-allenati" onclick="avviaTestDraft()" class="footer-nav-btn footer-gym">
+        <button type="button" id="nav-footer-allenati" onclick="avviaTestDraft()" class="footer-nav-tile tile-amber">
             <i class="fa-solid fa-dumbbell"></i>
-            <span>Allenati</span>
+            <span class="footer-nav-label">Allenati</span>
         </button>
-    </nav>
+    </div>
+</nav>
 </footer>
 
 <!-- MODALE DI SERVIZIO PERSONALIZZATA DRAFTXI -->
