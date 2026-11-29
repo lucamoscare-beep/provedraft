@@ -49,7 +49,7 @@
         </button>
 
         <!-- Badge Profilo Utente -->
-        <div class="user-badge" onclick="apriProfiloUtente(currentUser.uid)" title="Le tue Statistiche e Profilo">
+        <div class="user-badge" onclick="apriProfiloUtente(currentUser.uid)" title="Il tuo Profilo e Statistiche">
             <img id="user-avatar-navbar" src="" alt="Avatar" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: none;">
             <div class="user-icon-circle" id="user-icon-fallback">
                 <i class="fa-solid fa-user"></i>
@@ -59,23 +59,20 @@
 
         <!-- Pulsante Logout -->
         <button class="btn-logout" onclick="logout()" title="Disconnettiti">
-            <i class="fa-solid fa-right-from-bracket"></i> <span class="logout-txt">Esci</span>
+            <i class="fa-solid fa-right-from-bracket"></i> <span>Esci</span>
         </button>
     </div>
 </header>
 
-<!-- MODALE AUTENTICAZIONE -->
+<!-- SCHERMATA DI BENVENUTO E AUTENTICAZIONE - DRAFTXI -->
 <div id="auth-modal" class="auth-landing-overlay">
-    <!-- Sfondo animato con luci da stadio -->
     <div class="stadium-glow glow-left"></div>
     <div class="stadium-glow glow-right"></div>
 
     <div class="auth-landing-container">
-        
         <!-- COLONNA SINISTRA: BRAND & MECCANICHE DI GIOCO -->
         <div class="auth-landing-info">
             <div class="landing-brand-header">
-                <!-- Logo SVG Custom DraftXI -->
                 <div class="draftxi-logo-wrapper">
                     <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="64" height="64" rx="16" fill="url(#logo_grad)" fill-opacity="0.15" stroke="url(#logo_grad)" stroke-width="2.5"/>
@@ -98,7 +95,6 @@
             </div>
 
             <div class="landing-features-grid">
-                <!-- Feature 1 -->
                 <div class="landing-feature-card">
                     <div class="feature-icon-box blue-glow">
                         <i class="fa-solid fa-layer-group"></i>
@@ -112,7 +108,6 @@
                     </div>
                 </div>
 
-                <!-- Feature 2 -->
                 <div class="landing-feature-card">
                     <div class="feature-icon-box green-glow">
                         <i class="fa-solid fa-bolt"></i>
@@ -126,7 +121,6 @@
                     </div>
                 </div>
 
-                <!-- Feature 3 -->
                 <div class="landing-feature-card">
                     <div class="feature-icon-box gold-glow">
                         <i class="fa-solid fa-coins"></i>
@@ -154,16 +148,15 @@
                     <button id="tab-register-btn" onclick="switchAuthTab('register')">Crea Account</button>
                 </div>
 
-                <!-- Form Login -->
                 <form id="login-form" onsubmit="handleLogin(event)" class="auth-form">
                     <h2>Entra in campo</h2>
                     <p class="auth-form-desc">Inserisci le tue credenziali per gestire le tue rose.</p>
-                    
+
                     <div class="input-group">
                         <label><i class="fa-solid fa-envelope"></i> Email</label>
                         <input type="email" id="login-email" required placeholder="mister@draftxi.it" class="styled-input">
                     </div>
-                    
+
                     <div class="input-group">
                         <label><i class="fa-solid fa-lock"></i> Password</label>
                         <div class="password-wrapper">
@@ -171,7 +164,7 @@
                             <i class="fa-solid fa-eye password-toggle-icon" onclick="togglePasswordVisibility('login-password', this)"></i>
                         </div>
                     </div>
-                    
+
                     <div style="text-align: right; margin-bottom: 16px;">
                         <a href="#" onclick="switchAuthTab('forgot')" class="forgot-link">Password dimenticata?</a>
                     </div>
@@ -181,11 +174,10 @@
                     </button>
                 </form>
 
-                <!-- Form Registrazione -->
                 <form id="register-form" onsubmit="handleRegister(event)" class="auth-form" style="display: none;">
                     <h2>Diventa un Mister</h2>
                     <p class="auth-form-desc">Registrati gratis e ricevi subito i tuoi primi 3 gettoni.</p>
-                    
+
                     <div class="input-group">
                         <label><i class="fa-solid fa-shield-halved"></i> Nome Allenatore (Username)</label>
                         <input type="text" id="reg-username" required placeholder="Es. PepGuardiola99" class="styled-input">
@@ -206,7 +198,7 @@
                         <label><i class="fa-solid fa-envelope"></i> Email</label>
                         <input type="email" id="reg-email" required placeholder="mister@draftxi.it" class="styled-input">
                     </div>
-        
+
                     <div class="input-group">
                         <label><i class="fa-solid fa-lock"></i> Password</label>
                         <div class="password-wrapper">
@@ -214,22 +206,21 @@
                             <i class="fa-solid fa-eye password-toggle-icon" onclick="togglePasswordVisibility('reg-password', this)"></i>
                         </div>
                     </div>
-                    
+
                     <button type="submit" class="btn-action-primary auth-submit-btn btn-glow-effect">
                         <span>Inizia il Tuo Draft</span> <i class="fa-solid fa-bolt"></i>
                     </button>
                 </form>
 
-                <!-- Form Password Dimenticata -->
                 <form id="forgot-form" onsubmit="handleForgotPassword(event)" class="auth-form" style="display: none;">
                     <h2>Recupero Password</h2>
                     <p class="auth-form-desc">Ti invieremo un link per reimpostare la tua password.</p>
-                    
+
                     <div class="input-group">
                         <label><i class="fa-solid fa-envelope"></i> Email registrata</label>
                         <input type="email" id="forgot-email" required placeholder="mister@draftxi.it" class="styled-input">
                     </div>
-                    
+
                     <button type="submit" class="btn-action-primary auth-submit-btn">
                         <i class="fa-solid fa-paper-plane"></i> Invia Link di Reset
                     </button>
@@ -239,7 +230,6 @@
                 </form>
             </div>
         </div>
-
     </div>
 </div>
 
@@ -251,7 +241,7 @@
             <i class="fa-solid fa-crown"></i>
             <span>Bentornato Mister!</span>
         </div>
-        <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="vaiARegoleGuida()">
+        <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="apriSchermataRegolamento()">
             <i class="fa-solid fa-book-open"></i> Regolamento
         </button>
     </div>
@@ -259,7 +249,7 @@
     <!-- BOX ISTRUZIONI / REGOLAMENTO (Aperto su richiesta) -->
     <div id="istruzioni-4-passi-boxino" class="istruzioni-boxino" style="display: none;">
         <div class="istruzioni-boxino-header">
-            <span><i class="fa-solid fa-book-open"></i> Regolamento • Come funziona in 4 passi</span>
+            <span><i class="fa-solid fa-book-open"></i> Regolamento in 4 passi</span>
             <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -361,14 +351,14 @@
     </div>
 
     <!-- 5. BANNER STATO VOTI -->
-    <div id="home-status-banner-container" style="display:none; margin-bottom: 14px;">
+    <div id="home-status-banner-container" style="display:none; margin-bottom: 12px;">
         <div id="home-status-banner" class="home-status-banner" onclick="apriSchermataClassifica()">
             <i id="home-status-icon" class="fa-solid fa-hourglass-half"></i>
             <span id="home-status-text">In attesa dei voti della giornata</span>
         </div>
     </div>
 
-    <!-- 6. LE TUE SQUADRE DEL TURNO (SUBITO ACCESSIBILI) -->
+    <!-- 6. LE TUE SQUADRE DEL TURNO -->
     <div class="welcome-card my-teams-section-card">
         <h3 class="section-heading-compact" id="user-created-teams-title">
             Le tue Squadre iscritte
@@ -381,31 +371,22 @@
 
 <!-- SCHERMATA BACKOFFICE ADMIN -->
 <div id="admin-screen" style="display: none;" class="screen-container">
-    <div class="admin-header-box">
-        <h2>🛠️ Pannello di Controllo Amministratore</h2>
-        <p style="color: var(--text-muted); font-size: 12px;">Gestione centrale e backoffice della lega</p>
-    </div>    
-
-    <!-- HEADER ADMIN -->
-    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.8); padding: 15px 20px; border-radius: 12px; border: 1px solid var(--accent-gold); margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.85); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--accent-gold); margin-bottom: 18px; gap: 10px; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 42px; height: 42px; background: rgba(245, 158, 11, 0.2); border: 1px solid var(--accent-gold); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-gold); font-size: 20px;">
+            <div style="width: 40px; height: 40px; background: rgba(245, 158, 11, 0.2); border: 1px solid var(--accent-gold); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-gold); font-size: 18px;">
                 <i class="fa-solid fa-user-shield"></i>
             </div>
             <div>
-                <h2 style="margin: 0; color: #fff; font-size: 18px;">Pannello di Controllo Admin</h2>
+                <h2 style="margin: 0; color: #fff; font-size: 17px;">Pannello di Controllo Admin</h2>
                 <span style="font-size: 11px; color: var(--text-muted);">Gestione leghe, ricalcoli e manutenzione generale</span>
             </div>
         </div>
-        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding: 8px 14px; font-size: 12px;">
+        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding: 8px 14px; font-size: 12px; flex: none;">
             <i class="fa-solid fa-house"></i> Ritorna alla Home
         </button>
     </div>
 
-    <!-- GRID STRUMENTI ADMIN -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
-        
-        <!-- CARD 1: RICALCOLO MASSIVO VOTI -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
         <div class="profilo-section-card" style="border: 1px solid rgba(245, 158, 11, 0.3);">
             <h3 style="color: var(--accent-gold); font-size: 15px; margin-bottom: 10px;">
                 <i class="fa-solid fa-calculator"></i> Gestione Voti e Ricalcolo
@@ -413,18 +394,15 @@
             <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">
                 Forza il ricalcolo immediato dei punteggi di tutte le squadre registrate per una specifica giornata leggendo dal file Excel caricato.
             </p>
-            
             <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
                 <label style="font-size: 12px; color: #fff; font-weight: 700;">Giornata:</label>
                 <input type="number" id="admin-input-giornata" min="1" max="38" value="9" class="styled-input" style="width: 80px; text-align: center; padding: 6px;">
             </div>
-
             <button onclick="adminEseguiRicalcoloGiornata()" class="btn-action-primary" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); font-size: 12px;">
                 <i class="fa-solid fa-rotate"></i> Forza Ricalcolo Massivo
             </button>
         </div>
 
-        <!-- CARD 2: DISABILITA/SBLOCCA MERCATO -->
         <div class="profilo-section-card" style="border: 1px solid rgba(56, 189, 248, 0.3);">
             <h3 style="color: var(--accent-blue); font-size: 15px; margin-bottom: 10px;">
                 <i class="fa-solid fa-lock"></i> Override Stato Mercato
@@ -432,7 +410,6 @@
             <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">
                 Forza la chiusura o la riapertura straordinaria del mercato per la giornata in corso ignorando i timer automatici.
             </p>
-
             <div style="display: flex; gap: 10px;">
                 <button onclick="adminForzaStatoMercato(false)" class="btn-action-danger" style="flex: 1; font-size: 11px; padding: 10px;">
                     <i class="fa-solid fa-lock"></i> Chiudi Ora
@@ -443,7 +420,6 @@
             </div>
         </div>
 
-        <!-- CARD 3: STATISTICHE E LOG DI SISTEMA -->
         <div class="profilo-section-card" style="border: 1px solid rgba(167, 139, 250, 0.3);">
             <h3 style="color: #a78bfa; font-size: 15px; margin-bottom: 10px;">
                 <i class="fa-solid fa-chart-line"></i> Panoramica Database
@@ -459,7 +435,6 @@
                 </div>
             </div>
         </div>
-
     </div>
 </div>
 
@@ -470,12 +445,11 @@
             <i class="fa-solid fa-trophy"></i>
             <span id="classifica-heading-text">Classifica della giornata</span>
         </div>
-        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 16px; font-size:12px;">
+        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 16px; font-size:12px; flex:none;">
             <i class="fa-solid fa-house"></i> Torna alla Home
         </button>
     </div>
 
-    <!-- NOTA INFORMATIVA SPARTIACQUE BUDGET -->
     <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
         <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
         <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Residuo</strong> più alto.</span>
@@ -509,10 +483,10 @@
     </div>
 </div>
 
-<!-- PAGINA SEPARATA: STATISTICHE DEL GIOCATORE -->
+<!-- PAGINA STATISTICHE UTENTE (Separata da Missioni) -->
 <div id="profilo-screen">
     <div class="profilo-header">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
             <div style="position: relative; cursor: pointer;" onclick="document.getElementById('input-file-avatar').click()" title="Cambia foto profilo">
                 <img id="profilo-avatar-img" src="https://via.placeholder.com/60" alt="Avatar" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue);">
                 <div style="position: absolute; bottom: 0; right: 0; background: var(--accent-blue); color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px;">
@@ -525,9 +499,14 @@
             </div>
         </div>
         <input type="file" id="input-file-avatar" accept="image/jpeg, image/png, image/webp" style="display: none;" onchange="caricaNuovaFotoProfiloBase64(event)">
-        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 16px; font-size:12px;">
-            <i class="fa-solid fa-house"></i> Torna alla Home
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button onclick="apriSchermataMissioni()" class="btn-action-primary" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); flex: none; padding: 10px 14px; font-size: 12px;">
+                <i class="fa-solid fa-rocket"></i> Missioni
+            </button>
+            <button onclick="tornaAllaHome()" class="btn-action-primary" style="flex: none; padding: 10px 14px; font-size: 12px;">
+                <i class="fa-solid fa-house"></i> Home
+            </button>
+        </div>
     </div>
 
     <div class="stats-grid">
@@ -551,34 +530,30 @@
             <div class="stat-lbl">Punti Totali Lega</div>
             <div class="stat-val" id="stat-punti-totali">0 pt</div>
         </div>
-
         <div class="stat-box">
             <i class="fa-solid fa-coins" style="color:var(--accent-gold);"></i>
             <div class="stat-lbl">Budget Speso Totale</div>
             <div class="stat-val" id="stat-budget-speso">0 cr</div>
         </div>
-
         <div class="stat-box">
             <i class="fa-solid fa-person-running" style="color:var(--accent-gold);"></i>
             <div class="stat-lbl">Giocatore Più Scelto</div>
-            <div class="stat-val" id="stat-giocatore-preferito" style="font-size: 18px;">-</div>
+            <div class="stat-val" id="stat-giocatore-preferito" style="font-size: 16px;">-</div>
         </div>
-
         <div class="stat-box">
             <i class="fa-solid fa-shirt" style="color:var(--accent-neon-green);"></i>
             <div class="stat-lbl">Squadra Più Scelta</div>
-            <div class="stat-val" id="stat-squadra-preferita" style="font-size: 18px;">-</div>
+            <div class="stat-val" id="stat-squadra-preferita" style="font-size: 16px;">-</div>
         </div>
-
         <div class="stat-box">
             <i class="fa-solid fa-chess-board" style="color:var(--accent-gold);"></i>
             <div class="stat-lbl">Modulo Preferito</div>
-            <div class="stat-val" id="stat-modulo-preferito" style="font-size: 18px;">-</div>
+            <div class="stat-val" id="stat-modulo-preferito" style="font-size: 16px;">-</div>
         </div>
     </div>
 
     <h3 style="color:var(--accent-gold); font-size:16px; margin-bottom:15px;"><i class="fa-solid fa-trophy"></i> Bacheca Podi & Piazzamenti</h3>
-    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stats-grid podi-grid">
         <div class="stat-box" style="border: 2px solid #fbbf24;">
             <img src="icone/coppa1.png" style="height:32px; margin-bottom:4px;" alt="1° Posto">
             <div class="stat-lbl">1° Posto (Ori)</div>
@@ -597,32 +572,33 @@
     </div>
 </div>
 
-<!-- PAGINA SEPARATA: MISSIONI & TRAGUARDI -->
-<div id="missioni-screen" style="display: none;">
+<!-- PAGINA MISSIONI DEDICATA (Separata dalle Statistiche) -->
+<div id="missioni-screen">
     <div class="profilo-header">
         <div>
-            <h2 id="missioni-username-title" style="margin:0; font-size:18px; color: var(--accent-gold);">
-                <i class="fa-solid fa-rocket"></i> Missioni & Traguardi
+            <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-rocket" style="color:#c4b5fd;"></i> Missioni & Traguardi
             </h2>
-            <span style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi e sblocca i badge del tuo account</span>
+            <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo account</span>
         </div>
-        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 16px; font-size:12px;">
-            <i class="fa-solid fa-house"></i> Torna alla Home
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="apriProfiloUtente(currentUser.uid)" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); flex:none; padding:10px 14px; font-size:12px;">
+                <i class="fa-solid fa-chart-column"></i> Statistiche
+            </button>
+            <button onclick="tornaAllaHome()" class="btn-action-primary" style="flex:none; padding:10px 14px; font-size:12px;">
+                <i class="fa-solid fa-house"></i> Home
+            </button>
+        </div>
     </div>
 
-    <div class="profilo-section-card" style="background: rgba(30, 41, 59, 0.7); border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.08); width: 100%; box-sizing: border-box;">
-        <h3 style="font-size: 15px; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-medal" style="color: var(--accent-gold);"></i> Elenco Missioni
-        </h3>
-        <div id="badge-grid-container" style="display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box;"></div>
+    <div class="profilo-section-card">
+        <div id="badge-grid-container" style="display: flex; flex-direction: column; gap: 10px; width: 100%;"></div>
     </div>
 </div>
 
-<!-- PAGINA PRINCIPALE DEL DRAFT -->
+<!-- PAGINA PRINCIPALE DEL DRAFT / ALLENATI -->
 <div id="main-app">
     <div class="desktop-layout-grid">
-        <!-- COLONNA SINISTRA (Crediti, Ruoli e Scelta Giocatori) -->
         <div class="desktop-col-left">
             <div class="dashboard-header">
                 <div class="dash-card-row budget high-credits" id="budget-card-row">
@@ -663,16 +639,15 @@
             <div class="panel" id="draft-panel" style="display:block;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <div>
-                        <h2 id="draft-main-heading" style="margin:0;">Scegli il milgiore tra i 5</h2>
+                        <h2 id="draft-main-heading" style="margin:0;">Scegli il migliore tra i 5</h2>
                         <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per metterlo in rosa</span>
                     </div>
-                    <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+                    <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
                 </div>
                 <div id="players" class="players-container"></div>
             </div>
         </div>
 
-        <!-- COLONNA DESTRA (Campo e Panchina) -->
         <div class="desktop-col-right">
             <div class="panel" id="campo-panel-container" style="display: none;">
                 <h2>Schieramento Titolari <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(Clicca sulle caselle)</span></h2>
@@ -685,7 +660,6 @@
             </div>
         </div>
 
-        <!-- LA TUA ROSA -->
         <div class="panel section-rosa">
             <h2 id="current-draft-team-title">La Tua Rosa <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(Clicca per schierare)</span></h2>
 
@@ -709,7 +683,6 @@
             </div>
         </div>
 
-        <!-- PULSANTI FINALI IN BASSO -->
         <div id="conferma-container" class="bottom-actions-container" style="display: none;">
             <button onclick="annullaERicominciaDraft()" class="btn-action-danger"><i class="fa-solid fa-trash-can"></i> Cancella tutto e ricomincia il draft</button>
             <button id="btn-conferma-formazione" class="btn-action-primary" onclick="confermaFormazioneDefinitiva()"><i class="fa-solid fa-lock"></i> Conferma e salva la tua formazione</button>
@@ -719,8 +692,6 @@
 
 <!-- SCHERMATA RECAP & MODIFICA SQUADRA -->
 <div id="recap-screen" style="display: none;">
-    
-    <!-- BANNER COUNTDOWN DEADLINE (Visibile anche qui) -->
     <div class="deadline-banner" id="recap-deadline-banner" style="margin-bottom: 15px;">
         <div class="deadline-info">
             <i class="fa-solid fa-stopwatch"></i>
@@ -737,7 +708,6 @@
         </div>
     </div>
 
-    <!-- HEADER RECAP -->
     <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.6); padding:12px; border-radius:12px; border:1px solid var(--card-border); margin-bottom:15px; flex-wrap:wrap; gap:10px;">
         <div>
             <span id="recap-badge-status" style="background:rgba(16, 185, 129, 0.2); border:1px solid var(--accent-neon-green); color:var(--accent-neon-green); padding:3px 10px; border-radius:16px; font-size:10px; font-weight:800;">🔒 SQUADRA SALVATA</span>
@@ -745,16 +715,13 @@
             <div id="recap-utente-owner" style="font-size:11px; color:var(--accent-blue); font-weight:700;">-</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap: wrap;">
-            
-            <!-- PULSANTE MODIFICA FORMAZIONE (Visibile SOLO all'autore a mercato aperto) -->
-            <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px;">
+            <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
-
-            <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none;">
+            <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
                 <i class="fa-solid fa-ranking-star"></i> Classifica
             </button>
-            <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 14px; font-size:12px;">
+            <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-house"></i> Home Page
             </button>
         </div>
@@ -769,7 +736,6 @@
             <h3>Titolari in Campo</h3>
             <div id="recap-campo" class="campo-style"></div>
         </div>
-
         <div class="recap-right">
             <h3>Panchina Ordinata</h3>
             <div id="recap-panchina"></div>
@@ -783,37 +749,6 @@
         </div>
     </div>
 </div>
-
-<!-- FOOTER GLOBALE RIPETUTO SU OGNI SCHERMATA -->
-<nav id="global-footer-bar" class="global-footer-nav" style="display: none;" aria-label="Menu rapido">
-    <div class="global-footer-inner">
-        <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
-            <i class="fa-solid fa-ranking-star"></i>
-            <span class="footer-nav-label">Classifiche</span>
-        </button>
-
-        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente(currentUser.uid)" class="footer-nav-tile tile-blue">
-            <i class="fa-solid fa-chart-column"></i>
-            <span class="footer-nav-label">Statistiche</span>
-        </button>
-
-        <button type="button" id="nav-footer-missioni" onclick="apriSchermataMissioni()" class="footer-nav-tile tile-purple">
-            <i class="fa-solid fa-rocket"></i>
-            <span class="footer-nav-label">Missioni</span>
-        </button>
-
-        <button type="button" id="nav-footer-regolamento" onclick="apriSchermataRegolamento()" class="footer-nav-tile tile-emerald">
-            <i class="fa-solid fa-book-open"></i>
-            <span class="footer-nav-label">Regolamento</span>
-        </button>
-
-        <button type="button" id="nav-footer-allenati" onclick="avviaTestDraft()" class="footer-nav-tile tile-amber">
-            <i class="fa-solid fa-dumbbell"></i>
-            <span class="footer-nav-label">Allenati</span>
-        </button>
-    </div>
-</nav>
-</footer>
 
 <!-- MODALE DI SERVIZIO PERSONALIZZATA DRAFTXI -->
 <div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
@@ -848,6 +783,36 @@
     </div>
 </div>
 
+<!-- FOOTER GLOBALE RIPETUTO SU OGNI SCHERMATA -->
+<nav id="global-footer-bar" class="global-footer-nav" style="display: none;" aria-label="Menu rapido">
+    <div class="global-footer-inner">
+        <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
+            <i class="fa-solid fa-ranking-star"></i>
+            <span class="footer-nav-label">Classifiche</span>
+        </button>
+
+        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente(currentUser.uid)" class="footer-nav-tile tile-blue">
+            <i class="fa-solid fa-chart-column"></i>
+            <span class="footer-nav-label">Statistiche</span>
+        </button>
+
+        <button type="button" id="nav-footer-missioni" onclick="apriSchermataMissioni()" class="footer-nav-tile tile-purple">
+            <i class="fa-solid fa-rocket"></i>
+            <span class="footer-nav-label">Missioni</span>
+        </button>
+
+        <button type="button" id="nav-footer-regolamento" onclick="apriSchermataRegolamento()" class="footer-nav-tile tile-emerald">
+            <i class="fa-solid fa-book-open"></i>
+            <span class="footer-nav-label">Regolamento</span>
+        </button>
+
+        <button type="button" id="nav-footer-allenati" onclick="avviaTestDraft()" class="footer-nav-tile tile-amber">
+            <i class="fa-solid fa-dumbbell"></i>
+            <span class="footer-nav-label">Allenati</span>
+        </button>
+    </div>
+</nav>
+
 <!-- SDK Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -855,6 +820,5 @@
 
 <!-- Collegamento al file JavaScript esterno -->
 <script src="script.js"></script>
-
 </body>
 </html>

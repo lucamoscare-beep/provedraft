@@ -71,7 +71,12 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
-// Helper per nascondere tutte le schermate principali
+function setActiveFooterNav(activeId) {
+    document.querySelectorAll(".footer-nav-tile").forEach(btn => {
+        btn.classList.toggle("active-nav", btn.id === activeId);
+    });
+}
+
 function nascondiTutteLeSchermate() {
     const ids = [
         "welcome-screen",
@@ -88,18 +93,6 @@ function nascondiTutteLeSchermate() {
     });
 }
 
-// Evidenzia la voce attiva nel footer globale
-function setActiveFooterNav(activeId) {
-    document.querySelectorAll(".footer-nav-btn").forEach(btn => {
-        btn.classList.remove("is-active");
-    });
-    if (activeId) {
-        const target = document.getElementById(activeId);
-        if (target) target.classList.add("is-active");
-    }
-}
-
-// Funzione di utilità per attivare il marquee solo se il testo è più lungo del contenitore
 function initMarquee(el, isInline = false) {
     if (!el) return;
     el.classList.add('marquee-container');
@@ -167,26 +160,16 @@ function getUltimaGiornataConVoti() {
 }
 
 function getRealUsername(uData, defaultAuthUser) {
-    if (uData && uData.username && uData.username.trim() !== "") {
-        return uData.username.trim();
-    }
-    if (uData && uData.displayName && uData.displayName.trim() !== "") {
-        return uData.displayName.trim();
-    }
+    if (uData && uData.username && uData.username.trim() !== "") return uData.username.trim();
+    if (uData && uData.displayName && uData.displayName.trim() !== "") return uData.displayName.trim();
     if (uData && (uData.nome || uData.cognome)) {
         const nomeCompleto = `${uData.nome || ''} ${uData.cognome || ''}`.trim();
         if (nomeCompleto !== "") return nomeCompleto;
     }
-    if (uData && uData.email && uData.email.includes('@')) {
-        return uData.email.split('@')[0];
-    }
+    if (uData && uData.email && uData.email.includes('@')) return uData.email.split('@')[0];
     if (defaultAuthUser) {
-        if (defaultAuthUser.displayName && defaultAuthUser.displayName.trim() !== "") {
-            return defaultAuthUser.displayName.trim();
-        }
-        if (defaultAuthUser.email && defaultAuthUser.email.includes('@')) {
-            return defaultAuthUser.email.split('@')[0];
-        }
+        if (defaultAuthUser.displayName && defaultAuthUser.displayName.trim() !== "") return defaultAuthUser.displayName.trim();
+        if (defaultAuthUser.email && defaultAuthUser.email.includes('@')) return defaultAuthUser.email.split('@')[0];
     }
     return "Utente";
 }
@@ -196,29 +179,19 @@ function isMarketOpen() {
     const adesso = new Date();
     if (!CURRENT_MATCHDAY_START || !CURRENT_MATCHDAY_END) return true;
 
-    if (adesso >= CURRENT_MATCHDAY_START && adesso <= CURRENT_MATCHDAY_END) {
-        return false;
-    }
+    if (adesso >= CURRENT_MATCHDAY_START && adesso <= CURRENT_MATCHDAY_END) return false;
 
     if (adesso > CURRENT_MATCHDAY_END) {
         inizializzaGiornataEDeadlineDinamica();
         return true;
     }
-
     return true;
 }
 
 function isMarketOpenForMatchday(giornata) {
     if (isTestMode) return true;
-
-    if (giornata < ACTIVE_MATCHDAY) {
-        return false;
-    }
-
-    if (giornata === ACTIVE_MATCHDAY) {
-        return isMarketOpen();
-    }
-
+    if (giornata < ACTIVE_MATCHDAY) return false;
+    if (giornata === ACTIVE_MATCHDAY) return isMarketOpen();
     return true;
 }
 
@@ -227,16 +200,16 @@ function initCountdown() {
         const now = new Date();
         if (!CURRENT_MATCHDAY_START || !CURRENT_MATCHDAY_END) return;
 
-        const adesso = new Date();
-
-        if (adesso >= CURRENT_MATCHDAY_START && adesso <= CURRENT_MATCHDAY_END) {
-            document.querySelectorAll(".countdown-timer").forEach(el => el.innerHTML = `<span style='color:var(--accent-red); font-size:15px; font-weight:900;'>🔒 G${ACTIVE_MATCHDAY} IN CORSO (BLOCCATO)</span>`);
+        if (now >= CURRENT_MATCHDAY_START && now <= CURRENT_MATCHDAY_END) {
+            document.querySelectorAll(".countdown-timer").forEach(el => {
+                el.innerHTML = `<span style='color:var(--accent-red); font-size:14px; font-weight:900;'>🔒 G${ACTIVE_MATCHDAY} IN CORSO (BLOCCATO)</span>`;
+            });
             const textEl = document.getElementById("welcome-deadline-text");
             if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Il mercato riaprirà al termine dell'ultimo match.`;
             return;
         }
 
-        if (adesso > CURRENT_MATCHDAY_END) {
+        if (now > CURRENT_MATCHDAY_END) {
             inizializzaGiornataEDeadlineDinamica();
             return;
         }
@@ -252,15 +225,18 @@ function initCountdown() {
         const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const secs = Math.floor((diff % (1000 * 60)) / 1000);
 
-        ["w-cd-days"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(days).padStart(2, '0'); });
-        ["w-cd-hours"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(hours).padStart(2, '0'); });
-        ["w-cd-mins"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(mins).padStart(2, '0'); });
-        ["w-cd-secs"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(secs).padStart(2, '0'); });
-
-        ["recap-cd-days"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(days).padStart(2, '0'); });
-        ["recap-cd-hours"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(hours).padStart(2, '0'); });
-        ["recap-cd-mins"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(mins).padStart(2, '0'); });
-        ["recap-cd-secs"].forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerText = String(secs).padStart(2, '0'); });
+        ["w-cd-days", "recap-cd-days"].forEach(id => {
+            if (document.getElementById(id)) document.getElementById(id).innerText = String(days).padStart(2, '0');
+        });
+        ["w-cd-hours", "recap-cd-hours"].forEach(id => {
+            if (document.getElementById(id)) document.getElementById(id).innerText = String(hours).padStart(2, '0');
+        });
+        ["w-cd-mins", "recap-cd-mins"].forEach(id => {
+            if (document.getElementById(id)) document.getElementById(id).innerText = String(mins).padStart(2, '0');
+        });
+        ["w-cd-secs", "recap-cd-secs"].forEach(id => {
+            if (document.getElementById(id)) document.getElementById(id).innerText = String(secs).padStart(2, '0');
+        });
 
         const textEl = document.getElementById("welcome-deadline-text");
         if (textEl) textEl.innerText = `Iscrivi le tue squadre alla giornata ${ACTIVE_MATCHDAY} entro l'inizio della prima partita:`;
@@ -401,14 +377,8 @@ auth.onAuthStateChanged(async (user) => {
             if (userDoc.exists) {
                 const uData = userDoc.data();
                 displayUsername = getRealUsername(uData, user);
-
                 controllaRuoloAdmin(uData);
-
-                if (uData && uData.photoURL) {
-                    aggiornaAvatarGrafica(uData.photoURL);
-                } else {
-                    aggiornaAvatarGrafica(null);
-                }
+                aggiornaAvatarGrafica(uData.photoURL || null);
             }
         } catch (e) {}
 
@@ -448,10 +418,7 @@ async function caricaDatiUtenteCloud() {
         if (doc.exists) {
             const uData = doc.data();
             userSquadre = uData.squadre || [];
-
-            if (uData && uData.photoURL) {
-                aggiornaAvatarGrafica(uData.photoURL);
-            }
+            if (uData.photoURL) aggiornaAvatarGrafica(uData.photoURL);
         } else {
             userSquadre = [];
         }
@@ -491,12 +458,11 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
             titleEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
 
-        const globalCardBox = document.querySelector(".global-teams-card") || (badgeEl ? badgeEl.parentElement : null);
+        const globalCardBox = document.querySelector(".global-teams-box");
         if (globalCardBox) {
             globalCardBox.style.cursor = "pointer";
             globalCardBox.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
-
     } catch (err) {
         const badgeEl = document.getElementById("total-global-teams-count");
         if (badgeEl) badgeEl.innerText = "0";
@@ -545,8 +511,6 @@ function updateHomeStatusBannerState() {
     const text = document.getElementById("home-status-text");
     const ultimaGiornataVoti = getUltimaGiornataConVoti();
 
-    if (!container || !banner || !icon || !text) return;
-
     container.style.display = "block";
     banner.style.cursor = "pointer";
     banner.onclick = () => apriSchermataClassifica(ultimaGiornataVoti);
@@ -562,44 +526,34 @@ function updateHomeStatusBannerState() {
     }
 }
 
-function vaiARegoleGuida() {
-    const welcomeScreen = document.getElementById("welcome-screen");
-    if (welcomeScreen && welcomeScreen.style.display === "none") {
-        nascondiTutteLeSchermate();
-        welcomeScreen.style.display = "block";
-    }
-    setActiveFooterNav("footer-nav-regolamento");
-
+function apriSchermataRegolamento() {
+    const welcomeEl = document.getElementById("welcome-screen");
     const boxino = document.getElementById("istruzioni-4-passi-boxino");
     if (!boxino) return;
 
+    if (!welcomeEl || welcomeEl.style.display === "none") {
+        tornaAllaHome();
+    }
+
+    setActiveFooterNav("nav-footer-regolamento");
     boxino.style.display = "block";
-    boxino.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    boxino.style.transition = "transform 0.3s, border-color 0.3s";
-    const prevBorder = boxino.style.borderColor;
-    boxino.style.borderColor = "var(--accent-blue)";
-    boxino.style.transform = "scale(1.01)";
     setTimeout(() => {
-        boxino.style.transform = "scale(1)";
-        boxino.style.borderColor = prevBorder || "";
-    }, 650);
+        boxino.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
 }
 
 function chiudiRegoleGuida() {
     const boxino = document.getElementById("istruzioni-4-passi-boxino");
-    if (boxino) {
-        boxino.style.display = "none";
-    }
+    if (boxino) boxino.style.display = "none";
 }
 
 function renderWelcomeScreen() {
     chiudiRegoleGuida();
     nascondiTutteLeSchermate();
-    document.getElementById("welcome-screen").style.display = "block";
     setActiveFooterNav(null);
+    document.getElementById("welcome-screen").style.display = "block";
 
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
-
     let gettoniRimasti = 3 - squadreGiornataCorrente.length;
     document.getElementById("tokens-count-display-inline").innerText = `${gettoniRimasti} / 3`;
 
@@ -617,7 +571,6 @@ function renderWelcomeScreen() {
     }
 
     updateHomeStatusBannerState();
-
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
     const container = document.getElementById("created-teams-container");
@@ -668,14 +621,13 @@ function renderWelcomeScreen() {
 }
 
 async function apriSchermataClassifica(giornata) {
-    if (giornata === undefined || giornata === null) {
-        giornata = ACTIVE_MATCHDAY;
-    }
+    if (giornata === undefined || giornata === null) giornata = ACTIVE_MATCHDAY;
     currentSelectedMatchday = giornata;
 
     nascondiTutteLeSchermate();
+    setActiveFooterNav("nav-footer-classifica");
     document.getElementById("classifica-screen").style.display = "block";
-    setActiveFooterNav("footer-nav-classifiche");
+    document.getElementById("classifica-screen").scrollTop = 0;
 
     renderMatchdayPills(giornata);
 
@@ -686,7 +638,6 @@ async function apriSchermataClassifica(giornata) {
     podiumArea.innerHTML = "";
     podiumArea.style.display = "none";
     if (regolaParitaBox) regolaParitaBox.style.display = "none";
-
     tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento elenco squadre...</td></tr>`;
 
     try {
@@ -729,9 +680,7 @@ async function apriSchermataClassifica(giornata) {
             tableBody.innerHTML = "";
             tutteSquadreLega.forEach((item) => {
                 const tr = document.createElement("tr");
-                if (currentUser && item.userId === currentUser.uid) {
-                    tr.className = "current-user-row";
-                }
+                if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
 
                 tr.innerHTML = `
                     <td class="rank-cell" style="color:var(--text-muted);">-</td>
@@ -740,7 +689,7 @@ async function apriSchermataClassifica(giornata) {
                     <td style="color:var(--text-muted); font-size:12px;">In attesa voti</td>
                     <td style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo} cr</td>
                     <td style="text-align:right;">
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     </td>
@@ -755,17 +704,11 @@ async function apriSchermataClassifica(giornata) {
         if (regolaParitaBox) regolaParitaBox.style.display = "flex";
 
         tutteSquadreLega.sort((a, b) => {
-            if (b.punteggio !== a.punteggio) {
-                return b.punteggio - a.punteggio;
-            }
+            if (b.punteggio !== a.punteggio) return b.punteggio - a.punteggio;
             return b.budgetResiduo - a.budgetResiduo;
         });
 
-        let classificaConRango = tutteSquadreLega.map((item, i) => ({
-            ...item,
-            rank: i + 1
-        }));
-
+        let classificaConRango = tutteSquadreLega.map((item, i) => ({ ...item, rank: i + 1 }));
         const topTre = classificaConRango.filter(item => item.rank <= 3);
 
         if (topTre.length > 0) {
@@ -779,10 +722,8 @@ async function apriSchermataClassifica(giornata) {
                 if (listaGruppo && listaGruppo.length > 0) {
                     const classes = { 1: "gold", 2: "silver", 3: "bronze" };
                     const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
-
                     const leaderCard = listaGruppo[0];
                     const puntiLeader = leaderCard.punteggio;
-
                     const quantiConStessoPunteggio = tutteSquadreLega.filter(x => x.punteggio === puntiLeader).length;
                     const altriPariPunti = quantiConStessoPunteggio - 1;
 
@@ -800,7 +741,7 @@ async function apriSchermataClassifica(giornata) {
                         <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
                         <div class="podium-score">${leaderCard.punteggio} pt</div>
                         ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     `;
@@ -812,10 +753,7 @@ async function apriSchermataClassifica(giornata) {
         tableBody.innerHTML = "";
         classificaConRango.forEach((item) => {
             const tr = document.createElement("tr");
-
-            if (currentUser && item.userId === currentUser.uid) {
-                tr.className = "current-user-row";
-            }
+            if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
 
             let rankDisplay = item.rank;
             if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
@@ -829,7 +767,7 @@ async function apriSchermataClassifica(giornata) {
                 <td style="font-weight:900; color:var(--accent-neon-green); font-size:13px;">${item.punteggio} pt</td>
                 <td style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo} cr</td>
                 <td style="text-align:right;">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px;" title="Vedi Formazione">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </td>
@@ -838,15 +776,10 @@ async function apriSchermataClassifica(giornata) {
         });
 
         refreshAllMarquees();
-
     } catch (err) {
         tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
     }
 }
-
-// ==========================================
-// PAGINA SEPARATA: STATISTICHE GIOCATORE
-// ==========================================
 
 async function apriProfiloUtente(targetUserId) {
     if (!targetUserId && currentUser) targetUserId = currentUser.uid;
@@ -855,10 +788,9 @@ async function apriProfiloUtente(targetUserId) {
     isViewingOwnProfile = (currentUser && targetUserId === currentUser.uid);
 
     nascondiTutteLeSchermate();
+    setActiveFooterNav("nav-footer-statistiche");
     document.getElementById("profilo-screen").style.display = "block";
-    setActiveFooterNav("footer-nav-statistiche");
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById("profilo-screen").scrollTop = 0;
 
     try {
         const userDoc = await db.collection("utenti").doc(targetUserId).get();
@@ -879,7 +811,7 @@ async function apriProfiloUtente(targetUserId) {
         if (uData && uData.photoURL && uData.photoURL.trim() !== "") {
             if (profImg) profImg.src = uData.photoURL;
         } else {
-            if (profImg) profImg.src = "https://via.placeholder.com/60";
+            if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         }
 
         if (isViewingOwnProfile) {
@@ -897,7 +829,6 @@ async function apriProfiloUtente(targetUserId) {
         let puntiTotali = 0;
         let migliorPunteggio = 0;
         let budgetSpesoTotale = 0;
-
         let conteggioGiocatoriUtente = {};
         let conteggioSquadreSerieA = {};
 
@@ -907,29 +838,23 @@ async function apriProfiloUtente(targetUserId) {
             if (pts > migliorPunteggio) migliorPunteggio = pts;
 
             let budgetResiduo = sq.budget !== undefined && sq.budget !== null ? sq.budget : 800;
-            let spesoPerQuestaSquadra = 800 - budgetResiduo;
-            if (spesoPerQuestaSquadra < 0) spesoPerQuestaSquadra = 0;
+            let spesoPerQuestaSquadra = Math.max(0, 800 - budgetResiduo);
             budgetSpesoTotale += spesoPerQuestaSquadra;
 
             try {
                 let giocatoriDellaSquadra = [];
-
-                if (sq.schierati && Array.isArray(sq.schierati)) {
-                    giocatoriDellaSquadra.push(...sq.schierati);
-                }
+                if (sq.schierati && Array.isArray(sq.schierati)) giocatoriDellaSquadra.push(...sq.schierati);
                 if (sq.rosa) {
-                    if (Array.isArray(sq.rosa)) {
-                        giocatoriDellaSquadra.push(...sq.rosa);
-                    } else if (typeof sq.rosa === 'object') {
+                    if (Array.isArray(sq.rosa)) giocatoriDellaSquadra.push(...sq.rosa);
+                    else if (typeof sq.rosa === 'object') {
                         Object.values(sq.rosa).forEach(listaRuolo => {
                             if (Array.isArray(listaRuolo)) giocatoriDellaSquadra.push(...listaRuolo);
                         });
                     }
                 }
                 if (sq.riserveSelezionate) {
-                    if (Array.isArray(sq.riserveSelezionate)) {
-                        giocatoriDellaSquadra.push(...sq.riserveSelezionate);
-                    } else if (typeof sq.riserveSelezionate === 'object') {
+                    if (Array.isArray(sq.riserveSelezionate)) giocatoriDellaSquadra.push(...sq.riserveSelezionate);
+                    else if (typeof sq.riserveSelezionate === 'object') {
                         Object.values(sq.riserveSelezionate).forEach(listaRiserve => {
                             if (Array.isArray(listaRiserve)) giocatoriDellaSquadra.push(...listaRiserve);
                         });
@@ -938,13 +863,13 @@ async function apriProfiloUtente(targetUserId) {
 
                 giocatoriDellaSquadra.forEach(p => {
                     if (p) {
-                        if (p.nome) {
-                            let nomeG = String(p.nome).trim();
-                            if (nomeG !== "") conteggioGiocatoriUtente[nomeG] = (conteggioGiocatoriUtente[nomeG] || 0) + 1;
+                        if (p.nome && String(p.nome).trim() !== "") {
+                            const nomeG = String(p.nome).trim();
+                            conteggioGiocatoriUtente[nomeG] = (conteggioGiocatoriUtente[nomeG] || 0) + 1;
                         }
-                        if (p.squadra) {
-                            let nomeSa = String(p.squadra).trim();
-                            if (nomeSa !== "" && nomeSa !== "N/D") conteggioSquadreSerieA[nomeSa] = (conteggioSquadreSerieA[nomeSa] || 0) + 1;
+                        if (p.squadra && String(p.squadra).trim() !== "" && String(p.squadra).trim() !== "N/D") {
+                            const nomeSa = String(p.squadra).trim();
+                            conteggioSquadreSerieA[nomeSa] = (conteggioSquadreSerieA[nomeSa] || 0) + 1;
                         }
                     }
                 });
@@ -965,30 +890,23 @@ async function apriProfiloUtente(targetUserId) {
 
         let conteggioModuli = {};
         squadre.forEach(sq => {
-            try {
-                if (sq.moduloSelezionato) {
-                    let modulo = String(sq.moduloSelezionato).trim();
-                    if (modulo !== "") {
-                        conteggioModuli[modulo] = (conteggioModuli[modulo] || 0) + 1;
-                    }
-                }
-            } catch (errInner) {}
+            if (sq.moduloSelezionato && String(sq.moduloSelezionato).trim() !== "") {
+                const modulo = String(sq.moduloSelezionato).trim();
+                conteggioModuli[modulo] = (conteggioModuli[modulo] || 0) + 1;
+            }
         });
 
         let moduloPreferito = "Nessuno";
         let maxScelteModulo = 0;
         for (let [mod, count] of Object.entries(conteggioModuli)) {
-            if (count > maxScelteModulo) {
-                maxScelteModulo = count;
-                moduloPreferito = mod;
-            }
+            if (count > maxScelteModulo) { maxScelteModulo = count; moduloPreferito = mod; }
         }
 
         let ori = 0, argenti = 0, bronzi = 0;
         const ultimaGiornataVoti = getUltimaGiornataConVoti();
+        const snapAll = await db.collection("utenti").get();
 
         for (let g = 1; g <= ultimaGiornataVoti; g++) {
-            const snapAll = await db.collection("utenti").get();
             let listaGiornata = [];
             snapAll.forEach(docU => {
                 const dU = docU.data();
@@ -1006,18 +924,13 @@ async function apriProfiloUtente(targetUserId) {
             });
 
             if (listaGiornata.length === 0) continue;
-
-            listaGiornata.sort((a, b) => {
-                if (b.punteggio !== a.punteggio) return b.punteggio - a.punteggio;
-                return b.budgetResiduo - a.budgetResiduo;
-            });
+            listaGiornata.sort((a, b) => b.punteggio !== a.punteggio ? b.punteggio - a.punteggio : b.budgetResiduo - a.budgetResiduo);
 
             listaGiornata.forEach((item, index) => {
-                let rank = index + 1;
                 if (item.userId === targetUserId) {
-                    if (rank === 1) ori++;
-                    else if (rank === 2) argenti++;
-                    else if (rank === 3) bronzi++;
+                    if (index === 0) ori++;
+                    else if (index === 1) argenti++;
+                    else if (index === 2) bronzi++;
                 }
             });
         }
@@ -1026,75 +939,48 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-draft-tentati").innerText = draftTentati;
         document.getElementById("stat-miglior-punteggio").innerText = `${migliorPunteggio.toFixed(1)} pt`;
         document.getElementById("stat-punti-totali").innerText = `${puntiTotali.toFixed(1)} pt`;
+        document.getElementById("stat-budget-speso").innerText = `${budgetSpesoTotale} cr`;
 
-        if (document.getElementById("stat-budget-speso")) {
-            document.getElementById("stat-budget-speso").innerText = `${budgetSpesoTotale} cr`;
-        }
+        document.getElementById("stat-giocatore-preferito").innerHTML = maxScelteG > 0
+            ? `${giocatorePreferito} <span style="font-size:12px; color:var(--accent-blue); font-weight:700;">(${maxScelteG})</span>`
+            : "Nessuno";
 
-        if (document.getElementById("stat-giocatore-preferito")) {
-            let testoG = maxScelteG > 0 ? `${giocatorePreferito} <span style="font-size:14px; color:var(--accent-blue); font-weight:700;">(${maxScelteG} ${maxScelteG === 1 ? 'volta' : 'volte'})</span>` : "Nessuno";
-            document.getElementById("stat-giocatore-preferito").innerHTML = testoG;
-        }
+        document.getElementById("stat-squadra-preferita").innerHTML = maxScelteS > 0
+            ? `${squadraPreferita} <span style="font-size:12px; color:var(--accent-neon-green); font-weight:700;">(${maxScelteS})</span>`
+            : "Nessuna";
 
-        if (document.getElementById("stat-squadra-preferita")) {
-            let testoS = maxScelteS > 0 ? `${squadraPreferita} <span style="font-size:14px; color:var(--accent-neon-green); font-weight:700;">(${maxScelteS} ${maxScelteS === 1 ? 'giocatore' : 'giocatori'})</span>` : "Nessuna";
-            document.getElementById("stat-squadra-preferita").innerHTML = testoS;
-        }
-
-        if (document.getElementById("stat-modulo-preferito")) {
-            let testoM = maxScelteModulo > 0 ? `${moduloPreferito} <span style="font-size:14px; color:var(--accent-gold); font-weight:700;">(${maxScelteModulo} ${maxScelteModulo === 1 ? 'volta' : 'volte'})</span>` : "Nessuno";
-            document.getElementById("stat-modulo-preferito").innerHTML = testoM;
-        }
+        document.getElementById("stat-modulo-preferito").innerHTML = maxScelteModulo > 0
+            ? `${moduloPreferito} <span style="font-size:12px; color:var(--accent-gold); font-weight:700;">(${maxScelteModulo})</span>`
+            : "Nessuno";
 
         document.getElementById("stat-podi-oro").innerText = ori;
         document.getElementById("stat-podi-argento").innerText = argenti;
         document.getElementById("stat-podi-bronzo").innerText = bronzi;
-
     } catch (err) {
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
         tornaAllaHome();
     }
 }
 
-// ==========================================
-// PAGINA SEPARATA: MISSIONI & TRAGUARDI
-// ==========================================
-
 async function apriSchermataMissioni(targetUserId) {
-    if (!targetUserId && currentUser) targetUserId = currentUser.uid;
-    if (!targetUserId) return;
+    const uid = targetUserId || (currentUser ? currentUser.uid : null);
+    if (!uid) return;
 
     nascondiTutteLeSchermate();
+    setActiveFooterNav("nav-footer-missioni");
     document.getElementById("missioni-screen").style.display = "block";
-    setActiveFooterNav("footer-nav-missioni");
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById("missioni-screen").scrollTop = 0;
 
     try {
-        const userDoc = await db.collection("utenti").doc(targetUserId).get();
-        if (!userDoc.exists) {
-            mostraNotifica("Utente Non Trovato", "Impossibile trovare i dati delle missioni.", "error");
-            tornaAllaHome();
-            return;
-        }
-
-        const uData = userDoc.data();
-        const username = getRealUsername(uData, null);
-        const titleEl = document.getElementById("missioni-username-title");
-        if (titleEl) {
-            titleEl.innerHTML = `<i class="fa-solid fa-rocket"></i> Missioni di ${username}`;
-        }
-
+        const userDoc = await db.collection("utenti").doc(uid).get();
+        const uData = userDoc.exists ? userDoc.data() : {};
+        const username = getRealUsername(uData, currentUser);
+        const subEl = document.getElementById("missioni-sottotitolo");
+        if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
         renderizzaTraguardi(uData);
-    } catch (err) {
-        mostraNotifica("Errore Missioni", "Impossibile caricare le missioni.", "error");
-        tornaAllaHome();
+    } catch (e) {
+        renderizzaTraguardi({});
     }
-}
-
-async function vaiAMissioniProfilo() {
-    if (!currentUser) return;
-    await apriSchermataMissioni(currentUser.uid);
 }
 
 async function incrementaDraftTentatiCloud() {
@@ -1104,9 +990,7 @@ async function incrementaDraftTentatiCloud() {
         await db.runTransaction(async (transaction) => {
             const doc = await transaction.get(userRef);
             let currentDrafts = 0;
-            if (doc.exists && doc.data().draftTentati !== undefined) {
-                currentDrafts = doc.data().draftTentati;
-            }
+            if (doc.exists && doc.data().draftTentati !== undefined) currentDrafts = doc.data().draftTentati;
             transaction.update(userRef, { draftTentati: currentDrafts + 1 });
         });
     } catch (e) {}
@@ -1134,11 +1018,7 @@ async function apriRecapSquadraUtenteCorrente(index) {
     if (currentUser) {
         try {
             const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
-            if (uDoc.exists) {
-                username = getRealUsername(uDoc.data(), currentUser);
-            } else {
-                username = getRealUsername(null, currentUser);
-            }
+            username = uDoc.exists ? getRealUsername(uDoc.data(), currentUser) : getRealUsername(null, currentUser);
         } catch (e) {
             username = getRealUsername(null, currentUser);
         }
@@ -1157,18 +1037,16 @@ async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata) {
         const uData = doc.data();
         const username = getRealUsername(uData, null);
         const squadreArr = uData.squadre || [];
-
         const sq = squadreArr.find(s => s.nomeSquadra.toLowerCase() === nomeSquadra.toLowerCase() && (s.giornata !== undefined ? s.giornata : 8) === parseInt(giornata));
+
         if (!sq) {
             mostraNotifica("Squadra Non Trovata", "Squadra non trovata per questa giornata.", "warning");
             return;
         }
 
-        if (currentUser && userId === currentUser.uid) {
-            currentRecapSquadraIndex = userSquadre.findIndex(s => s.nomeSquadra.toLowerCase() === nomeSquadra.toLowerCase() && (s.giornata !== undefined ? s.giornata : 8) === parseInt(giornata));
-        } else {
-            currentRecapSquadraIndex = -1;
-        }
+        currentRecapSquadraIndex = (currentUser && userId === currentUser.uid)
+            ? userSquadre.findIndex(s => s.nomeSquadra.toLowerCase() === nomeSquadra.toLowerCase() && (s.giornata !== undefined ? s.giornata : 8) === parseInt(giornata))
+            : -1;
 
         renderRecapScreenReadOnly(sq, username, true, userId);
     } catch (err) {
@@ -1178,8 +1056,9 @@ async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata) {
 
 function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ownerUserId = null) {
     nascondiTutteLeSchermate();
+    setActiveFooterNav(null);
     document.getElementById("recap-screen").style.display = "block";
-    setActiveFooterNav(sq && sq.isTest ? "footer-nav-allenati" : null);
+    document.getElementById("recap-screen").scrollTop = 0;
 
     currentRecapSquadraObj = sq;
 
@@ -1195,18 +1074,14 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
     const giornataSquadra = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
     const isMarketOpenForThisTeam = isMarketOpenForMatchday(giornataSquadra);
 
-    if (isOwner && isMarketOpenForThisTeam && !sq.isTest) {
-        btnModifica.style.display = "inline-flex";
-    } else {
-        btnModifica.style.display = "none";
-    }
+    btnModifica.style.display = (isOwner && isMarketOpenForThisTeam && !sq.isTest) ? "inline-flex" : "none";
 
     const recapBadge = document.getElementById("recap-badge-status");
     if (sq.isTest) {
         recapBadge.style.background = "rgba(139, 92, 246, 0.2)";
         recapBadge.style.borderColor = "#a78bfa";
         recapBadge.style.color = "#c4b5fd";
-        recapBadge.innerText = "🏋️ ALLENAMENTO (NON SALVATO SU FIREBASE)";
+        recapBadge.innerText = "🏋️ ALLENAMENTO (NON SALVATO)";
     } else {
         recapBadge.style.background = "rgba(16, 185, 129, 0.2)";
         recapBadge.style.borderColor = "var(--accent-neon-green)";
@@ -1216,7 +1091,6 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
 
     const recapCampo = document.getElementById("recap-campo");
     recapCampo.innerHTML = "";
-
     creaRepartoCampo(recapCampo, "Portiere", [sq.schierati.find(p => p.ruolo === "Portiere")], true);
     creaRepartoCampo(recapCampo, "Difensore", sq.schierati.filter(p => p.ruolo === "Difensore"), true);
     creaRepartoCampo(recapCampo, "Centrocampista", sq.schierati.filter(p => p.ruolo === "Centrocampista"), true);
@@ -1304,15 +1178,10 @@ function aggiornaOrdineRecapMobile(hasVoti) {
     if (!recapScreen || !recapContent || !votiBox) return;
 
     const isMobile = window.innerWidth <= 768;
-
     if (isMobile && hasVoti) {
-        if (votiBox.nextElementSibling !== recapContent) {
-            recapScreen.insertBefore(votiBox, recapContent);
-        }
+        if (votiBox.nextElementSibling !== recapContent) recapScreen.insertBefore(votiBox, recapContent);
     } else {
-        if (recapContent.nextElementSibling !== votiBox) {
-            recapScreen.insertBefore(recapContent, votiBox);
-        }
+        if (recapContent.nextElementSibling !== votiBox) recapScreen.insertBefore(recapContent, votiBox);
     }
 }
 
@@ -1333,25 +1202,27 @@ function tornaAllaHome() {
     if (btnCancellaTutto) btnCancellaTutto.style.display = "inline-flex";
 
     renderWelcomeScreen();
+    const welcomeEl = document.getElementById("welcome-screen");
+    if (welcomeEl) welcomeEl.scrollTop = 0;
 }
 
-// ALLENATI: draft di allenamento senza alcun salvataggio su Firebase
 function avviaTestDraft() {
     if (customPlayersList.length < 24) {
         mostraNotifica("Lista Giocatori Non Pronta", "Caricamento giocatori in corso o file <strong>giocatori.xlsx</strong> non valido.", "warning");
         return;
     }
 
+    incrementaDraftTentatiCloud();
     isTestMode = true;
-    tempNomeSquadra = "🏋️ Allenamento Draft";
+    tempNomeSquadra = "Allenamento Libero";
 
     document.getElementById("draft-panel").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <div>
-                <h2>Allenati • Scegli il tuo giocatore</h2>
-                <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda • Non verrà salvato su Firebase</span>
+                <h2>Allenati • Scegli il giocatore</h2>
+                <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: nessun salvataggio su Firebase</span>
             </div>
-            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
         </div>
         <div id="players" class="players-container"></div>
     `;
@@ -1359,13 +1230,14 @@ function avviaTestDraft() {
     document.getElementById("btn-conferma-formazione").innerHTML = `<i class="fa-solid fa-dumbbell"></i> Termina Allenamento e Vedi Recap`;
 
     resetDraftState();
-
     nascondiTutteLeSchermate();
-    document.getElementById("main-app").style.display = "flex";
-    document.getElementById("current-draft-team-title").innerText = `Rosa Allenamento (Nessun salvataggio)`;
-    setActiveFooterNav("footer-nav-allenati");
+    setActiveFooterNav("nav-footer-allenati");
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const mainApp = document.getElementById("main-app");
+    mainApp.style.display = "flex";
+    mainApp.scrollTop = 0;
+    document.getElementById("current-draft-team-title").innerText = `Allenamento: ${tempNomeSquadra} (Non salvato)`;
+
     nextPick();
 }
 
@@ -1408,7 +1280,7 @@ async function preparaEAvviaDraft() {
                 <h2>Scegli il tuo giocatore</h2>
                 <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>
             </div>
-            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia Draft</button>
+            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia Draft</button>
         </div>
         <div id="players" class="players-container"></div>
     `;
@@ -1416,13 +1288,14 @@ async function preparaEAvviaDraft() {
     document.getElementById("btn-conferma-formazione").innerHTML = `<i class="fa-solid fa-lock"></i> Conferma e salva la tua formazione`;
 
     resetDraftState();
-
     nascondiTutteLeSchermate();
-    document.getElementById("main-app").style.display = "flex";
-    document.getElementById("current-draft-team-title").innerText = `Rosa: ${tempNomeSquadra} (Giornata ${ACTIVE_MATCHDAY})`;
     setActiveFooterNav(null);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const mainApp = document.getElementById("main-app");
+    mainApp.style.display = "flex";
+    mainApp.scrollTop = 0;
+    document.getElementById("current-draft-team-title").innerText = `Rosa: ${tempNomeSquadra} (Giornata ${ACTIVE_MATCHDAY})`;
+
     nextPick();
 }
 
@@ -1443,7 +1316,6 @@ function resetDraftState() {
 
     document.getElementById("campo-panel-container").style.display = "none";
     document.getElementById("panchina-panel-container").style.display = "none";
-
     document.getElementById("campo").innerHTML = "";
     document.getElementById("panchina-grafica").innerHTML = "";
     document.getElementById("conferma-container").style.display = "none";
@@ -1456,21 +1328,19 @@ async function annullaERicominciaDraft() {
     const ok = await mostraConferma(
         isTestMode ? "Ricomincia Allenamento" : "Ricomincia Draft",
         isTestMode
-            ? "Vuoi ricominciare il draft di allenamento? I giocatori selezionati verranno azzerati."
+            ? "Vuoi azzerare la sessione di allenamento e ripartire da capo?"
             : "Vuoi davvero ricominciare il draft? I giocatori selezionati verranno azzerati.",
         "warning",
         "Sì, ricomincia",
         "No"
     );
     if (ok) {
-        if (!isTestMode) {
-            incrementaDraftTentatiCloud();
-        }
-        const titleHtml = isTestMode ? '<h2>Allenati • Scegli il tuo giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
+        incrementaDraftTentatiCloud();
+        const titleHtml = isTestMode ? '<h2>Allenati • Scegli il giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
         const subHtml = isTestMode
-            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda • Non verrà salvato su Firebase</span>'
+            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: nessun salvataggio su Firebase</span>'
             : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>';
-        const btnText = 'Ricomincia';
+        const btnText = isTestMode ? 'Ricomincia' : 'Ricomincia Draft';
 
         document.getElementById("draft-panel").innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -1478,12 +1348,12 @@ async function annullaERicominciaDraft() {
                     ${titleHtml}
                     ${subHtml}
                 </div>
-                <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-arrow-rotate-left"></i> ${btnText}</button>
+                <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> ${btnText}</button>
             </div>
             <div id="players" class="players-container"></div>
         `;
         resetDraftState();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById("main-app").scrollTop = 0;
         nextPick();
     }
 }
@@ -1500,7 +1370,6 @@ async function caricaGiocatoriDaExcel() {
         const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
         if (jsonData.length === 0) throw new Error("Il file giocatori.xlsx è vuoto!");
-
         parseAndSetPlayers(jsonData);
     } catch (error) {}
 }
@@ -1532,19 +1401,13 @@ function updateDashboardCounters() {
     const budgetCard = document.getElementById("budget-card-row");
     if (budgetCard) {
         budgetCard.classList.remove("high-credits", "medium-credits", "low-credits");
-        if (budget >= 300) {
-            budgetCard.classList.add("high-credits");
-        } else if (budget >= 100) {
-            budgetCard.classList.add("medium-credits");
-        } else {
-            budgetCard.classList.add("low-credits");
-        }
+        if (budget >= 300) budgetCard.classList.add("high-credits");
+        else if (budget >= 100) budgetCard.classList.add("medium-credits");
+        else budgetCard.classList.add("low-credits");
     }
 
     ["Portiere", "Difensore", "Centrocampista", "Attaccante"].forEach(r => {
-        let count = rosa[r].length;
-        let max = limits[r];
-        document.getElementById(`count-box-${r}`).innerText = `${count}/${max}`;
+        document.getElementById(`count-box-${r}`).innerText = `${rosa[r].length}/${limits[r]}`;
     });
 }
 
@@ -1557,14 +1420,13 @@ function nextPick() {
     turno++;
     updateProgressBar();
     updateDashboardCounters();
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const mainApp = document.getElementById("main-app");
+    if (mainApp) mainApp.scrollTop = 0;
 
     if (turno > 24) {
         showModuloSelection();
         return;
     }
-
     renderPlayers();
 }
 
@@ -1579,9 +1441,7 @@ function renderPlayers() {
     let maxCostAllowed = budget - (giocatoriMancanti - 1);
     let candidates = ruoliDisponibili.filter(p => p.valore <= maxCostAllowed);
 
-    if (candidates.length === 0) {
-        candidates = ruoliDisponibili.filter(p => p.valore <= budget);
-    }
+    if (candidates.length === 0) candidates = ruoliDisponibili.filter(p => p.valore <= budget);
 
     if (candidates.length === 0) {
         mostraNotifica("Budget Esaurito", "Impossibile trovare giocatori compatibili con il budget residuo.", "warning");
@@ -1601,28 +1461,18 @@ function renderPlayers() {
 
             for (let p of shuffled) {
                 if (tempSelection.length >= 5) break;
-                let ruoliNelGruppo = tempSelection.map(x => x.ruolo);
-                let ugualiInGruppo = ruoliNelGruppo.filter(r => r === p.ruolo).length;
-
-                if (ugualiInGruppo < 3) {
-                    tempSelection.push(p);
-                }
+                let ugualiInGruppo = tempSelection.filter(x => x.ruolo === p.ruolo).length;
+                if (ugualiInGruppo < 3) tempSelection.push(p);
             }
 
-            if (tempSelection.length === 5) {
-                let primoRuolo = tempSelection[0].ruolo;
-                let tuttiUguali = tempSelection.every(p => p.ruolo === primoRuolo);
-                if (!tuttiUguali) {
-                    five = tempSelection;
-                    break;
-                }
+            if (tempSelection.length === 5 && !tempSelection.every(p => p.ruolo === tempSelection[0].ruolo)) {
+                five = tempSelection;
+                break;
             }
         }
     }
 
-    if (five.length < 5) {
-        five = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
-    }
+    if (five.length < 5) five = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
 
     five.forEach(p => {
         const card = document.createElement("div");
@@ -1708,7 +1558,6 @@ function renderSlots() {
 
             const slot = document.createElement("div");
             let statusClass = (isTit || isBench) ? "schierato" : "";
-
             let tagStatus = "";
             if (isTit) tagStatus = `<span class="slot-tag titolare" title="Titolare in Campo">T</span>`;
             else if (isBench) tagStatus = `<span class="slot-tag riserva" title="Riserva in Panchina">R</span>`;
@@ -1749,12 +1598,10 @@ function schieraGiocatoreDaLista(playerObj, ruolo) {
 
         if (titolariAttualiRuolo < maxTitolariRuolo) {
             schierati.push(playerObj);
+        } else if (riserveSelezionate[ruolo].length < 2) {
+            riserveSelezionate[ruolo].push(playerObj);
         } else {
-            if (riserveSelezionate[ruolo].length < 2) {
-                riserveSelezionate[ruolo].push(playerObj);
-            } else {
-                mostraNotifica("Posti Esauriti", `Hai già esaurito i posti in campo e le 2 riserve per il ruolo <strong>${ruolo}</strong>!`, "warning");
-            }
+            mostraNotifica("Posti Esauriti", `Hai già esaurito i posti in campo e le 2 riserve per il ruolo <strong>${ruolo}</strong>!`, "warning");
         }
     }
 
@@ -1782,9 +1629,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
     overlay.id = "selection-modal";
 
     let titoloTarget = targetType === "campo" ? `Titolare (${ruolo})` : `Panchina R${targetType + 1} (${ruolo})`;
-    if (targetType === "campo_indice" && indexTitolare !== null) {
-        titoloTarget = `Slot Titolare #${indexTitolare + 1} (${ruolo})`;
-    }
+    if (targetType === "campo_indice" && indexTitolare !== null) titoloTarget = `Slot Titolare #${indexTitolare + 1} (${ruolo})`;
 
     let cardHtml = `
         <div class="custom-modal-card" style="border: 2px solid ${colorRuolo};">
@@ -1800,8 +1645,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
         if (isTitolarissimo) statoLabel = `<span style="color:var(--accent-neon-green); font-size:10px;">👤 Già in Campo</span>`;
         else if (isRiserva) statoLabel = `<span style="color:var(--accent-gold); font-size:10px;">🛋️ In Panchina</span>`;
 
-        let paramType = targetType;
-        if (targetType === "campo_indice") paramType = `campo_indice_${indexTitolare}`;
+        let paramType = targetType === "campo_indice" ? `campo_indice_${indexTitolare}` : targetType;
 
         cardHtml += `
             <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
@@ -1846,9 +1690,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
             <div style="max-height: 250px; overflow-y: auto; text-align: left; margin-bottom: 12px;">
     `;
 
-    let totalePresenti = titolariRuolo.length + riserveRuolo.length;
-
-    if (totalePresenti === 0) {
+    if (titolariRuolo.length + riserveRuolo.length === 0) {
         cardHtml += `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:15px;">Nessun giocatore schierato in questo ruolo.</div>`;
     } else {
         titolariRuolo.forEach(p => {
@@ -1889,9 +1731,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
 
 function eseguiRimozioneGiocatore(nomeGiocatore, ruolo) {
     schierati = schierati.filter(s => s.nome !== nomeGiocatore);
-    if (riserveSelezionate[ruolo]) {
-        riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== nomeGiocatore);
-    }
+    if (riserveSelezionate[ruolo]) riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== nomeGiocatore);
 
     chiudiModale();
     ripristinaCampoTattico();
@@ -1916,18 +1756,12 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     } else if (targetType.startsWith("campo_indice_")) {
         let indexTitolare = parseInt(targetType.replace("campo_indice_", ""));
         let titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
-
-        if (titolariRuolo[indexTitolare]) {
-            schierati = schierati.filter(s => s.nome !== titolariRuolo[indexTitolare].nome);
-        }
+        if (titolariRuolo[indexTitolare]) schierati = schierati.filter(s => s.nome !== titolariRuolo[indexTitolare].nome);
         schierati.push(playerObj);
     } else {
         let index = parseInt(targetType);
-        if (riserveSelezionate[ruolo].length > index) {
-            riserveSelezionate[ruolo][index] = playerObj;
-        } else {
-            riserveSelezionate[ruolo].push(playerObj);
-        }
+        if (riserveSelezionate[ruolo].length > index) riserveSelezionate[ruolo][index] = playerObj;
+        else riserveSelezionate[ruolo].push(playerObj);
     }
 
     chiudiModale();
@@ -1970,7 +1804,7 @@ function showModuloSelection() {
             </div>
         </div>
     `;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById("main-app").scrollTop = 0;
 }
 
 function setModulo(nuovoModulo) {
@@ -1979,12 +1813,8 @@ function setModulo(nuovoModulo) {
         return;
     }
 
-    const selectEl = document.getElementById("modulo");
-    const valoreScelto = nuovoModulo || (selectEl ? selectEl.value : "");
-    if (!valoreScelto) return;
-
-    moduloSelezionato = valoreScelto;
-    if (selectEl) selectEl.value = moduloSelezionato;
+    if (!nuovoModulo) return;
+    moduloSelezionato = nuovoModulo;
 
     document.querySelectorAll(".modulo-card-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.modulo === moduloSelezionato);
@@ -1997,7 +1827,6 @@ function setModulo(nuovoModulo) {
     document.getElementById("panchina-panel-container").style.display = "block";
 
     ripristinaCampoTattico();
-
     renderSlots();
     renderPanchinaGrafica();
     document.getElementById("conferma-container").style.display = "flex";
@@ -2104,7 +1933,6 @@ async function confermaFormazioneDefinitiva() {
         return;
     }
 
-    // Modalità Allenamento: nessun salvataggio su Firebase
     if (isTestMode) {
         const squadraTestObj = {
             giornata: ACTIVE_MATCHDAY,
@@ -2122,8 +1950,7 @@ async function confermaFormazioneDefinitiva() {
         if (currentUser) {
             try {
                 const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
-                if (uDoc.exists) currentUsername = getRealUsername(uDoc.data(), currentUser);
-                else currentUsername = getRealUsername(null, currentUser);
+                currentUsername = uDoc.exists ? getRealUsername(uDoc.data(), currentUser) : getRealUsername(null, currentUser);
             } catch (e) {}
         }
 
@@ -2156,9 +1983,7 @@ async function confermaFormazioneDefinitiva() {
         const docSnapshot = await userDocRef.get();
 
         let squadreEsistenti = [];
-        if (docSnapshot.exists && docSnapshot.data().squadre) {
-            squadreEsistenti = docSnapshot.data().squadre;
-        }
+        if (docSnapshot.exists && docSnapshot.data().squadre) squadreEsistenti = docSnapshot.data().squadre;
 
         const squadreGiornataCorrente = squadreEsistenti.filter(s => (s.giornata !== undefined ? s.giornata : 8) === ACTIVE_MATCHDAY);
         if (squadreGiornataCorrente.length >= 3) {
@@ -2183,15 +2008,12 @@ async function confermaFormazioneDefinitiva() {
         squadreEsistenti.push(nuovaSquadra);
         userSquadre = squadreEsistenti;
 
-        await userDocRef.set({
-            squadre: userSquadre
-        }, { merge: true });
+        await userDocRef.set({ squadre: userSquadre }, { merge: true });
 
         mostraNotifica("Formazione Salvata!", `🎉 Squadra "<strong>${tempNomeSquadra}</strong>" convalidata e salvata con successo per la Giornata ${ACTIVE_MATCHDAY}!`, "success");
         document.getElementById("new-team-name-input").value = "";
         await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
         renderWelcomeScreen();
-
     } catch (err) {
         mostraNotifica("Errore Salvataggio", "❌ Errore durante il salvataggio: " + err.message, "error");
     }
@@ -2256,9 +2078,7 @@ async function verificaECalcolaVotiAutomaticamente() {
                         if (matchRow) {
                             let rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
                             let rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                            let haGiocato = (rawVotoPuro > 0);
-
-                            if (matchRow && haGiocato) {
+                            if (rawVotoPuro > 0) {
                                 votiObj[p.nome] = {
                                     voto: rawVotoPuro,
                                     fantavoto: rawFanta,
@@ -2282,15 +2102,7 @@ async function verificaECalcolaVotiAutomaticamente() {
                     (sq.schierati || []).forEach(tit => {
                         let vInfo = votiObj[tit.nome];
                         let eff = vInfo;
-
-                        let isSenzaVoto = false;
-                        if (!vInfo) {
-                            isSenzaVoto = true;
-                        } else if (vInfo.sv === true) {
-                            isSenzaVoto = true;
-                        } else if (vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0) {
-                            isSenzaVoto = true;
-                        }
+                        let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
 
                         if (isSenzaVoto) {
                             let riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
@@ -2299,20 +2111,14 @@ async function verificaECalcolaVotiAutomaticamente() {
                             for (let ris of riserveRuolo) {
                                 if (!riserveGiaSubentrate.has(ris.nome)) {
                                     let risInfo = votiObj[ris.nome];
-                                    let risHaVotoValido = risInfo && risInfo.sv !== true && risInfo.voto > 0;
-                                    if (risHaVotoValido) {
+                                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
                                         riservaValida = { obj: ris, info: risInfo };
                                         riserveGiaSubentrate.add(ris.nome);
                                         break;
                                     }
                                 }
                             }
-
-                            if (riservaValida) {
-                                eff = riservaValida.info;
-                            } else {
-                                eff = { voto: 0, fantavoto: 0, sv: true };
-                            }
+                            eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
                         }
                         totaleSquadra += (eff.fantavoto > 0 ? eff.fantavoto : 0);
                     });
@@ -2323,14 +2129,10 @@ async function verificaECalcolaVotiAutomaticamente() {
                 }
             });
 
-            if (modificato) {
-                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
-            }
+            if (modificato) await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
         }
 
-        if (currentUser) {
-            await caricaDatiUtenteCloud();
-        }
+        if (currentUser) await caricaDatiUtenteCloud();
     } catch (err) {}
 }
 
@@ -2378,10 +2180,7 @@ function mostraTabellinoVoti(sq) {
         let note = "<span style='color:var(--accent-green)'>Titolare</span>";
         let subentratoSenzaVoto = null;
 
-        let isSenzaVoto = false;
-        if (!vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0) {
-            isSenzaVoto = true;
-        }
+        let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
 
         if (isSenzaVoto) {
             let riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
@@ -2390,8 +2189,7 @@ function mostraTabellinoVoti(sq) {
             for (let ris of riserveRuolo) {
                 if (!riserveGiaSubentrate.has(ris.nome)) {
                     let risInfo = sq.votiGiornata[ris.nome];
-                    let risHaVotoValido = risInfo && risInfo.sv !== true && risInfo.voto > 0;
-                    if (risHaVotoValido) {
+                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
                         riservaValida = { obj: ris, info: risInfo };
                         riserveGiaSubentrate.add(ris.nome);
                         break;
@@ -2450,10 +2248,6 @@ function mostraTabellinoVoti(sq) {
     refreshAllMarquees();
 }
 
-// ==========================================
-// GESTIONE FOTO PROFILO (BASE64)
-// ==========================================
-
 async function caricaNuovaFotoProfiloBase64(event) {
     if (!isViewingOwnProfile) {
         mostraNotifica("Azione Non Consentita", "⛔ Non puoi modificare la foto del profilo di un altro utente.", "error");
@@ -2501,17 +2295,13 @@ async function caricaNuovaFotoProfiloBase64(event) {
                     return;
                 }
 
-                await db.collection("utenti").doc(currentUser.uid).update({
-                    photoURL: base64String
-                });
-
+                await db.collection("utenti").doc(currentUser.uid).update({ photoURL: base64String });
                 aggiornaAvatarGrafica(base64String);
 
                 const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
                 if (uDoc.exists) renderizzaTraguardi(uDoc.data());
 
                 mostraNotifica("Foto Aggiornata", "📸 Foto profilo aggiornata con successo!", "success");
-
             } catch (err) {
                 mostraNotifica("Errore Salvataggio", "Errore nel salvataggio sul database: " + err.message, "error");
             }
@@ -2528,7 +2318,6 @@ function aggiornaAvatarGrafica(url) {
 
     if (url && url.trim() !== "") {
         if (profImg) profImg.src = url;
-
         if (navImg) {
             navImg.src = url;
             navImg.style.display = "inline-block";
@@ -2546,34 +2335,19 @@ function aggiornaAvatarGrafica(url) {
                 newImg.style.height = "26px";
                 newImg.style.borderRadius = "50%";
                 newImg.style.objectFit = "cover";
-                newImg.style.marginRight = "6px";
                 userBadge.insertBefore(newImg, userBadge.firstChild);
             } else {
                 existingImg.src = url;
                 existingImg.style.display = "inline-block";
             }
         }
-
-        if (navIcon) {
-            navIcon.style.display = "none";
-        }
+        if (navIcon) navIcon.style.display = "none";
     } else {
-        if (profImg) profImg.src = "https://via.placeholder.com/60";
+        if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         if (navImg) navImg.style.display = "none";
         if (navIcon) navIcon.style.display = "inline-block";
-
-        if (userBadge) {
-            let iconaBadge = userBadge.querySelector("i.fa-user");
-            if (iconaBadge) iconaBadge.style.display = "inline-block";
-            let existingImg = userBadge.querySelector("img#user-avatar-navbar");
-            if (existingImg) existingImg.style.display = "none";
-        }
     }
 }
-
-// ==========================================
-// GESTIONE TRAGUARDI (PAGINA MISSIONI)
-// ==========================================
 
 function renderizzaTraguardi(uData) {
     const container = document.getElementById("badge-grid-container");
@@ -2637,10 +2411,6 @@ function renderizzaTraguardi(uData) {
         }
     ];
 
-    container.style.display = "flex";
-    container.style.flexDirection = "column";
-    container.style.gap = "10px";
-
     listaTraguardi.forEach(t => {
         const item = document.createElement("div");
         item.style.display = "flex";
@@ -2653,7 +2423,7 @@ function renderizzaTraguardi(uData) {
         item.style.opacity = t.sbloccato ? "1" : "0.75";
         item.style.gap = "12px";
 
-        let badgeProgresso = t.sbloccato
+        const badgeProgresso = t.sbloccato
             ? `<div style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent-neon-green); color: var(--accent-neon-green); font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 8px; white-space: nowrap;">✔ SBLOCCATO</div>`
             : `<div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 8px; white-space: nowrap; text-align: center;">${t.attuale} / ${t.target}</div>`;
 
@@ -2667,19 +2437,12 @@ function renderizzaTraguardi(uData) {
                     <div style="font-size: 11px; color: #94a3b8; line-height: 1.3;">${t.descrizione}</div>
                 </div>
             </div>
-
-            <div>
-                ${badgeProgresso}
-            </div>
+            <div>${badgeProgresso}</div>
         `;
 
         container.appendChild(item);
     });
 }
-
-// ==========================================
-// LOGICA MODIFICA FORMAZIONE SALVATA
-// ==========================================
 
 function avviaModificaFormazioneSalvata() {
     if (!currentRecapSquadraObj) return;
@@ -2706,14 +2469,12 @@ function avviaModificaFormazioneSalvata() {
     isTestMode = false;
 
     const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
-    if (colonnaSinistraDraft) {
-        colonnaSinistraDraft.style.display = "none";
-    }
+    if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "none";
 
     nascondiTutteLeSchermate();
-    document.getElementById("main-app").style.display = "flex";
     setActiveFooterNav(null);
-
+    document.getElementById("main-app").style.display = "flex";
+    document.getElementById("main-app").scrollTop = 0;
     document.getElementById("current-draft-team-title").innerText = `Modifica Formazione: ${sq.nomeSquadra} (G${giornataSquadra})`;
 
     document.getElementById("campo-panel-container").style.display = "block";
@@ -2721,9 +2482,7 @@ function avviaModificaFormazioneSalvata() {
     document.getElementById("conferma-container").style.display = "flex";
 
     const btnCancellaTutto = document.querySelector("#conferma-container button.btn-action-danger");
-    if (btnCancellaTutto) {
-        btnCancellaTutto.style.display = "none";
-    }
+    if (btnCancellaTutto) btnCancellaTutto.style.display = "none";
 
     const btnConferma = document.getElementById("btn-conferma-formazione");
     btnConferma.onclick = salvaModificaFormazioneSuCloud;
@@ -2732,20 +2491,14 @@ function avviaModificaFormazioneSalvata() {
     ripristinaCampoTattico();
     renderSlots();
     renderPanchinaGrafica();
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function salvaModificaFormazioneSuCloud() {
     const btnCancellaTutto = document.querySelector("#conferma-container button.btn-action-danger");
-    if (btnCancellaTutto) {
-        btnCancellaTutto.style.display = "inline-flex";
-    }
+    if (btnCancellaTutto) btnCancellaTutto.style.display = "inline-flex";
 
     const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
-    if (colonnaSinistraDraft) {
-        colonnaSinistraDraft.style.display = "block";
-    }
+    if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "block";
 
     if (!currentRecapSquadraObj) return;
     const giornataSquadra = currentRecapSquadraObj.giornata !== undefined ? currentRecapSquadraObj.giornata : ACTIVE_MATCHDAY;
@@ -2785,7 +2538,6 @@ async function salvaModificaFormazioneSuCloud() {
         }
 
         let squadreEsistenti = docSnapshot.data().squadre || [];
-
         let indexTarget = currentRecapSquadraIndex;
         if (indexTarget === -1 || indexTarget >= squadreEsistenti.length) {
             indexTarget = squadreEsistenti.findIndex(s => s.nomeSquadra.toLowerCase() === tempNomeSquadra.toLowerCase() && (s.giornata !== undefined ? s.giornata : ACTIVE_MATCHDAY) === giornataSquadra);
@@ -2802,34 +2554,19 @@ async function salvaModificaFormazioneSuCloud() {
         squadreEsistenti[indexTarget].modificataIl = new Date();
 
         userSquadre = squadreEsistenti;
-
         await userDocRef.update({ squadre: userSquadre });
 
         mostraNotifica("Modifiche Salvate", "✅ Formazione aggiornata con successo!", "success");
-
         document.getElementById("btn-conferma-formazione").onclick = confermaFormazioneDefinitiva;
-
-        const draftPanel = document.getElementById("draft-panel");
-        if (draftPanel) draftPanel.style.display = "block";
-
         apriRecapSquadraUtenteCorrente(indexTarget);
-
     } catch (err) {
         mostraNotifica("Errore Aggiornamento", "❌ Errore durante l'aggiornamento: " + err.message, "error");
     }
 }
 
-// ==========================================
-// LOGICA PANNELLO ADMIN & BACKOFFICE
-// ==========================================
-
 async function controllaRuoloAdmin(uData) {
     const adminBtn = document.getElementById("admin-nav-button");
-    if (uData && uData.isAdmin === true) {
-        if (adminBtn) adminBtn.style.display = "inline-flex";
-    } else {
-        if (adminBtn) adminBtn.style.display = "none";
-    }
+    if (adminBtn) adminBtn.style.display = (uData && uData.isAdmin === true) ? "inline-flex" : "none";
 }
 
 async function apriPannelloAdmin() {
@@ -2847,10 +2584,9 @@ async function apriPannelloAdmin() {
     }
 
     nascondiTutteLeSchermate();
-    document.getElementById("admin-screen").style.display = "block";
     setActiveFooterNav(null);
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById("admin-screen").style.display = "block";
+    document.getElementById("admin-screen").scrollTop = 0;
     caricaStatisticheAdmin();
 }
 
@@ -2867,7 +2603,6 @@ async function caricaStatisticheAdmin() {
 
         const elUtenti = document.getElementById("admin-stat-utenti");
         const elSquadre = document.getElementById("admin-stat-squadre");
-
         if (elUtenti) elUtenti.innerText = totaleUtenti;
         if (elSquadre) elSquadre.innerText = totaleSquadre;
     } catch (e) {
@@ -2881,7 +2616,6 @@ async function adminEseguiRicalcoloGiornata() {
         mostraNotifica("Giornata Non Valida", "Inserisci un numero di giornata valido.", "warning");
         return;
     }
-
     await ricalcolaTuttaLaGiornata(gInput);
 }
 
@@ -2904,7 +2638,7 @@ async function ricalcolaTuttaLaGiornata(giornata) {
             fileResponse = await fetch(fileName);
             if (!fileResponse.ok) throw new Error("File non trovato");
         } catch (e) {
-            mostraNotifica("File Voti Mancante", `❌ Impossibile trovare il file "<strong>${fileName}</strong>" nella directory principale. Assicurati di averlo caricato.`, "error");
+            mostraNotifica("File Voti Mancante", `❌ Impossibile trovare il file "<strong>${fileName}</strong>" nella directory principale.`, "error");
             return;
         }
 
@@ -2923,7 +2657,6 @@ async function ricalcolaTuttaLaGiornata(giornata) {
 
             squadreArr.forEach(sq => {
                 let giornataSquadra = sq.giornata !== undefined ? sq.giornata : 8;
-
                 if (giornataSquadra === giornata) {
                     let votiObj = {};
                     let totaleSquadra = 0;
@@ -2942,9 +2675,7 @@ async function ricalcolaTuttaLaGiornata(giornata) {
                         if (matchRow) {
                             let rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
                             let rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                            let haGiocato = (rawVotoPuro > 0);
-
-                            if (haGiocato) {
+                            if (rawVotoPuro > 0) {
                                 votiObj[p.nome] = {
                                     voto: rawVotoPuro,
                                     fantavoto: rawFanta,
@@ -2968,11 +2699,7 @@ async function ricalcolaTuttaLaGiornata(giornata) {
                     (sq.schierati || []).forEach(tit => {
                         let vInfo = votiObj[tit.nome];
                         let eff = vInfo;
-                        let isSenzaVoto = false;
-
-                        if (!vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0) {
-                            isSenzaVoto = true;
-                        }
+                        let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
 
                         if (isSenzaVoto) {
                             let riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
@@ -2981,20 +2708,14 @@ async function ricalcolaTuttaLaGiornata(giornata) {
                             for (let ris of riserveRuolo) {
                                 if (!riserveGiaSubentrate.has(ris.nome)) {
                                     let risInfo = votiObj[ris.nome];
-                                    let risHaVotoValido = risInfo && risInfo.sv !== true && risInfo.voto > 0;
-                                    if (risHaVotoValido) {
+                                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
                                         riservaValida = { obj: ris, info: risInfo };
                                         riserveGiaSubentrate.add(ris.nome);
                                         break;
                                     }
                                 }
                             }
-
-                            if (riservaValida) {
-                                eff = riservaValida.info;
-                            } else {
-                                eff = { voto: 0, fantavoto: 0, sv: true };
-                            }
+                            eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
                         }
                         totaleSquadra += (eff.fantavoto > 0 ? eff.fantavoto : 0);
                     });
@@ -3006,18 +2727,12 @@ async function ricalcolaTuttaLaGiornata(giornata) {
                 }
             });
 
-            if (modificato) {
-                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
-            }
+            if (modificato) await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
         }
 
-        if (currentUser) {
-            await caricaDatiUtenteCloud();
-        }
-
+        if (currentUser) await caricaDatiUtenteCloud();
         mostraNotifica("Ricalcolo Completato", `✅ Ricalcolo completato con successo! Aggiornate <strong>${squadreAggiornateTotali}</strong> squadre per la Giornata ${giornata}.`, "success");
         caricaStatisticheAdmin();
-
     } catch (err) {
         mostraNotifica("Errore Ricalcolo", "❌ Errore durante il ricalcolo massivo: " + err.message, "error");
     }
@@ -3033,15 +2748,10 @@ function mostraNotifica(titolo, messaggio, tipo = 'info') {
     box.classList.remove('alert-type-error', 'alert-type-success', 'alert-type-warning', 'alert-type-info');
     box.classList.add(`alert-type-${tipo}`);
 
-    if (tipo === 'error') {
-        icon.className = 'fa-solid fa-triangle-exclamation';
-    } else if (tipo === 'success') {
-        icon.className = 'fa-solid fa-circle-check';
-    } else if (tipo === 'warning') {
-        icon.className = 'fa-solid fa-circle-exclamation';
-    } else {
-        icon.className = 'fa-solid fa-circle-info';
-    }
+    if (tipo === 'error') icon.className = 'fa-solid fa-triangle-exclamation';
+    else if (tipo === 'success') icon.className = 'fa-solid fa-circle-check';
+    else if (tipo === 'warning') icon.className = 'fa-solid fa-circle-exclamation';
+    else icon.className = 'fa-solid fa-circle-info';
 
     titleEl.textContent = titolo;
     msgEl.innerHTML = messaggio;
@@ -3051,10 +2761,6 @@ function mostraNotifica(titolo, messaggio, tipo = 'info') {
 function chiudiNotificaPersonalizzata() {
     document.getElementById('custom-alert-modal').style.display = 'none';
 }
-
-// ==========================================
-// MODALE DI CONFERMA SÌ / NO PERSONALIZZATA
-// ==========================================
 
 let confirmResolver = null;
 
@@ -3073,15 +2779,10 @@ function mostraConferma(titolo, messaggio, tipo = 'warning', testoSi = 'Sì', te
         box.classList.remove('alert-type-error', 'alert-type-success', 'alert-type-warning', 'alert-type-info');
         box.classList.add(`alert-type-${tipo}`);
 
-        if (tipo === 'error') {
-            icon.className = 'fa-solid fa-triangle-exclamation';
-        } else if (tipo === 'success') {
-            icon.className = 'fa-solid fa-circle-check';
-        } else if (tipo === 'warning') {
-            icon.className = 'fa-solid fa-circle-question';
-        } else {
-            icon.className = 'fa-solid fa-circle-info';
-        }
+        if (tipo === 'error') icon.className = 'fa-solid fa-triangle-exclamation';
+        else if (tipo === 'success') icon.className = 'fa-solid fa-circle-check';
+        else if (tipo === 'warning') icon.className = 'fa-solid fa-circle-question';
+        else icon.className = 'fa-solid fa-circle-info';
 
         titleEl.textContent = titolo;
         msgEl.innerHTML = messaggio;
