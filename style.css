@@ -35,26 +35,36 @@ html, body {
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
-    background-color: var(--bg-dark);
+    position: relative;
+    background-color: #07131d;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.10), transparent 36%),
-        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.09), transparent 38%),
-        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
-    color: var(--text-main);
-    display: flex;
-    flex-direction: column;
+        linear-gradient(
+            180deg,
+            rgba(7, 19, 29, 0.78) 0%,
+            rgba(7, 19, 29, 0.90) 55%,
+            rgba(7, 19, 29, 0.97) 100%
+        ),
+        url("icone/sfondoapp.jpg");
+    background-size: cover, 420px auto;
+    background-position: center top, center top;
+    background-repeat: no-repeat, repeat;
+    opacity: 0.22;
+    filter: saturate(0.75) contrast(0.95);
 }
 
-h1, h2, h3, h4 {
-    margin: 0 0 10px 0;
-    font-weight: 700;
-}
-
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+/* Mantieni i contenuti principali sopra lo sfondo */
+body > *:not(script):not(style) {
+    position: relative;
+    z-index: 1;
 }
 
 /* SISTEMA MARQUEE DINAMICO CONTINUO */
