@@ -35,6 +35,7 @@ html, body {
 }
 
 body {
+    position: relative;
     font-family: 'Poppins', sans-serif;
     background-color: var(--bg-dark);
     background-image:
@@ -46,6 +47,34 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+/* Bagliori morbidi in stile registrazione, appena accennati su tutte le pagine */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    filter: blur(135px);
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::before {
+    top: -120px;
+    left: -120px;
+    background: var(--accent-blue);
+}
+
+body::after {
+    bottom: -120px;
+    right: -120px;
+    background: var(--accent-green);
+}
+
+
 
 h1, h2, h3, h4 {
     margin: 0 0 10px 0;
