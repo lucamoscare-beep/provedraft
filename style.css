@@ -368,6 +368,41 @@ h1, h2, h3, h4 {
     }
 }
 
+/* Maschere opache in alto e in basso per far sparire i contenuti durante lo scroll */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: var(--bg-dark);
+    pointer-events: none;
+    z-index: 850;
+}
+
+body::before {
+    top: 0;
+    height: 76px;
+}
+
+body::after {
+    bottom: 0;
+    height: 78px;
+}
+
+/* Header e Footer completamente opachi così nulla traspare dietro */
+.global-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    backdrop-filter: none;
+    z-index: 900;
+}
+
+.global-footer-nav {
+    background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+    backdrop-filter: none;
+    z-index: 950;
+}
+
 /* COUNTDOWN BANNER */
 .deadline-banner {
     background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
