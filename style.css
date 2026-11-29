@@ -2294,7 +2294,7 @@ body {
     z-index: 900;
 }
 
-/* Nasconde la scrollbar verticale lasciando attivo lo scorrimento touch/rotella */
+/* Area centrale unica a scorrimento interno */
 #welcome-screen,
 #main-app,
 #recap-screen,
@@ -2302,18 +2302,13 @@ body {
 #profilo-screen,
 #missioni-screen,
 #admin-screen {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* Edge/IE legacy */
-}
-
-#welcome-screen::-webkit-scrollbar,
-#main-app::-webkit-scrollbar,
-#recap-screen::-webkit-scrollbar,
-#classifica-screen::-webkit-scrollbar,
-#profilo-screen::-webkit-scrollbar,
-#missioni-screen::-webkit-scrollbar,
-#admin-screen::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Android, iOS */
+    flex: 1 1 auto;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 10px 24px 10px;
+    margin: 0 auto;
 }
 
 /* Footer ancorato in basso senza sovrapporsi al contenuto */
