@@ -840,43 +840,96 @@ function ottieniListaTraguardi(uData) {
     ];
 }
 
+function nascondiBoxinoMissioneProfilo() {
+    const box = document.getElementById("profilo-missione-boxino");
+    if (box) {
+        box.style.display = "none";
+        box.innerHTML = "";
+    }
+}
+
+function mostraBoxinoMissioneProfilo(titolo, descrizione, colore) {
+    const box = document.getElementById("profilo-missione-boxino");
+    if (!box) return;
+    box.style.display = "block";
+    box.style.borderColor = colore || "var(--accent-neon-green)";
+    box.innerHTML = `
+        <div style="font-size:12px; font-weight:800; color:#ffffff;">${titolo}</div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${descrizione}</div>
+    `;
+}
+
 function renderizzaBadgeMissioniProfilo(uData) {
     const profiloScreen = document.getElementById("profilo-screen");
     if (!profiloScreen) return;
 
-    let grid = document.getElementById("profilo-badge-riuscite-grid");
-    if (!grid) {
-        const sezione = document.createElement("div");
+    let sezione = document.getElementById("profilo-missioni-completate-section");
+    if (!sezione) {
+        sezione = document.createElement("div");
+        sezione.id = "profilo-missioni-completate-section";
         sezione.className = "profilo-section-card";
         sezione.style.marginTop = "20px";
         sezione.innerHTML = `
-            <h3 style="color: var(--accent-neon-green); font-size: 16px; margin-bottom: 12px;">
-                <i class="fa-solid fa-medal"></i> Badge Missioni Riuscite
+            <h3 style="color: var(--accent-neon-green); font-size: 15px; margin-bottom: 10px;">
+                Missioni Completate
             </h3>
-            <div id="profilo-badge-riuscite-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px;"></div>
+            <div id="profilo-badge-riuscite-grid" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"></div>
+            <div id="profilo-missione-boxino" style="display: none; margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent-neon-green);"></div>
         `;
         profiloScreen.appendChild(sezione);
-        grid = document.getElementById("profilo-badge-riuscite-grid");
     }
+
+    nascondiBoxinoMissioneProfilo();
+
+    const grid = document.getElementById("profilo-badge-riuscite-grid");
+    if (!grid) return;
 
     const riusciti = ottieniListaTraguardi(uData).filter(t => t.sbloccato);
 
     if (riusciti.length === 0) {
-        grid.innerHTML = `<p style="margin:0; font-size:12px; color:var(--text-muted);">Nessun badge missione ancora sbloccato.</p>`;
+        grid.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Nessuna missione completata.</span>`;
         return;
     }
 
-    grid.innerHTML = riusciti.map(t => `
-        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid ${t.colore};">
-            <div style="width: 34px; height: 34px; min-width: 34px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; font-size: 15px; color: ${t.colore};">
-                <i class="${t.icona}"></i>
-            </div>
-            <div style="min-width: 0;">
-                <div style="font-size: 12px; font-weight: 800; color: #ffffff; line-height: 1.2;">${t.titolo}</div>
-                <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">${t.descrizione}</div>
-            </div>
-        </div>
-    `).join("");
+    grid.innerHTML = "";
+    riusciti.forEach(t => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = `${t.titolo}: ${t.descrizione}`;
+        btn.style.width = "40px";
+        btn.style.height = "40px";
+        btn.style.borderRadius = "10px";
+        btn.style.background = "rgba(15, 23, 42, 0.85)";
+        btn.style.border = `1px solid ${t.colore}`;
+        btn.style.color = t.colore;
+        btn.style.fontSize = "17px";
+        btn.style.display = "inline-flex";
+        btn.style.alignItems = "center";
+        btn.style.justifyContent = "center";
+        btn.style.cursor = "pointer";
+        btn.innerHTML = `<i class="${t.icona}"></i>`;
+
+        btn.addEventListener("mouseenter", () => {
+            mostraBoxinoMissioneProfilo(t.titolo, t.descrizione, t.colore);
+        });
+        btn.addEventListener("mouseleave", () => {
+            nascondiBoxinoMissioneProfilo();
+        });
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const box = document.getElementById("profilo-missione-boxino");
+            const giaVisibile = box && box.style.display === "block" && box.dataset.activeId === t.id;
+            if (giaVisibile) {
+                box.dataset.activeId = "";
+                nascondiBoxinoMissioneProfilo();
+            } else {
+                if (box) box.dataset.activeId = t.id;
+                mostraBoxinoMissioneProfilo(t.titolo, t.descrizione, t.colore);
+            }
+        });
+
+        grid.appendChild(btn);
+    });
 }
 
 async function apriProfiloUtente(targetUserId) {
