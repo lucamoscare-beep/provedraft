@@ -462,7 +462,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
 
         const titleEl = document.getElementById("global-teams-card-title");
         if (titleEl) {
-            titleEl.innerText = `Squadre Iscritte (Giornata ${giornataCorrente})`;
+            titleEl.innerText = `Giocatori (Giornata ${giornataCorrente})`;
             titleEl.style.cursor = "pointer";
             titleEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
@@ -678,7 +678,7 @@ async function apriSchermataClassifica(giornata) {
         const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
         document.getElementById("classifica-heading-text").innerText = esistonoVotiGiornata
             ? `Classifica della giornata n°${giornata}`
-            : Partecipanti  – Giornata n°${giornata}`;
+            : `Squadre iscritte – Giornata n°${giornata}`;
 
         if (tutteSquadreLega.length === 0) {
             tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nessuna squadra iscritta per la giornata n°${giornata}.</td></tr>`;
@@ -785,6 +785,7 @@ async function apriSchermataClassifica(giornata) {
         });
 
         refreshAllMarquees();
+
     } catch (err) {
         tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
     }
