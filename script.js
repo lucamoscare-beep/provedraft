@@ -71,10 +71,18 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
+
+function refreshFooterMarquees() {
+    document.querySelectorAll('#global-footer-bar .footer-nav-label').forEach(el => {
+        initMarquee(el, false);
+    });
+}
+
 function setActiveFooterNav(activeId) {
     document.querySelectorAll(".footer-nav-tile").forEach(btn => {
         btn.classList.toggle("active-nav", btn.id === activeId);
     });
+    refreshFooterMarquees();
 }
 
 function nascondiTutteLeSchermate() {
@@ -124,6 +132,7 @@ function refreshAllMarquees() {
         const isInline = el.classList.contains('inline');
         initMarquee(el, isInline);
     });
+    refreshFooterMarquees();
 }
 
 window.addEventListener('resize', () => {
@@ -340,7 +349,7 @@ async function handleRegister(e) {
         const globalFooter = document.getElementById('global-footer-bar');
         if (modal) modal.style.display = 'none';
         if (globalHeader) globalHeader.style.display = 'flex';
-        if (globalFooter) globalFooter.style.display = 'block';
+        if (globalFooter) { globalFooter.style.display = 'block'; refreshFooterMarquees(); }
 
         mostraNotifica("Registrazione Completata", `Registrazione completata! Benvenuto, <strong>${username}</strong>.`, "success");
     } catch (err) {
@@ -369,7 +378,7 @@ auth.onAuthStateChanged(async (user) => {
         currentUser = user;
         if (modal) modal.style.display = 'none';
         if (globalHeader) globalHeader.style.display = 'flex';
-        if (globalFooter) globalFooter.style.display = 'block';
+        if (globalFooter) { globalFooter.style.display = 'block'; refreshFooterMarquees(); }
 
         let displayUsername = getRealUsername(null, user);
         try {

@@ -365,12 +365,13 @@ h1, h2, h3, h4 {
 }
 
 .footer-nav-label {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
     font-size: 9.5px;
     font-weight: 800;
     line-height: 1.1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     max-width: 100%;
     color: #e2e8f0;
 }
@@ -452,6 +453,8 @@ h1, h2, h3, h4 {
         padding: 7px 12px;
     }
     .footer-nav-label {
+        flex: 0 1 auto;
+        min-width: 0;
         font-size: 12px;
     }
 }
