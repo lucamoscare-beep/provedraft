@@ -260,23 +260,23 @@
         <div class="rules-grid">
             <div class="rule-box">
                 <i class="fa-solid fa-coins"></i>
-                <h4>1. 3 Gettoni ogni Giornata</h4>
-                <p>Hai fino a <strong>3 gettoni</strong> per turno: ogni squadra salvata consuma 1 gettone.</p>
+                <h4>1. Ogni giornata 3 Gettoni </h4>
+                <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre.</p>
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-rotate"></i>
                 <h4>2. Draft Ripetibili e Modifiche</h4>
-                <p>Prima della conferma puoi rifare il Draft; dopo il salvataggio puoi cambiare modulo e formazione a mercato aperto.</p>
+                <p>Prima di conferma la tua squadra puoi rifare il Draft; una volta salvata, puoi cambiare modulo e formazione fino all'inizio della prima partita di campionato.</p>
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-sack-dollar"></i>
-                <h4>3. 800 Crediti di Budget</h4>
-                <p>Parti con <strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno da spareggio in classifica.</p>
+                <h4>3. Budget per la rosa: 800 Crediti </h4>
+                <p>Hai<strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-ranking-star"></i>
                 <h4>4. Classifica di Giornata</h4>
-                <p>Sfida secca ogni turno: a parità di punti vince chi ha più <strong>crediti residui</strong>.</p>
+                <p>Sfida secca ogni turno. Ogni giornata di ricomincia e tutti possono vincere.</p>
             </div>
         </div>
     </div>
@@ -304,7 +304,7 @@
             <i class="fa-solid fa-shirt"></i> Nuova Squadra &bull; Avvia Draft
         </h3>
         <p class="hero-draft-sub">
-            Inserisci il nome del club e scegli i 24 giocatori per la giornata in corso.
+            Inserisci il nome del club e scegli i migliori 24 giocatori per la giornata in corso.
         </p>
 
         <div class="tokens-status-box">
@@ -332,7 +332,7 @@
                 <i class="fa-solid fa-coins"></i>
                 <div class="top-info-text">
                     <div class="title-text">Gettoni</div>
-                    <div class="sub-text">Tuoi disponibili</div>
+                    <div class="sub-text">disponibili</div>
                 </div>
             </div>
             <div class="tokens-badge-number" id="tokens-count-display-inline">3/3</div>
@@ -342,8 +342,8 @@
             <div class="kpi-left">
                 <i class="fa-solid fa-shield-halved"></i>
                 <div class="top-info-text">
-                    <div class="title-text" id="global-teams-card-title">Iscritte</div>
-                    <div class="sub-text">Totale turno</div>
+                    <div class="title-text" id="global-teams-card-title">Totali</div>
+                   
                 </div>
             </div>
             <div class="global-teams-badge-number" id="total-global-teams-count">...</div>
@@ -463,9 +463,9 @@
                     <th class="col-pos" style="text-align:center;">Pos.</th>
                     <th class="col-team">Squadra</th>
                     <th class="col-pts" style="text-align:center;">Punti</th>
-                    <th class="col-cred" style="text-align:center;">Crediti<br>risparmiati</th>
+                    <th class="col-cred" style="text-align:center;">Crediti</th>
                     <th class="col-user">User</th>
-                    <th class="col-eye" style="text-align:right;" aria-label="Dettagli squadra"></th>
+                    <th class="col-eye" style="text-align:right;" aria-label="Vedi squadra"></th>
                 </tr>
             </thead>
             <tbody id="classifica-table-body">
@@ -476,7 +476,7 @@
 
     <div class="matchday-selector-section">
         <h4 style="color:#fff; font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-calendar-days"></i> Giornate di Campionato</h4>
-        <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Seleziona una giornata per visualizzare la relativa classifica e i punteggi:</p>
+        <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Seleziona una giornata per visualizzare la classifica:</p>
         <div id="matchdays-pills-container" class="matchday-grid"></div>
     </div>
 </div>
