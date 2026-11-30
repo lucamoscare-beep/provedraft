@@ -693,12 +693,12 @@ async function apriSchermataClassifica(giornata) {
 
                 tr.innerHTML = `
                     <td class="rank-cell" style="color:var(--text-muted);">-</td>
-                    <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container" style="max-width: 120px;"><span class="marquee-text"><i class="fa-solid fa-user"></i> ${item.username}</span></div></td>
-                    <td style="font-weight:800; color:#fff;"><div class="marquee-container" style="max-width: 150px;"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
-                    <td style="color:var(--text-muted); font-size:12px;">In attesa voti</td>
-                    <td style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo} cr</td>
-                    <td style="text-align:right;">
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
+                    <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
+                    <td class="cell-pts" style="color:var(--text-muted); font-size:10px;">-</td>
+                    <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
+                    <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
+                    <td class="cell-eye">
+                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     </td>
@@ -771,12 +771,12 @@ async function apriSchermataClassifica(giornata) {
 
             tr.innerHTML = `
                 <td class="rank-cell">${rankDisplay}</td>
-                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container" style="max-width: 120px;"><span class="marquee-text"><i class="fa-solid fa-user"></i> ${item.username}</span></div></td>
-                <td style="font-weight:800; color:#fff;"><div class="marquee-container" style="max-width: 150px;"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
-                <td style="font-weight:900; color:var(--accent-neon-green); font-size:13px;">${item.punteggio} pt</td>
-                <td style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo} cr</td>
-                <td style="text-align:right;">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:6px 12px; font-size:11px; flex:none;" title="Vedi Formazione">
+                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
+                <td class="cell-pts" style="font-weight:900; color:var(--accent-neon-green);">${item.punteggio}</td>
+                <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
+                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
+                <td class="cell-eye">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </td>

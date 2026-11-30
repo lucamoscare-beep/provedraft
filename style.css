@@ -1335,16 +1335,171 @@ h1, h2, h3, h4 {
 .fanta-trophy-img { height: 24px; width: auto; vertical-align: middle; display: inline-block; }
 .podium-card .fanta-trophy-img { height: 38px; }
 
-.podium-container { display: flex; justify-content: center; align-items: flex-end; gap: 15px; margin: 25px 0; flex-wrap: wrap; }
-.podium-card { background: rgba(11, 17, 30, 0.92); border-radius: 14px; padding: 15px; text-align: center; width: 100%; max-width: 300px; position: relative; box-shadow: 0 8px 25px rgba(0,0,0,0.5); }
+.podium-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.podium-card {
+    background: rgba(11, 17, 30, 0.92);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+}
+
 .podium-card.gold { border: 2px solid #fbbf24; order: 1; }
 .podium-card.silver { border: 2px solid #94a3b8; order: 2; }
 .podium-card.bronze { border: 2px solid #d97706; order: 3; }
 
 @media (min-width: 768px) {
-    .podium-card.gold { order: 2; transform: scale(1.06); }
-    .podium-card.silver { order: 1; }
-    .podium-card.bronze { order: 3; }
+    .podium-card {
+        max-width: 290px;
+    }
+    .podium-card.gold {
+        order: 2;
+        transform: scale(1.06);
+    }
+    .podium-card.silver {
+        order: 1;
+    }
+    .podium-card.bronze {
+        order: 3;
+    }
+}
+
+.classifica-table-container {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(11, 17, 30, 0.85);
+    overflow-x: hidden;
+}
+
+.classifica-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.classifica-table th,
+.classifica-table td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 11px;
+    vertical-align: middle;
+    min-width: 0;
+}
+
+.classifica-table th {
+    background: rgba(22, 32, 51, 0.95);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.classifica-table th.col-cred {
+    white-space: normal;
+    text-align: center;
+    font-size: 8px;
+}
+
+.classifica-table th.col-pos,
+.classifica-table td.rank-cell {
+    width: 34px;
+    padding-left: 3px;
+    padding-right: 3px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 12px;
+}
+
+.classifica-table th.col-pts,
+.classifica-table td.cell-pts {
+    width: 44px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.classifica-table th.col-cred,
+.classifica-table td.cell-cred {
+    width: 46px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.classifica-table th.col-eye,
+.classifica-table td.cell-eye {
+    width: 32px;
+    padding-left: 2px;
+    padding-right: 4px;
+    text-align: right;
+}
+
+.classifica-table .marquee-container {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.classifica-table .fanta-trophy-img {
+    height: 18px;
+    width: auto;
+}
+
+.btn-classifica-eye {
+    padding: 5px 6px !important;
+    min-height: 28px !important;
+    min-width: 26px !important;
+    font-size: 10.5px !important;
+    border-radius: 6px !important;
+}
+
+@media (min-width: 768px) {
+    .classifica-table th,
+    .classifica-table td {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+    .classifica-table th {
+        font-size: 10px;
+    }
+    .classifica-table th.col-cred {
+        font-size: 9.5px;
+    }
+    .classifica-table th.col-pos,
+    .classifica-table td.rank-cell {
+        width: 54px;
+        font-size: 14px;
+    }
+    .classifica-table th.col-pts,
+    .classifica-table td.cell-pts {
+        width: 74px;
+    }
+    .classifica-table th.col-cred,
+    .classifica-table td.cell-cred {
+        width: 84px;
+    }
+    .classifica-table th.col-eye,
+    .classifica-table td.cell-eye {
+        width: 48px;
+    }
+    .classifica-table .fanta-trophy-img {
+        height: 24px;
+    }
 }
 
 .podium-rank-badge { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); }
