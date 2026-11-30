@@ -545,12 +545,16 @@ function apriSchermataRegolamento() {
 function chiudiRegoleGuida() {
     const boxino = document.getElementById("istruzioni-4-passi-boxino");
     if (boxino) boxino.style.display = "none";
+    const welcomeEl = document.getElementById("welcome-screen");
+    if (welcomeEl && welcomeEl.style.display !== "none") {
+        setActiveFooterNav("nav-footer-home");
+    }
 }
 
 function renderWelcomeScreen() {
     chiudiRegoleGuida();
     nascondiTutteLeSchermate();
-    setActiveFooterNav(null);
+    setActiveFooterNav("nav-footer-home");
     document.getElementById("welcome-screen").style.display = "block";
 
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
