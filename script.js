@@ -1980,12 +1980,13 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
 function showModuloSelection() {
     const headerTitle = isTestMode ? `Allenamento Completato!` : `Draft Completato per ${tempNomeSquadra}!`;
     const moduliDisponibili = [
-        { codice: "4-4-2", label: "Equilibrato", desc: "4 Dif • 4 Cen • 2 Att" },
+        { codice: "5-4-1", label: "Muro difensivo", desc: "5 Dif • 4 Cen • 1 Att" },
+	{ codice: "5-3-2", label: "Corto muso", desc: "5 Dif • 3 Cen • 2 Att" },
+	{ codice: "4-4-2", label: "Classico", desc: "4 Dif • 4 Cen • 2 Att" },
         { codice: "4-3-3", label: "Offensivo", desc: "4 Dif • 3 Cen • 3 Att" },
-        { codice: "3-4-3", label: "Trazione Anteriore", desc: "3 Dif • 4 Cen • 3 Att" },
         { codice: "4-5-1", label: "Copertura", desc: "4 Dif • 5 Cen • 1 Att" },
-        { codice: "3-5-2", label: "Centrocampo Folto", desc: "3 Dif • 5 Cen • 2 Att" },
-        { codice: "5-3-2", label: "Difesa a oltranza", desc: "5 Dif • 3 Cen • 2 Att" }
+        { codice: "3-5-2", label: "Densità in mezzo", desc: "3 Dif • 5 Cen • 2 Att" },
+        { codice: "3-4-3", label: "All'attacco!", desc: "3 Dif • 4 Cen • 3 Att" }
     ];
 
     const cardsHtml = moduliDisponibili.map(m => `
