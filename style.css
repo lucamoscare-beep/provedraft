@@ -327,6 +327,23 @@ h1, h2, h3, h4 {
     gap: 5px;
 }
 
+
+.footer-nav-tile.tile-cyan {
+    border-color: rgba(34, 211, 238, 0.45);
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(15, 23, 42, 0.95));
+}
+.footer-nav-tile.tile-cyan i {
+    background: rgba(34, 211, 238, 0.18);
+    color: #22d3ee;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.footer-nav-tile.is-active {
+    transform: translateY(-2px);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    border-width: 1.5px;
+}
+
 .footer-nav-tile {
     display: flex;
     flex-direction: column;
