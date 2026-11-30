@@ -678,7 +678,7 @@ async function apriSchermataClassifica(giornata) {
         const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
         document.getElementById("classifica-heading-text").innerText = esistonoVotiGiornata
             ? `Classifica della giornata n°${giornata}`
-            : `Squadre iscritte – Giornata n°${giornata}`;
+            : Partecipanti  – Giornata n°${giornata}`;
 
         if (tutteSquadreLega.length === 0) {
             tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nessuna squadra iscritta per la giornata n°${giornata}.</td></tr>`;
