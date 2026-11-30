@@ -522,7 +522,7 @@ function updateHomeStatusBannerState() {
     } else {
         banner.className = "home-status-banner ready";
         icon.className = "fa-solid fa-trophy";
-        text.innerHTML = `Voti giornata ${ultimaGiornataVoti} disponibili! <span>Guarda la classifica <i class="fa-solid fa-chevron-right"></i></span>`;
+        text.innerHTML = `Voti giornata ${ultimaGiornataVoti} disponibili!`;
     }
 }
 
