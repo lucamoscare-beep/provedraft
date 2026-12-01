@@ -2783,112 +2783,149 @@ async function ricalcolaTuttaLaGiornata(giornata) {
     );
     if (!ok) return;
 
-    try {
-        mostraNotifica("Ricalcolo In Corso", `🔄 Avvio ricalcolo massivo per la <strong>Giornata ${giornata}</strong>...`, "info");
+    const fileName = `voti_ok${giornata}.xlsx`;
+    mostraNotifica("Ricalcolo In Corso", `🔄 Avvio ricalcolo massivo per la <strong>Giornata ${giornata}</strong>...`, "info");
 
-        const fileName = `voti_ok${giornata}.xlsx`;
-        let fileResponse;
-        try {
-            fileResponse = await fetch(fileName);
-            if (!fileResponse.ok) throw new Error("File non trovato");
-        } catch (e) {
-            mostraNotifica("File Voti Mancante", `❌ Impossibile trovare il file "<strong>${fileName}</strong>" nella directory principale.`, "error");
-            return;
+    try {
+        const fileResponse = await fetch(fileName, { cache: "no-store" });
+        if (!fileResponse.ok) {
+            throw new Error(`HTTP ${fileResponse.status} durante il caricamento di "${fileName}"`);
         }
 
-        let arrayBuffer = await fileResponse.arrayBuffer();
-        let workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
-        let nomeFoglioVoti = workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0];
-        let rows = XLSX.utils.sheet_to_json(workbook.Sheets[nomeFoglioVoti]);
+        const arrayBuffer = await fileResponse.arrayBuffer();
+        const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
+        const nomeFoglioVoti =
+            workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0];
+
+        if (!nomeFoglioVoti) {
+            throw new Error(`Nessun foglio trovato in "${fileName}"`);
+        }
+
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[nomeFoglioVoti]);
+        if (!Array.isArray(rows) || rows.length === 0) {
+            throw new Error(`Il foglio "${nomeFoglioVoti}" in "${fileName}" è vuoto`);
+        }
 
         const snapshot = await db.collection("utenti").get();
         let squadreAggiornateTotali = 0;
+        let utentiAggiornati = 0;
 
         for (const docUser of snapshot.docs) {
-            let uData = docUser.data();
-            let squadreArr = uData.squadre || [];
+            const uData = docUser.data() || {};
+            const squadreArr = Array.isArray(uData.squadre) ? [...uData.squadre] : [];
             let modificato = false;
 
-            squadreArr.forEach(sq => {
-                let giornataSquadra = sq.giornata !== undefined ? sq.giornata : 8;
-                if (giornataSquadra === giornata) {
-                    let votiObj = {};
-                    let totaleSquadra = 0;
-                    let riserveGiaSubentrate = new Set();
+            for (let i = 0; i < squadreArr.length; i++) {
+                const sq = squadreArr[i];
+                if (!sq) continue;
 
-                    const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat();
-                    const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve];
+                const giornataSquadra = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+                if (giornataSquadra !== Number(giornata)) continue;
 
-                    tuttiGiocatori.forEach(p => {
-                        let nomePulito = p.nome.trim().toLowerCase();
-                        let matchRow = rows.find(row => {
-                            let nomeInRow = String(row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "").trim().toLowerCase();
-                            return nomeInRow === nomePulito || nomeInRow.includes(nomePulito) || nomePulito.includes(nomeInRow);
+                const votiObj = {};
+                const riserveGiaSubentrate = new Set();
+                const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
+                const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
+
+                tuttiGiocatori.forEach(p => {
+                    const nomePulito = String(p.nome).trim().toLowerCase();
+
+                    const matchRow =
+                        rows.find(row => {
+                            const nomeInRow = String(
+                                row.nome || row.Nome || row.NOME ||
+                                row.calciatore || row.Calciatore || row.Giocatore || ""
+                            ).trim().toLowerCase();
+                            return nomeInRow === nomePulito;
+                        }) ||
+                        rows.find(row => {
+                            const nomeInRow = String(
+                                row.nome || row.Nome || row.NOME ||
+                                row.calciatore || row.Calciatore || row.Giocatore || ""
+                            ).trim().toLowerCase();
+                            return nomeInRow && (nomeInRow.includes(nomePulito) || nomePulito.includes(nomeInRow));
                         });
 
-                        if (matchRow) {
-                            let rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
-                            let rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                            if (rawVotoPuro > 0) {
-                                votiObj[p.nome] = {
-                                    voto: rawVotoPuro,
-                                    fantavoto: rawFanta,
-                                    sv: false,
-                                    gf: parseColumnVal(matchRow, ["gf"]),
-                                    gs: parseColumnVal(matchRow, ["gs"]),
-                                    ass: parseColumnVal(matchRow, ["ass"]),
-                                    au: parseColumnVal(matchRow, ["au"]),
-                                    esp: parseColumnVal(matchRow, ["esp", "Esp"]),
-                                    amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                                    rp: parseColumnVal(matchRow, ["rp"]),
-                                    rs: parseColumnVal(matchRow, ["rs"]),
-                                    rf: parseColumnVal(matchRow, ["rf"])
-                                };
-                                return;
-                            }
+                    if (matchRow) {
+                        const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
+                        const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
+                        if (rawVotoPuro > 0) {
+                            votiObj[p.nome] = {
+                                voto: rawVotoPuro,
+                                fantavoto: rawFanta,
+                                sv: false,
+                                gf: parseColumnVal(matchRow, ["gf", "GF"]),
+                                gs: parseColumnVal(matchRow, ["gs", "GS"]),
+                                ass: parseColumnVal(matchRow, ["ass", "Ass"]),
+                                au: parseColumnVal(matchRow, ["au", "Aut"]),
+                                esp: parseColumnVal(matchRow, ["esp", "Esp"]),
+                                amm: parseColumnVal(matchRow, ["amm", "Amm"]),
+                                rp: parseColumnVal(matchRow, ["rp", "RigP"]),
+                                rs: parseColumnVal(matchRow, ["rs", "RigS"]),
+                                rf: parseColumnVal(matchRow, ["rf"])
+                            };
+                            return;
                         }
-                        votiObj[p.nome] = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
-                    });
+                    }
 
-                    (sq.schierati || []).forEach(tit => {
-                        let vInfo = votiObj[tit.nome];
-                        let eff = vInfo;
-                        let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
+                    votiObj[p.nome] = {
+                        voto: 0, fantavoto: 0, sv: true,
+                        gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
+                    };
+                });
 
-                        if (isSenzaVoto) {
-                            let riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
-                            let riservaValida = null;
+                let totaleSquadra = 0;
+                (sq.schierati || []).forEach(tit => {
+                    if (!tit || !tit.nome) return;
+                    const vInfo = votiObj[tit.nome];
+                    let eff = vInfo;
+                    const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
 
-                            for (let ris of riserveRuolo) {
-                                if (!riserveGiaSubentrate.has(ris.nome)) {
-                                    let risInfo = votiObj[ris.nome];
-                                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
-                                        riservaValida = { obj: ris, info: risInfo };
-                                        riserveGiaSubentrate.add(ris.nome);
-                                        break;
-                                    }
+                    if (isSenzaVoto) {
+                        const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
+                        let riservaValida = null;
+
+                        for (const ris of riserveRuolo) {
+                            if (ris && ris.nome && !riserveGiaSubentrate.has(ris.nome)) {
+                                const risInfo = votiObj[ris.nome];
+                                if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
+                                    riservaValida = { obj: ris, info: risInfo };
+                                    riserveGiaSubentrate.add(ris.nome);
+                                    break;
                                 }
                             }
-                            eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
                         }
-                        totaleSquadra += (eff.fantavoto > 0 ? eff.fantavoto : 0);
-                    });
+                        eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
+                    }
 
-                    sq.votiGiornata = votiObj;
-                    sq.punteggioTotale = totaleSquadra;
-                    modificato = true;
-                    squadreAggiornateTotali++;
-                }
-            });
+                    totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
+                });
 
-            if (modificato) await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
+                squadreArr[i] = {
+                    ...sq,
+                    votiGiornata: votiObj,
+                    punteggioTotale: totaleSquadra
+                };
+                modificato = true;
+                squadreAggiornateTotali++;
+            }
+
+            if (modificato) {
+                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
+                utentiAggiornati++;
+            }
         }
 
         if (currentUser) await caricaDatiUtenteCloud();
-        mostraNotifica("Ricalcolo Completato", `✅ Ricalcolo completato con successo! Aggiornate <strong>${squadreAggiornateTotali}</strong> squadre per la Giornata ${giornata}.`, "success");
-        caricaStatisticheAdmin();
+        mostraNotifica(
+            "Ricalcolo Completato",
+            `✅ Ricalcolo completato! Aggiornate <strong>${squadreAggiornateTotali}</strong> squadre su <strong>${utentiAggiornati}</strong> utenti per la Giornata ${giornata}.`,
+            "success"
+        );
+        if (typeof caricaStatisticheAdmin === "function") caricaStatisticheAdmin();
     } catch (err) {
-        mostraNotifica("Errore Ricalcolo", "❌ Errore durante il ricalcolo massivo: " + err.message, "error");
+        console.error("Errore ricalcolaTuttaLaGiornata:", err);
+        mostraNotifica("Errore Ricalcolo", `❌ Errore durante il ricalcolo massivo: <strong>${err.message}</strong>`, "error");
     }
 }
 
