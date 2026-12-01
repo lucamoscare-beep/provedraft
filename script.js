@@ -2278,35 +2278,35 @@ async function verificaECalcolaVotiAutomaticamente() {
                     const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve];
 
                     tuttiGiocatori.forEach(p => {
-                        let nomePulito = p.nome.trim().toLowerCase();
-                        let matchRow = rows.find(row => {
-                            let nomeInRow = String(row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "").trim().toLowerCase();
-                            return nomeInRow === nomePulito || nomeInRow.includes(nomePulito) || nomePulito.includes(nomeInRow);
-                        });
+    const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
 
-                        if (matchRow) {
-                            let rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
-                            let rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                            if (rawVotoPuro > 0) {
-                                votiObj[p.nome] = {
-                                    voto: rawVotoPuro,
-                                    fantavoto: rawFanta,
-                                    sv: false,
-                                    gf: parseColumnVal(matchRow, ["gf"]),
-                                    gs: parseColumnVal(matchRow, ["gs"]),
-                                    ass: parseColumnVal(matchRow, ["ass"]),
-                                    au: parseColumnVal(matchRow, ["au"]),
-                                    esp: parseColumnVal(matchRow, ["esp", "Esp"]),
-                                    amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                                    rp: parseColumnVal(matchRow, ["rp"]),
-                                    rs: parseColumnVal(matchRow, ["rs"]),
-                                    rf: parseColumnVal(matchRow, ["rf"])
-                                };
-                                return;
-                            }
-                        }
-                        votiObj[p.nome] = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
-                    });
+    if (matchRow) {
+        const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
+        const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
+        if (rawVotoPuro > 0) {
+            votiObj[p.nome] = {
+                voto: rawVotoPuro,
+                fantavoto: rawFanta,
+                sv: false,
+                gf: parseColumnVal(matchRow, ["gf", "GF"]),
+                gs: parseColumnVal(matchRow, ["gs", "GS"]),
+                ass: parseColumnVal(matchRow, ["ass", "Ass"]),
+                au: parseColumnVal(matchRow, ["au", "Aut"]),
+                esp: parseColumnVal(matchRow, ["esp", "Esp"]),
+                amm: parseColumnVal(matchRow, ["amm", "Amm"]),
+                rp: parseColumnVal(matchRow, ["rp", "RigP"]),
+                rs: parseColumnVal(matchRow, ["rs", "RigS"]),
+                rf: parseColumnVal(matchRow, ["rf"])
+            };
+            return;
+        }
+    }
+
+    votiObj[p.nome] = {
+        voto: 0, fantavoto: 0, sv: true,
+        gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
+    };
+});
 
                     (sq.schierati || []).forEach(tit => {
                         let vInfo = votiObj[tit.nome];
@@ -2928,6 +2928,62 @@ async function ricalcolaTuttaLaGiornata(giornata) {
         mostraNotifica("Errore Ricalcolo", `❌ Errore durante il ricalcolo massivo: <strong>${err.message}</strong>`, "error");
     }
 }
+
+function normalizzaNomeGiocatore(nome) {
+    return String(nome || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\./g, " ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\b[a-z]\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function trovaRigaVotoGiocatore(nomeRosa, rows) {
+    const target = normalizzaNomeGiocatore(nomeRosa);
+    if (!target) return null;
+
+    const partiTarget = target.split(" ").filter(Boolean);
+    const cognomeTarget = partiTarget[0] || "";
+
+    // 1. Corrispondenza esatta normalizzata
+    let match = rows.find(row => {
+        const rawNome = row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "";
+        return normalizzaNomeGiocatore(rawNome) === target;
+    });
+    if (match) return match;
+
+    // 2. Match sul cognome principale se univoco o se contiene l'intero nome normalizzato
+    const candidati = rows.filter(row => {
+        const rawNome = row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "";
+        const normRow = normalizzaNomeGiocatore(rawNome);
+        if (!normRow) return false;
+        const partiRow = normRow.split(" ").filter(Boolean);
+        return (
+            normRow.includes(target) ||
+            target.includes(normRow) ||
+            (cognomeTarget.length >= 4 && partiRow.includes(cognomeTarget))
+        );
+    });
+
+    if (candidati.length === 1) return candidati[0];
+
+    // Se ci sono più omonimi (es. due con lo stesso cognome), prova a restringere con le altre parti del nome
+    if (candidati.length > 1) {
+        const matchMigliore = candidati.find(row => {
+            const rawNome = row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "";
+            const normRow = normalizzaNomeGiocatore(rawNome);
+            return partiTarget.every(parte => normRow.includes(parte));
+        });
+        if (matchMigliore) return matchMigliore;
+    }
+
+    return null;
+}
+
+
 
 function mostraNotifica(titolo, messaggio, tipo = 'info') {
     const modal = document.getElementById('custom-alert-modal');
