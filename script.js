@@ -2371,12 +2371,12 @@ function mostraTabellinoVoti(sq) {
     let html = `<table class="voti-table">
         <thead>
             <tr>
-                <th>Ruolo</th>
+                <th class="voti-col-ruolo">Ruolo</th>
                 <th>Calciatore</th>
-                <th>Stato</th>
-                <th>Voto</th>
-                <th>Bonus / Malus</th>
-                <th>Fantavoto</th>
+                <th class="voti-col-stato">Stato</th>
+                <th class="voti-col-voto">Voto</th>
+                <th class="voti-col-bonus">+/-</th>
+                <th class="voti-col-fanta">FV</th>
             </tr>
         </thead>
         <tbody>`;
@@ -2386,7 +2386,7 @@ function mostraTabellinoVoti(sq) {
     (sq.schierati || []).forEach(tit => {
         let vInfo = sq.votiGiornata[tit.nome];
         let eff = vInfo;
-        let note = "<span style='color:var(--accent-green)'>Titolare</span>";
+        let note = "<span style='color:var(--accent-green)' title='Titolare'>T</span>";
         let subentratoSenzaVoto = null;
 
         let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
@@ -2408,9 +2408,9 @@ function mostraTabellinoVoti(sq) {
 
             if (riservaValida) {
                 eff = riservaValida.info;
-                note = `<span style='color:var(--accent-gold)'>🔁 Subentra (${riservaValida.obj.nome})</span>`;
+                note = `<span style='color:var(--accent-gold)' title='Subentra: ${riservaValida.obj.nome}'>R</span>`;
             } else {
-                note = "<span style='color:var(--accent-red)'>❌ S.V.</span>";
+                note = "<span style='color:var(--accent-red)' title='Senza voto'>S.V.</span>";
                 eff = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
 
                 const riservaSv = riserveRuolo.find(ris => {
@@ -2430,22 +2430,22 @@ function mostraTabellinoVoti(sq) {
         let votoPuroTxt = eff.sv ? "-" : (eff.voto > 0 ? eff.voto : "-");
 
         html += `<tr>
-            <td><i class="${roleIcons[tit.ruolo]}"></i></td>
-            <td><div class="marquee-container" style="max-width: 140px;"><span class="marquee-text"><strong>${tit.nome}</strong></span></div></td>
-            <td>${note}</td>
-            <td><strong style="color:#cbd5e1;">${votoPuroTxt}</strong></td>
-            <td>${iconeHtml}</td>
-            <td><strong style="color:var(--accent-blue);">${eff.fantavoto > 0 ? eff.fantavoto : 0}</strong></td>
+        <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
+            <td><div class="marquee-container"><span class="marquee-text"><strong>${tit.nome}</strong></span></div></td>
+            <td class="voti-col-stato">${note}</td>
+            <td class="voti-col-voto"><strong style="color:#cbd5e1;">${votoPuroTxt}</strong></td>
+            <td class="voti-col-bonus">${iconeHtml}</td>
+            <td class="voti-col-fanta"><strong style="color:var(--accent-blue);">${eff.fantavoto > 0 ? eff.fantavoto : 0}</strong></td>
         </tr>`;
 
-        if (subentratoSenzaVoto) {
+  if (subentratoSenzaVoto) {
             html += `<tr style="background: rgba(245, 158, 11, 0.06);">
-                <td><i class="${roleIcons[tit.ruolo]}"></i></td>
-                <td><div class="marquee-container" style="max-width: 140px;"><span class="marquee-text"><strong>${subentratoSenzaVoto.nome}</strong></span></div></td>
-                <td><span style='color:var(--accent-gold)'>🔁 Subentrato (S.V.)</span></td>
-                <td><strong style="color:var(--accent-red);">S.V.</strong></td>
-                <td><span style="color:var(--text-muted); font-size:10px;">-</span></td>
-                <td><strong style="color:var(--accent-blue);">0</strong></td>
+                <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
+                <td><div class="marquee-container"><span class="marquee-text"><strong>${subentratoSenzaVoto.nome}</strong></span></div></td>
+                <td class="voti-col-stato"><span style='color:var(--accent-gold)' title='Subentrato (S.V.)'>R</span></td>
+                <td class="voti-col-voto"><strong style="color:var(--accent-red);">S.V.</strong></td>
+                <td class="voti-col-bonus"><span style="color:var(--text-muted); font-size:10px;">-</span></td>
+                <td class="voti-col-fanta"><strong style="color:var(--accent-blue);">0</strong></td>
             </tr>`;
         }
     });

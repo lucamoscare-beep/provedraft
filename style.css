@@ -1317,10 +1317,125 @@ h1, h2, h3, h4 {
 .recap-bench-card .bench-player-meta { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 5px; }
 
 .voti-box { background: rgba(11, 17, 30, 0.7); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 12px; margin-top: 15px; }
-#tabellino-container { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.voti-table { width: 100%; border-collapse: collapse; background: rgba(15, 23, 42, 0.9); border-radius: 8px; margin-top: 8px; overflow: hidden; }
-.voti-table th, .voti-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 11px; }
-.voti-table th { background: #0b111e; color: var(--text-muted); text-transform: uppercase; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; }
+
+#tabellino-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.voti-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 8px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.voti-table th,
+.voti-table td {
+    padding: 7px 3px;
+    text-align: center;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 10px;
+    vertical-align: middle;
+    min-width: 0;
+}
+
+.voti-table th:nth-child(2),
+.voti-table td:nth-child(2) {
+    text-align: left;
+    padding-left: 5px;
+}
+
+.voti-table th {
+    background: #0b111e;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.2px;
+}
+
+.voti-table th.voti-col-ruolo,
+.voti-table td.voti-col-ruolo {
+    width: 24px;
+}
+
+.voti-table th.voti-col-stato,
+.voti-table td.voti-col-stato {
+    width: 30px;
+    font-weight: 900;
+}
+
+.voti-table th.voti-col-voto,
+.voti-table td.voti-col-voto {
+    width: 30px;
+}
+
+.voti-table th.voti-col-bonus,
+.voti-table td.voti-col-bonus {
+    width: 58px;
+}
+
+.voti-table th.voti-col-fanta,
+.voti-table td.voti-col-fanta {
+    width: 34px;
+}
+
+.voti-table .fanta-icon-img {
+    height: 13px;
+    width: auto;
+}
+
+.voti-table .bonus-icon-group {
+    gap: 2px;
+    justify-content: center;
+}
+
+.voti-table .marquee-container {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+@media (min-width: 768px) {
+    .voti-table th,
+    .voti-table td {
+        padding: 10px 10px;
+        font-size: 11.5px;
+    }
+    .voti-table th {
+        font-size: 9.5px;
+    }
+    .voti-table th.voti-col-ruolo,
+    .voti-table td.voti-col-ruolo {
+        width: 44px;
+    }
+    .voti-table th.voti-col-stato,
+    .voti-table td.voti-col-stato {
+        width: 56px;
+    }
+    .voti-table th.voti-col-voto,
+    .voti-table td.voti-col-voto {
+        width: 54px;
+    }
+    .voti-table th.voti-col-bonus,
+    .voti-table td.voti-col-bonus {
+        width: 120px;
+    }
+    .voti-table th.voti-col-fanta,
+    .voti-table td.voti-col-fanta {
+        width: 68px;
+    }
+    .voti-table .fanta-icon-img {
+        height: 18px;
+    }
+}
 
 .bonus-icon-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .fanta-icon-img { height: 18px; width: auto; vertical-align: middle; display: inline-block; }
@@ -1501,6 +1616,7 @@ h1, h2, h3, h4 {
         height: 24px;
     }
 }
+
 
 .podium-rank-badge { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); }
 .podium-team-name { font-size: 16px; font-weight: 800; color: #fff; margin-top: 10px; }
