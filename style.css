@@ -1348,7 +1348,7 @@ h1, h2, h3, h4 {
 .voti-table th:nth-child(2),
 .voti-table td:nth-child(2) {
     text-align: left;
-    padding-left: 5px;
+    padding-left: 8px;
 }
 
 .voti-table th {
@@ -1363,7 +1363,8 @@ h1, h2, h3, h4 {
 
 .voti-table th.voti-col-ruolo,
 .voti-table td.voti-col-ruolo {
-    width: 24px;
+    width: 30px;
+    padding-right: 8px;
 }
 
 .voti-table th.voti-col-stato,
@@ -1404,38 +1405,18 @@ h1, h2, h3, h4 {
 }
 
 @media (min-width: 768px) {
-    .voti-table th,
-    .voti-table td {
-        padding: 10px 10px;
-        font-size: 11.5px;
-    }
-    .voti-table th {
-        font-size: 9.5px;
-    }
     .voti-table th.voti-col-ruolo,
     .voti-table td.voti-col-ruolo {
-        width: 44px;
+        width: 52px;
+        padding-right: 14px;
     }
-    .voti-table th.voti-col-stato,
-    .voti-table td.voti-col-stato {
-        width: 56px;
-    }
-    .voti-table th.voti-col-voto,
-    .voti-table td.voti-col-voto {
-        width: 54px;
-    }
-    .voti-table th.voti-col-bonus,
-    .voti-table td.voti-col-bonus {
-        width: 120px;
-    }
-    .voti-table th.voti-col-fanta,
-    .voti-table td.voti-col-fanta {
-        width: 68px;
-    }
-    .voti-table .fanta-icon-img {
-        height: 18px;
+
+    .voti-table th:nth-child(2),
+    .voti-table td:nth-child(2) {
+        padding-left: 14px;
     }
 }
+
 
 .bonus-icon-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .fanta-icon-img { height: 18px; width: auto; vertical-align: middle; display: inline-block; }

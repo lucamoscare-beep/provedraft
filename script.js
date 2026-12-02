@@ -2383,13 +2383,14 @@ function mostraTabellinoVoti(sq) {
     let totale = 0;
     let riserveGiaSubentrate = new Set();
 
-    (sq.schierati || []).forEach(tit => {
+   (sq.schierati || []).forEach(tit => {
         let vInfo = sq.votiGiornata[tit.nome];
         let eff = vInfo;
         let note = "<span style='color:var(--accent-green)' title='Titolare'>T</span>";
+        let calciatoreLabel = `<strong>${tit.nome}</strong>`;
         let subentratoSenzaVoto = null;
 
-        let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
+      let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
 
         if (isSenzaVoto) {
             let riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
@@ -2406,9 +2407,10 @@ function mostraTabellinoVoti(sq) {
                 }
             }
 
-            if (riservaValida) {
+           if (riservaValida) {
                 eff = riservaValida.info;
                 note = `<span style='color:var(--accent-gold)' title='Subentra: ${riservaValida.obj.nome}'>R</span>`;
+                calciatoreLabel = `<strong>${tit.nome}</strong> <span style="color:var(--accent-red); font-weight:700;">(${riservaValida.obj.nome})</span>`;
             } else {
                 note = "<span style='color:var(--accent-red)' title='Senza voto'>S.V.</span>";
                 eff = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
