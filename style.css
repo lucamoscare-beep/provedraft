@@ -959,12 +959,13 @@ h1, h2, h3, h4 {
         gap: 14px;
     }
 
-    .desktop-col-left {
-        order: 1;
-    }
-
+    .desktop-col-left,
     .desktop-col-right {
         display: contents;
+    }
+
+    .desktop-col-left > .panel:first-child {
+        order: 1;
     }
 
     #campo-panel-container {
@@ -975,12 +976,16 @@ h1, h2, h3, h4 {
         order: 3;
     }
 
-    .section-panchina {
+    .desktop-col-left > .panel:not(:first-child) {
         order: 4;
     }
 
-    .bottom-actions-container {
+    .section-panchina {
         order: 5;
+    }
+
+    .bottom-actions-container {
+        order: 6;
     }
 }
 @media (min-width: 1024px) {
@@ -990,15 +995,26 @@ h1, h2, h3, h4 {
         gap: 20px;
         align-items: start;
     }
+    .desktop-col-left {
+        order: 1;
+    }
+    .desktop-col-right {
+        order: 2;
+    }
     .section-rosa {
         grid-column: 1 / -1;
         width: 100%;
+        order: 3;
+    }
+    .section-panchina {
+        grid-column: 1 / -1;
+        width: 100%;
+        order: 4;
     }
 }
 
-.desktop-col-left { display: flex; flex-direction: column; gap: 14px; order: 1; }
-.desktop-col-right { display: flex; flex-direction: column; gap: 14px; order: 2; }
-.section-rosa { order: 3; }
+.desktop-col-left { display: flex; flex-direction: column; gap: 14px; }
+.desktop-col-right { display: flex; flex-direction: column; gap: 14px; }
 
 .bottom-actions-container {
     display: flex;
@@ -1007,7 +1023,7 @@ h1, h2, h3, h4 {
     margin-top: 12px;
     width: 100%;
     grid-column: 1 / -1;
-    order: 4;
+    order: 5;
 }
 
 @media (min-width: 640px) {
