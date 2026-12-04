@@ -2366,12 +2366,39 @@ function generaIconeBonusMalus(vInfo) {
     return count > 0 ? html : `<span style="color:var(--text-muted); font-size:10px;">-</span>`;
 }
 
+function parseVotoNum(val) {
+    if (val === undefined || val === null || val === "") return 0;
+    const n = parseFloat(String(val).replace(",", "."));
+    return Number.isNaN(n) ? 0 : n;
+}
+
+function getVotoGiocatore(votiGiornata, nome) {
+    if (!votiGiornata || !nome) return null;
+    if (votiGiornata[nome]) return votiGiornata[nome];
+    const target = nome.trim().toLowerCase();
+    const chiaveTrovata = Object.keys(votiGiornata).find(
+        k => k.trim().toLowerCase() === target
+    );
+    return chiaveTrovata ? votiGiornata[chiaveTrovata] : null;
+}
+
+function getRiservePerRuolo(sq, ruolo) {
+    const raw = sq.riserveSelezionate || sq.riserve || sq.panchina || {};
+    if (Array.isArray(raw)) {
+        return raw.filter(r => !ruolo || r.ruolo === ruolo);
+    }
+    if (ruolo && Array.isArray(raw[ruolo])) {
+        return raw[ruolo];
+    }
+    return [];
+}
+
 function mostraTabellinoVoti(sq) {
     const container = document.getElementById("tabellino-container");
     let html = `<table class="voti-table">
         <thead>
             <tr>
-                <th class="voti-col-ruolo">Ruolo</th>
+                <th class="voti-col-ruolo">R.</th>
                 <th>Calciatore</th>
                 <th class="voti-col-stato">Stato</th>
                 <th class="voti-col-voto">Voto</th>
@@ -2383,64 +2410,86 @@ function mostraTabellinoVoti(sq) {
     let totale = 0;
     let riserveGiaSubentrate = new Set();
 
-   (sq.schierati || []).forEach(tit => {
-        let vInfo = sq.votiGiornata[tit.nome];
+    (sq.schierati || []).forEach(tit => {
+        const vInfo = getVotoGiocatore(sq.votiGiornata, tit.nome);
+        const votoTit = vInfo ? parseVotoNum(vInfo.voto) : 0;
+        const isSenzaVoto = !vInfo || vInfo.sv === true || votoTit <= 0;
+
         let eff = vInfo;
         let note = "<span style='color:var(--accent-green)' title='Titolare'>T</span>";
         let calciatoreLabel = `<strong>${tit.nome}</strong>`;
         let subentratoSenzaVoto = null;
 
-      let isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
-
         if (isSenzaVoto) {
-            let riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
+            const riserveRuolo = getRiservePerRuolo(sq, tit.ruolo);
             let riservaValida = null;
 
-            for (let ris of riserveRuolo) {
-                if (!riserveGiaSubentrate.has(ris.nome)) {
-                    let risInfo = sq.votiGiornata[ris.nome];
-                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
-                        riservaValida = { obj: ris, info: risInfo };
-                        riserveGiaSubentrate.add(ris.nome);
-                        break;
-                    }
+            for (const ris of riserveRuolo) {
+                const nomeRis = ris.nome || ris.calciatore || "";
+                if (!nomeRis || riserveGiaSubentrate.has(nomeRis)) continue;
+
+                const risInfo = getVotoGiocatore(sq.votiGiornata, nomeRis);
+                const votoRis = risInfo ? parseVotoNum(risInfo.voto) : 0;
+
+                if (risInfo && risInfo.sv !== true && votoRis > 0) {
+                    riservaValida = {
+                        obj: { ...ris, nome: nomeRis },
+                        info: {
+                            ...risInfo,
+                            voto: votoRis,
+                            fantavoto: parseVotoNum(risInfo.fantavoto)
+                        }
+                    };
+                    riserveGiaSubentrate.add(nomeRis);
+                    break;
                 }
             }
 
-           if (riservaValida) {
+            if (riservaValida) {
                 eff = riservaValida.info;
                 note = `<span style='color:var(--accent-gold)' title='Subentra: ${riservaValida.obj.nome}'>R</span>`;
-                calciatoreLabel = `<strong>${tit.nome}</strong> <span style="color:var(--accent-red); font-weight:700;">(${riservaValida.obj.nome})</span>`;
+                calciatoreLabel = `<strong>${tit.nome}</strong> <span style="color:#ef4444; font-weight:700;">(${riservaValida.obj.nome})</span>`;
             } else {
                 note = "<span style='color:var(--accent-red)' title='Senza voto'>S.V.</span>";
                 eff = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
 
                 const riservaSv = riserveRuolo.find(ris => {
-                    if (riserveGiaSubentrate.has(ris.nome)) return false;
-                    const rInfo = sq.votiGiornata[ris.nome];
-                    return !rInfo || rInfo.sv === true || rInfo.voto === undefined || rInfo.voto === null || rInfo.voto === 0;
+                    const nomeRis = ris.nome || ris.calciatore || "";
+                    if (!nomeRis || riserveGiaSubentrate.has(nomeRis)) return false;
+                    const rInfo = getVotoGiocatore(sq.votiGiornata, nomeRis);
+                    const votoR = rInfo ? parseVotoNum(rInfo.voto) : 0;
+                    return !rInfo || rInfo.sv === true || votoR <= 0;
                 });
+
                 if (riservaSv) {
-                    riserveGiaSubentrate.add(riservaSv.nome);
-                    subentratoSenzaVoto = riservaSv;
+                    const nomeRisSv = riservaSv.nome || riservaSv.calciatore;
+                    riserveGiaSubentrate.add(nomeRisSv);
+                    subentratoSenzaVoto = { ...riservaSv, nome: nomeRisSv };
                 }
             }
+        } else {
+            eff = {
+                ...vInfo,
+                voto: votoTit,
+                fantavoto: parseVotoNum(vInfo.fantavoto)
+            };
         }
 
-        totale += (eff.fantavoto > 0 ? eff.fantavoto : 0);
-        let iconeHtml = generaIconeBonusMalus(eff);
-        let votoPuroTxt = eff.sv ? "-" : (eff.voto > 0 ? eff.voto : "-");
+        const fvNum = parseVotoNum(eff.fantavoto);
+        totale += (fvNum > 0 ? fvNum : 0);
+        const iconeHtml = generaIconeBonusMalus(eff);
+        const votoPuroTxt = eff.sv ? "-" : (parseVotoNum(eff.voto) > 0 ? parseVotoNum(eff.voto) : "-");
 
         html += `<tr>
-        <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
-            <td><div class="marquee-container"><span class="marquee-text"><strong>${tit.nome}</strong></span></div></td>
+            <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
+            <td><div class="marquee-container"><span class="marquee-text">${calciatoreLabel}</span></div></td>
             <td class="voti-col-stato">${note}</td>
             <td class="voti-col-voto"><strong style="color:#cbd5e1;">${votoPuroTxt}</strong></td>
             <td class="voti-col-bonus">${iconeHtml}</td>
-            <td class="voti-col-fanta"><strong style="color:var(--accent-blue);">${eff.fantavoto > 0 ? eff.fantavoto : 0}</strong></td>
+            <td class="voti-col-fanta"><strong style="color:var(--accent-blue);">${fvNum > 0 ? fvNum : 0}</strong></td>
         </tr>`;
 
-  if (subentratoSenzaVoto) {
+        if (subentratoSenzaVoto) {
             html += `<tr style="background: rgba(245, 158, 11, 0.06);">
                 <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
                 <td><div class="marquee-container"><span class="marquee-text"><strong>${subentratoSenzaVoto.nome}</strong></span></div></td>
@@ -2452,6 +2501,12 @@ function mostraTabellinoVoti(sq) {
         }
     });
 
+    html += `</tbody></table>
+    <div class="totale-punteggio">🏆 Totale Squadra: ${sq.punteggioTotale !== null && sq.punteggioTotale !== undefined ? sq.punteggioTotale : totale} Punti</div>`;
+
+    container.innerHTML = html;
+    refreshAllMarquees();
+}
     html += `</tbody></table>
     <div class="totale-punteggio">🏆 Totale Squadra: ${sq.punteggioTotale !== null ? sq.punteggioTotale : totale} Punti</div>`;
 
