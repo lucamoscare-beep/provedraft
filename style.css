@@ -941,37 +941,6 @@ h1, h2, h3, h4 {
     animation: fadeInUp 0.35s ease-out;
 }
 
-@media (min-width: 1024px) {
-    .desktop-layout-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        align-items: start;
-    }
-    .section-rosa {
-        grid-column: 1 / -1;
-        width: 100%;
-    }
-}
-
-.desktop-col-left { display: flex; flex-direction: column; gap: 14px; order: 1; }
-.desktop-col-right { display: flex; flex-direction: column; gap: 14px; order: 2; }
-.section-rosa { order: 3; }
-
-.bottom-actions-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
-    width: 100%;
-    grid-column: 1 / -1;
-    order: 4;
-}
-
-@media (min-width: 640px) {
-    .bottom-actions-container { flex-direction: row; }
-}
-
 @media (max-width: 1023px) {
     .desktop-layout-grid {
         display: flex;
@@ -1002,6 +971,36 @@ h1, h2, h3, h4 {
     .bottom-actions-container {
         order: 5;
     }
+}
+@media (min-width: 1024px) {
+    .desktop-layout-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+    .section-rosa {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+.desktop-col-left { display: flex; flex-direction: column; gap: 14px; order: 1; }
+.desktop-col-right { display: flex; flex-direction: column; gap: 14px; order: 2; }
+.section-rosa { order: 3; }
+
+.bottom-actions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+    width: 100%;
+    grid-column: 1 / -1;
+    order: 4;
+}
+
+@media (min-width: 640px) {
+    .bottom-actions-container { flex-direction: row; }
 }
 
 .panel {
@@ -1805,17 +1804,32 @@ h1, h2, h3, h4 {
 
 /* PAGINE STATISTICHE E MISSIONI SEPARATE */
 #profilo-screen,
+#missioni-screen {
+    display: none;
+    max-width: 1000px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    animation: fadeInUp 0.35s ease-out;
+}
+
 #missioni-screen .mission-card-box,
-#missioni-screen .profilo-section-card {
+#missioni-screen .profilo-section-card,
+#profilo-screen .profilo-section-card {
     background:
         radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 62%),
         rgba(255, 255, 255, 0.025);
     transition: transform 0.22s ease, border-color 0.22s ease;
 }
 
-#missioni-screen .mission-card-box:hover, #missioni-screen .mission-card-box:active,
-#missioni-screen .profilo-section-card:hover, #missioni-screen .profilo-section-card:active {
-    transform: translateY(-2.0px);
+#missioni-screen .mission-card-box:hover,
+#missioni-screen .mission-card-box:active,
+#missioni-screen .profilo-section-card:hover,
+#missioni-screen .profilo-section-card:active,
+#profilo-screen .profilo-section-card:hover,
+#profilo-screen .profilo-section-card:active {
+    transform: translateY(-2px);
     border-color: rgba(56, 189, 248, 0.52);
 }
 
