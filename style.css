@@ -1805,7 +1805,19 @@ h1, h2, h3, h4 {
 
 /* PAGINE STATISTICHE E MISSIONI SEPARATE */
 #profilo-screen,
-#missioni-screen { display: none; max-width: 1000px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); animation: fadeInUp 0.35s ease-out; }
+#missioni-screen .mission-card-box,
+#missioni-screen .profilo-section-card {
+    background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 62%),
+        rgba(255, 255, 255, 0.025);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+#missioni-screen .mission-card-box:hover, #missioni-screen .mission-card-box:active,
+#missioni-screen .profilo-section-card:hover, #missioni-screen .profilo-section-card:active {
+    transform: translateY(-2.0px);
+    border-color: rgba(56, 189, 248, 0.52);
+}
 
 .profilo-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
 
