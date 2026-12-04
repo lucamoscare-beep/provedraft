@@ -74,8 +74,6 @@ body::after {
     background: var(--accent-green);
 }
 
-
-
 h1, h2, h3, h4 {
     margin: 0 0 10px 0;
     font-weight: 700;
@@ -376,7 +374,6 @@ h1, h2, h3, h4 {
     color: #e2e8f0;
 }
 
-/* Stile neutro come la registrazione + accenno di colore al passaggio/tocco */
 .footer-nav-tile.tile-sky i {
     background: rgba(56, 189, 248, 0.12);
     color: #38bdf8;
@@ -524,13 +521,23 @@ h1, h2, h3, h4 {
 }
 
 .istruzioni-boxino {
-    background: rgba(15, 23, 42, 0.92);
+    background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 62%),
+        rgba(15, 23, 42, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 14px;
     padding: 14px 16px;
     margin-bottom: 14px;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     animation: fadeInUp 0.22s ease-out;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.istruzioni-boxino:hover,
+.istruzioni-boxino:active {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5), 0 0 14px rgba(56, 189, 248, 0.16);
 }
 
 .istruzioni-boxino-header {
@@ -572,19 +579,24 @@ h1, h2, h3, h4 {
 }
 
 .rule-box {
-    background: rgba(255, 255, 255, 0.025);
+    background:
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.15), transparent 62%),
+        rgba(255, 255, 255, 0.025);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 12px;
     padding: 14px;
     text-align: left;
     display: flex;
     flex-direction: column;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
-.rule-box:hover {
-    border-color: rgba(251, 191, 36, 0.45);
+.rule-box:hover,
+.rule-box:active {
+    transform: translateY(-3px);
+    border-color: rgba(251, 191, 36, 0.52);
     background: rgba(255, 255, 255, 0.045);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(251, 191, 36, 0.16);
 }
 
 .rule-box i {
@@ -857,7 +869,6 @@ h1, h2, h3, h4 {
     background: rgba(255, 255, 255, 0.04);
 }
 
-
 /* SQUADRE ISCRITTE */
 .my-teams-section-card { padding: 14px; margin-bottom: 8px; }
 
@@ -1014,7 +1025,6 @@ h1, h2, h3, h4 {
 /* DASHBOARD DRAFT */
 .dashboard-header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 
-/* BOX CREDITI RESIDUI - STILE HOMEPAGE */
 .dash-card-row.budget {
     background: rgba(255, 255, 255, 0.025);
     border: 1px solid rgba(255, 255, 255, 0.07);
@@ -1078,49 +1088,18 @@ h1, h2, h3, h4 {
     transition: all 0.25s ease;
 }
 
-/* STATO VERDE (>= 300 crediti) */
-.dash-card-row.budget.high-credits {
-    border-color: rgba(74, 222, 128, 0.35);
-}
-.dash-card-row.budget.high-credits i {
-    background: rgba(16, 185, 129, 0.12);
-    color: var(--accent-neon-green);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-}
-.dash-card-row.budget.high-credits .dash-card-badge {
-    color: var(--accent-neon-green);
-    border-color: rgba(74, 222, 128, 0.35);
-}
+.dash-card-row.budget.high-credits { border-color: rgba(74, 222, 128, 0.35); }
+.dash-card-row.budget.high-credits i { background: rgba(16, 185, 129, 0.12); color: var(--accent-neon-green); border: 1px solid rgba(16, 185, 129, 0.28); }
+.dash-card-row.budget.high-credits .dash-card-badge { color: var(--accent-neon-green); border-color: rgba(74, 222, 128, 0.35); }
 
-/* STATO GIALLO (100 - 299 crediti) */
-.dash-card-row.budget.medium-credits {
-    border-color: rgba(251, 191, 36, 0.45);
-}
-.dash-card-row.budget.medium-credits i {
-    background: rgba(251, 191, 36, 0.12);
-    color: var(--accent-gold);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-}
-.dash-card-row.budget.medium-credits .dash-card-badge {
-    color: var(--accent-gold);
-    border-color: rgba(251, 191, 36, 0.45);
-}
+.dash-card-row.budget.medium-credits { border-color: rgba(251, 191, 36, 0.45); }
+.dash-card-row.budget.medium-credits i { background: rgba(251, 191, 36, 0.12); color: var(--accent-gold); border: 1px solid rgba(251, 191, 36, 0.3); }
+.dash-card-row.budget.medium-credits .dash-card-badge { color: var(--accent-gold); border-color: rgba(251, 191, 36, 0.45); }
 
-/* STATO ROSSO (< 100 crediti) */
-.dash-card-row.budget.low-credits {
-    border-color: rgba(248, 113, 113, 0.5);
-}
-.dash-card-row.budget.low-credits i {
-    background: rgba(248, 113, 113, 0.12);
-    color: var(--accent-red);
-    border: 1px solid rgba(248, 113, 113, 0.32);
-}
-.dash-card-row.budget.low-credits .dash-card-badge {
-    color: var(--accent-red);
-    border-color: rgba(248, 113, 113, 0.5);
-}
+.dash-card-row.budget.low-credits { border-color: rgba(248, 113, 113, 0.5); }
+.dash-card-row.budget.low-credits i { background: rgba(248, 113, 113, 0.12); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.32); }
+.dash-card-row.budget.low-credits .dash-card-badge { color: var(--accent-red); border-color: rgba(248, 113, 113, 0.5); }
 
-/* 4 BOX RUOLI - STILE HOMEPAGE */
 .roles-grid-container {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1141,95 +1120,32 @@ h1, h2, h3, h4 {
     transition: border-color 0.25s ease, background 0.25s ease;
 }
 
-.role-square-box:hover {
-    background: rgba(255, 255, 255, 0.04);
-}
+.role-square-box:hover { background: rgba(255, 255, 255, 0.04); }
 
-
-.role-square-box .role-name-txt {
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    line-height: 1.1;
-    margin: 0;
-}
-
-.role-square-box .role-count-txt {
-    background: #0b111e;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 15px;
-    font-weight: 900;
-    padding: 4px 10px;
-    border-radius: 8px;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-}
+.role-square-box .role-name-txt { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.1; margin: 0; }
+.role-square-box .role-count-txt { background: #0b111e; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 15px; font-weight: 900; padding: 4px 10px; border-radius: 8px; line-height: 1; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 600px) {
-    .role-square-box {
-        padding: 12px 10px;
-        gap: 8px;
-    }
-    .role-square-box .role-name-txt {
-        font-size: 11px;
-    }
-    .role-square-box .role-count-txt {
-        font-size: 17px;
-        padding: 5px 12px;
-    }
+    .role-square-box { padding: 12px 10px; gap: 8px; }
+    .role-square-box .role-name-txt { font-size: 11px; }
+    .role-square-box .role-count-txt { font-size: 17px; padding: 5px 12px; }
 }
 
+.role-square-box.role-por { border-color: rgba(251, 191, 36, 0.32); }
+.role-square-box.role-por .role-name-txt, .role-square-box.role-por .role-count-txt { color: var(--role-por); }
+.role-square-box.role-por .role-count-txt { border-color: rgba(251, 191, 36, 0.32); }
 
-/* PORTIERI */
-.role-square-box.role-por {
-    border-color: rgba(251, 191, 36, 0.32);
-}
-.role-square-box.role-por .role-name-txt {
-    color: var(--role-por);
-}
-.role-square-box.role-por .role-count-txt {
-    color: var(--role-por);
-    border-color: rgba(251, 191, 36, 0.32);
-}
+.role-square-box.role-dif { border-color: rgba(52, 211, 153, 0.32); }
+.role-square-box.role-dif .role-name-txt, .role-square-box.role-dif .role-count-txt { color: var(--role-dif); }
+.role-square-box.role-dif .role-count-txt { border-color: rgba(52, 211, 153, 0.32); }
 
+.role-square-box.role-cen { border-color: rgba(56, 189, 248, 0.32); }
+.role-square-box.role-cen .role-name-txt, .role-square-box.role-cen .role-count-txt { color: var(--role-cen); }
+.role-square-box.role-cen .role-count-txt { border-color: rgba(56, 189, 248, 0.32); }
 
-/* DIFENSORI */
-.role-square-box.role-dif {
-    border-color: rgba(52, 211, 153, 0.32);
-}
-.role-square-box.role-dif .role-name-txt {
-    color: var(--role-dif);
-}
-.role-square-box.role-dif .role-count-txt {
-    color: var(--role-dif);
-    border-color: rgba(52, 211, 153, 0.32);
-}
-
-/* CENTROCAMPISTI */
-.role-square-box.role-cen {
-    border-color: rgba(56, 189, 248, 0.32);
-}
-.role-square-box.role-cen .role-name-txt {
-    color: var(--role-cen);
-}
-.role-square-box.role-cen .role-count-txt {
-    color: var(--role-cen);
-    border-color: rgba(56, 189, 248, 0.32);
-}
-
-
-/* ATTACCANTI */
-.role-square-box.role-att {
-    border-color: rgba(248, 113, 113, 0.32);
-}
-.role-square-box.role-att .role-name-txt {
-    color: var(--role-att);
-}
-.role-square-box.role-att .role-count-txt {
-    color: var(--role-att);
-    border-color: rgba(248, 113, 113, 0.32);
-}
+.role-square-box.role-att { border-color: rgba(248, 113, 113, 0.32); }
+.role-square-box.role-att .role-name-txt, .role-square-box.role-att .role-count-txt { color: var(--role-att); }
+.role-square-box.role-att .role-count-txt { border-color: rgba(248, 113, 113, 0.32); }
 
 .progress-bar-container { width: 100%; height: 6px; background: #1e293b; border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
 .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-neon-green)); width: 0%; transition: width 0.3s ease; }
@@ -1595,7 +1511,6 @@ h1, h2, h3, h4 {
     }
 }
 
-
 .bonus-icon-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .fanta-icon-img { height: 18px; width: auto; vertical-align: middle; display: inline-block; }
 
@@ -1634,19 +1549,10 @@ h1, h2, h3, h4 {
 .podium-card.bronze { border: 2px solid #d97706; order: 3; }
 
 @media (min-width: 768px) {
-    .podium-card {
-        max-width: 290px;
-    }
-    .podium-card.gold {
-        order: 2;
-        transform: scale(1.06);
-    }
-    .podium-card.silver {
-        order: 1;
-    }
-    .podium-card.bronze {
-        order: 3;
-    }
+    .podium-card { max-width: 290px; }
+    .podium-card.gold { order: 2; transform: scale(1.06); }
+    .podium-card.silver { order: 1; }
+    .podium-card.bronze { order: 3; }
 }
 
 .classifica-table-container {
@@ -1776,25 +1682,13 @@ h1, h2, h3, h4 {
     }
 }
 
-
 .podium-rank-badge { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); }
 .podium-team-name { font-size: 16px; font-weight: 800; color: #fff; margin-top: 10px; }
 .podium-user-name { font-size: 13px; color: var(--accent-blue); font-weight: 700; margin-bottom: 6px; cursor: pointer; text-decoration: underline; }
 .podium-score { font-size: 22px; font-weight: 900; color: var(--accent-neon-green); }
 .podium-tie-subtext { font-size: 11px; color: var(--accent-gold); font-weight: 700; margin-top: 6px; background: rgba(251, 191, 36, 0.1); padding: 4px 8px; border-radius: 6px; }
 
-.classifica-table-container { width: 100%; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(11, 17, 30, 0.85); overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.classifica-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-.classifica-table th, .classifica-table td { padding: 10px 8px; border-bottom: 1px solid var(--card-border); font-size: 11px; }
-.classifica-table th { background: rgba(22, 32, 51, 0.95); color: var(--text-muted); text-transform: uppercase; font-size: 9px; font-weight: 800; }
 .classifica-table tr.current-user-row { background: rgba(16, 185, 129, 0.12) !important; border-left: 3px solid var(--accent-neon-green); }
-.rank-cell { font-weight: 900; font-size: 13px; width: 44px; text-align: center; }
-
-@media (min-width: 768px) {
-    .classifica-table th, .classifica-table td { padding: 12px 14px; font-size: 12px; }
-    .classifica-table th { font-size: 10px; }
-    .rank-cell { width: 60px; font-size: 14px; }
-}
 
 .matchday-selector-section { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--card-border); }
 .matchday-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -1816,11 +1710,13 @@ h1, h2, h3, h4 {
 
 #missioni-screen .mission-card-box,
 #missioni-screen .profilo-section-card,
-#profilo-screen .profilo-section-card {
+#profilo-screen .profilo-section-card,
+#profilo-screen .stat-box,
+#profilo-screen .profilo-missione-badge {
     background:
         radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 62%),
         rgba(255, 255, 255, 0.025);
-    transition: transform 0.22s ease, border-color 0.22s ease;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 #missioni-screen .mission-card-box:hover,
@@ -1828,9 +1724,27 @@ h1, h2, h3, h4 {
 #missioni-screen .profilo-section-card:hover,
 #missioni-screen .profilo-section-card:active,
 #profilo-screen .profilo-section-card:hover,
-#profilo-screen .profilo-section-card:active {
-    transform: translateY(-2px);
-    border-color: rgba(56, 189, 248, 0.52);
+#profilo-screen .profilo-section-card:active,
+#profilo-screen .stat-box:hover,
+#profilo-screen .stat-box:active,
+#profilo-screen .profilo-missione-badge:hover,
+#profilo-screen .profilo-missione-badge:active {
+    transform: translateY(-2.5px);
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(56, 189, 248, 0.16);
+}
+
+#profilo-screen .stat-box:nth-child(even) {
+    background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 62%),
+        rgba(255, 255, 255, 0.025);
+}
+
+#profilo-screen .stat-box:nth-child(even):hover,
+#profilo-screen .stat-box:nth-child(even):active {
+    border-color: rgba(16, 185, 129, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.16);
 }
 
 .profilo-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
@@ -1840,8 +1754,7 @@ h1, h2, h3, h4 {
 
 .podi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 
-.stat-box { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 10px; text-align: center; transition: border-color 0.2s ease; }
-.stat-box:hover { border-color: rgba(56, 189, 248, 0.4); }
+.stat-box { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 10px; text-align: center; }
 .stat-box i { font-size: 24px; margin-bottom: 6px; color: var(--accent-gold); }
 .stat-box .stat-val { font-size: 20px; font-weight: 900; color: #fff; margin-top: 4px; word-break: break-word; }
 .stat-box .stat-lbl { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
@@ -1994,7 +1907,6 @@ h1, h2, h3, h4 {
 .custom-modal-card.alert-type-info .custom-alert-icon { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
 .custom-modal-card.alert-type-info .btn-action-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); }
 
-
 .profilo-missioni-badges {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
@@ -2036,21 +1948,44 @@ h1, h2, h3, h4 {
     margin-top: 2px;
 }
 
-/* COMBINAZIONE CONSIGLIATA: LUCE RADIALE + SOLLEVAMENTO + BAGLIORE */
+/* =========================================================
+   STILE UNIFORME APPLICATO A TUTTO:
+   LUCE RADIALE + SOLLEVAMENTO + BAGLIORE
+========================================================= */
 #welcome-screen .welcome-top-strip,
 #welcome-screen .welcome-card,
-#welcome-screen .team-card-item {
+#welcome-screen .team-card-item,
+#missioni-screen .mission-card-box,
+#missioni-screen .profilo-section-card,
+#profilo-screen .profilo-section-card,
+#profilo-screen .stat-box,
+#profilo-screen .profilo-missione-badge,
+.istruzioni-boxino,
+.rule-box,
+#classifica-screen .podium-card,
+#classifica-screen .classifica-table-container,
+#classifica-screen .matchday-selector-section,
+#main-app .panel,
+#main-app .dash-card-row.budget,
+#main-app .role-square-box,
+#main-app .modulo-selection-card,
+#main-app .modulo-card-btn,
+#main-app .rosa-role-column,
+#main-app .panchina-role-group,
+#recap-screen .voti-box,
+#recap-screen .recap-bench-card {
     background:
-        radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 62%),
         rgba(255, 255, 255, 0.025);
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 #welcome-screen .deadline-banner,
 #welcome-screen .tokens-box-inline,
-#welcome-screen .home-status-banner.waiting {
+#welcome-screen .home-status-banner.waiting,
+#profilo-screen .stat-box:nth-child(even) {
     background:
-        radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), transparent 60%),
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.16), transparent 62%),
         rgba(255, 255, 255, 0.025);
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
@@ -2058,30 +1993,75 @@ h1, h2, h3, h4 {
 #welcome-screen .global-teams-box,
 #welcome-screen .my-teams-section-card {
     background:
-        radial-gradient(circle at top right, rgba(16, 185, 129, 0.15), transparent 60%),
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 62%),
         rgba(255, 255, 255, 0.025);
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 #welcome-screen .welcome-top-strip:hover,
+#welcome-screen .welcome-top-strip:active,
 #welcome-screen .welcome-card:hover,
-#welcome-screen .team-card-item:hover {
-    transform: translateY(-3px);
+#welcome-screen .welcome-card:active,
+#welcome-screen .team-card-item:hover,
+#welcome-screen .team-card-item:active,
+#missioni-screen .mission-card-box:hover,
+#missioni-screen .mission-card-box:active,
+#missioni-screen .profilo-section-card:hover,
+#missioni-screen .profilo-section-card:active,
+#profilo-screen .profilo-section-card:hover,
+#profilo-screen .profilo-section-card:active,
+#profilo-screen .stat-box:hover,
+#profilo-screen .stat-box:active,
+#profilo-screen .profilo-missione-badge:hover,
+#profilo-screen .profilo-missione-badge:active,
+.istruzioni-boxino:hover,
+.istruzioni-boxino:active,
+.rule-box:hover,
+.rule-box:active,
+#classifica-screen .podium-card:hover,
+#classifica-screen .podium-card:active,
+#classifica-screen .matchday-selector-section:hover,
+#classifica-screen .matchday-selector-section:active,
+#main-app .panel:hover,
+#main-app .panel:active,
+#main-app .dash-card-row.budget:hover,
+#main-app .dash-card-row.budget:active,
+#main-app .role-square-box:hover,
+#main-app .role-square-box:active,
+#main-app .modulo-selection-card:hover,
+#main-app .modulo-selection-card:active,
+#main-app .modulo-card-btn:hover,
+#main-app .modulo-card-btn:active,
+#main-app .rosa-role-column:hover,
+#main-app .rosa-role-column:active,
+#main-app .panchina-role-group:hover,
+#main-app .panchina-role-group:active,
+#recap-screen .voti-box:hover,
+#recap-screen .voti-box:active,
+#recap-screen .recap-bench-card:hover,
+#recap-screen .recap-bench-card:active {
+    transform: translateY(-2.5px);
     background: rgba(255, 255, 255, 0.045);
-    border-color: rgba(56, 189, 248, 0.48);
+    border-color: rgba(56, 189, 248, 0.52);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(56, 189, 248, 0.16);
 }
 
 #welcome-screen .deadline-banner:hover,
+#welcome-screen .deadline-banner:active,
 #welcome-screen .tokens-box-inline:hover,
-#welcome-screen .home-status-banner.waiting:hover {
-    transform: translateY(-3px);
+#welcome-screen .tokens-box-inline:active,
+#welcome-screen .home-status-banner.waiting:hover,
+#welcome-screen .home-status-banner.waiting:active,
+#profilo-screen .stat-box:nth-child(even):hover,
+#profilo-screen .stat-box:nth-child(even):active {
+    transform: translateY(-2.5px);
     border-color: rgba(251, 191, 36, 0.55);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(251, 191, 36, 0.16);
 }
 
-#welcome-screen .global-teams-box:hover {
-    transform: translateY(-3px);
+#welcome-screen .global-teams-box:hover,
+#welcome-screen .global-teams-box:active {
+    transform: translateY(-2.5px);
     border-color: rgba(16, 185, 129, 0.55);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.16);
 }
