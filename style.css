@@ -941,13 +941,37 @@ h1, h2, h3, h4 {
     animation: fadeInUp 0.35s ease-out;
 }
 
-.desktop-layout-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    width: 100%;
-}
+@media (max-width: 1023px) {
+    .desktop-layout-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
 
+    .desktop-col-left {
+        order: 1;
+    }
+
+    .desktop-col-right {
+        display: contents;
+    }
+
+    #campo-panel-container {
+        order: 2;
+    }
+
+    .section-rosa {
+        order: 3;
+    }
+
+    .section-panchina {
+        order: 4;
+    }
+
+    .bottom-actions-container {
+        order: 5;
+    }
+}
 @media (min-width: 1024px) {
     .desktop-layout-grid {
         display: grid;
