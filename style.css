@@ -952,42 +952,57 @@ h1, h2, h3, h4 {
     animation: fadeInUp 0.35s ease-out;
 }
 
-@media (max-width: 1023px) {
-    .desktop-layout-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
+.desktop-layout-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
 
-    .desktop-col-left,
-    .desktop-col-right {
-        display: contents;
-    }
+.desktop-col-left,
+.desktop-col-right {
+    display: contents;
+}
 
-    .desktop-col-left > .panel:first-child {
-        order: 1;
-    }
+.dashboard-header {
+    order: 1;
+}
 
-    #campo-panel-container {
-        order: 2;
-    }
+.progress-bar-container {
+    order: 2;
+}
 
-    .section-rosa {
-        order: 3;
-    }
+#draft-panel {
+    order: 3;
+}
 
-    .desktop-col-left > .panel:not(:first-child) {
-        order: 4;
-    }
+#campo-panel-container {
+    order: 4;
+}
 
-    .section-panchina {
-        order: 5;
-    }
+.section-rosa {
+    order: 5;
+}
 
+#panchina-panel-container,
+.section-panchina {
+    order: 6;
+}
+
+.bottom-actions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+    width: 100%;
+    order: 7;
+}
+
+@media (min-width: 640px) {
     .bottom-actions-container {
-        order: 6;
+        flex-direction: row;
     }
 }
+
 @media (min-width: 1024px) {
     .desktop-layout-grid {
         display: grid;
@@ -995,39 +1010,31 @@ h1, h2, h3, h4 {
         gap: 20px;
         align-items: start;
     }
-    .desktop-col-left {
-        order: 1;
+
+    .dashboard-header,
+    .progress-bar-container {
+        grid-column: 1 / -1;
     }
-    .desktop-col-right {
-        order: 2;
+
+    #draft-panel {
+        grid-column: 1 / 2;
     }
-    .section-rosa {
+
+    #campo-panel-container {
+        grid-column: 2 / 3;
+    }
+
+    .desktop-layout-grid:has(#campo-panel-container[style*="display: none"]) #draft-panel {
+        grid-column: 1 / -1;
+    }
+
+    .section-rosa,
+    #panchina-panel-container,
+    .section-panchina,
+    .bottom-actions-container {
         grid-column: 1 / -1;
         width: 100%;
-        order: 3;
     }
-    .section-panchina {
-        grid-column: 1 / -1;
-        width: 100%;
-        order: 4;
-    }
-}
-
-.desktop-col-left { display: flex; flex-direction: column; gap: 14px; }
-.desktop-col-right { display: flex; flex-direction: column; gap: 14px; }
-
-.bottom-actions-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
-    width: 100%;
-    grid-column: 1 / -1;
-    order: 5;
-}
-
-@media (min-width: 640px) {
-    .bottom-actions-container { flex-direction: row; }
 }
 
 .panel {
