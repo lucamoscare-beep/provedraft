@@ -2009,3 +2009,53 @@ h1, h2, h3, h4 {
     color: var(--text-muted);
     margin-top: 2px;
 }
+
+/* COMBINAZIONE CONSIGLIATA: LUCE RADIALE + SOLLEVAMENTO + BAGLIORE */
+#welcome-screen .welcome-top-strip,
+#welcome-screen .welcome-card,
+#welcome-screen .team-card-item {
+    background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 60%),
+        rgba(255, 255, 255, 0.025);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+#welcome-screen .deadline-banner,
+#welcome-screen .tokens-box-inline,
+#welcome-screen .home-status-banner.waiting {
+    background:
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), transparent 60%),
+        rgba(255, 255, 255, 0.025);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+#welcome-screen .global-teams-box,
+#welcome-screen .my-teams-section-card {
+    background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.15), transparent 60%),
+        rgba(255, 255, 255, 0.025);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+#welcome-screen .welcome-top-strip:hover,
+#welcome-screen .welcome-card:hover,
+#welcome-screen .team-card-item:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(56, 189, 248, 0.48);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(56, 189, 248, 0.16);
+}
+
+#welcome-screen .deadline-banner:hover,
+#welcome-screen .tokens-box-inline:hover,
+#welcome-screen .home-status-banner.waiting:hover {
+    transform: translateY(-3px);
+    border-color: rgba(251, 191, 36, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(251, 191, 36, 0.16);
+}
+
+#welcome-screen .global-teams-box:hover {
+    transform: translateY(-3px);
+    border-color: rgba(16, 185, 129, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.16);
+}
