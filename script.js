@@ -2507,12 +2507,6 @@ function mostraTabellinoVoti(sq) {
     container.innerHTML = html;
     refreshAllMarquees();
 }
-    html += `</tbody></table>
-    <div class="totale-punteggio">🏆 Totale Squadra: ${sq.punteggioTotale !== null ? sq.punteggioTotale : totale} Punti</div>`;
-
-    container.innerHTML = html;
-    refreshAllMarquees();
-}
 
 async function caricaNuovaFotoProfiloBase64(event) {
     if (!isViewingOwnProfile) {
