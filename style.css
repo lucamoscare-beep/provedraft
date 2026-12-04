@@ -1096,42 +1096,116 @@ h1, h2, h3, h4 {
     border-color: rgba(248, 113, 113, 0.5);
 }
 
-.roles-grid-container { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* 4 BOX RUOLI - STILE HOMEPAGE */
+.roles-grid-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
 
 .role-square-box {
-    aspect-ratio: 1 / 1;
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 13px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 6px;
+    padding: 10px 6px;
     text-align: center;
+    gap: 6px;
+    transition: border-color 0.25s ease, background 0.25s ease;
 }
 
-.role-square-box .role-name-txt { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; line-height: 1.1; }
-.role-square-box .role-count-txt { font-size: 17px; font-weight: 900; padding: 4px 8px; border-radius: 8px; line-height: 1; }
+.role-square-box:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+
+.role-square-box .role-name-txt {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.role-square-box .role-count-txt {
+    background: #0b111e;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 15px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 8px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
 
 @media (min-width: 600px) {
-    .role-square-box .role-name-txt { font-size: 12px; }
-    .role-square-box .role-count-txt { font-size: 22px; padding: 6px 12px; }
+    .role-square-box {
+        padding: 12px 10px;
+        gap: 8px;
+    }
+    .role-square-box .role-name-txt {
+        font-size: 11px;
+    }
+    .role-square-box .role-count-txt {
+        font-size: 17px;
+        padding: 5px 12px;
+    }
 }
 
-.role-square-box.role-por { border: 1.5px solid var(--role-por); background: rgba(251, 191, 36, 0.1); }
-.role-square-box.role-por .role-name-txt { color: var(--role-por); }
-.role-square-box.role-por .role-count-txt { background: var(--role-por); color: #0f172a; }
 
-.role-square-box.role-dif { border: 1.5px solid var(--role-dif); background: rgba(52, 211, 153, 0.1); }
-.role-square-box.role-dif .role-name-txt { color: var(--role-dif); }
-.role-square-box.role-dif .role-count-txt { background: var(--role-dif); color: #0f172a; }
+/* PORTIERI */
+.role-square-box.role-por {
+    border-color: rgba(251, 191, 36, 0.32);
+}
+.role-square-box.role-por .role-name-txt {
+    color: var(--role-por);
+}
+.role-square-box.role-por .role-count-txt {
+    color: var(--role-por);
+    border-color: rgba(251, 191, 36, 0.32);
+}
 
-.role-square-box.role-cen { border: 1.5px solid var(--role-cen); background: rgba(56, 189, 248, 0.1); }
-.role-square-box.role-cen .role-name-txt { color: var(--role-cen); }
-.role-square-box.role-cen .role-count-txt { background: var(--role-cen); color: #0f172a; }
 
-.role-square-box.role-att { border: 1.5px solid var(--role-att); background: rgba(248, 113, 113, 0.1); }
-.role-square-box.role-att .role-name-txt { color: var(--role-att); }
-.role-square-box.role-att .role-count-txt { background: var(--role-att); color: #0f172a; }
+/* DIFENSORI */
+.role-square-box.role-dif {
+    border-color: rgba(52, 211, 153, 0.32);
+}
+.role-square-box.role-dif .role-name-txt {
+    color: var(--role-dif);
+}
+.role-square-box.role-dif .role-count-txt {
+    color: var(--role-dif);
+    border-color: rgba(52, 211, 153, 0.32);
+}
+
+/* CENTROCAMPISTI */
+.role-square-box.role-cen {
+    border-color: rgba(56, 189, 248, 0.32);
+}
+.role-square-box.role-cen .role-name-txt {
+    color: var(--role-cen);
+}
+.role-square-box.role-cen .role-count-txt {
+    color: var(--role-cen);
+    border-color: rgba(56, 189, 248, 0.32);
+}
+
+
+/* ATTACCANTI */
+.role-square-box.role-att {
+    border-color: rgba(248, 113, 113, 0.32);
+}
+.role-square-box.role-att .role-name-txt {
+    color: var(--role-att);
+}
+.role-square-box.role-att .role-count-txt {
+    color: var(--role-att);
+    border-color: rgba(248, 113, 113, 0.32);
+}
 
 .progress-bar-container { width: 100%; height: 6px; background: #1e293b; border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
 .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-neon-green)); width: 0%; transition: width 0.3s ease; }
