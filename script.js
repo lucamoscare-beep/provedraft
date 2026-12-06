@@ -810,7 +810,31 @@ function ottieniListaTraguardi(uData) {
             attuale: haFoto ? 1 : 0,
             target: 1
         },
-        {
+       
+{
+            id: "mago_dei_draft",
+            titolo: "Mago dei Draft",
+            descrizione: "Tenta 100 draft totali",
+            icona: "fa-solid fa-wand-magic-sparkles",
+            colore: "#38bdf8",
+            sbloccato: draftTentati >= 100,
+            attuale: draftTentati,
+            target: 100
+        },
+
+{
+            id: "re_dei_draft",
+            titolo: "Re dei Draft",
+            descrizione: "Tenta 300 draft totali",
+            icona: "fa-solid fa-crown",
+            colore: "var(--accent-gold)",
+            sbloccato: draftTentati >= 300,
+            attuale: draftTentati,
+            target: 300
+        },
+
+
+ {
             id: "squadre_50",
             titolo: "Mister Esperto",
             descrizione: "Crea e salva 50 squadre",
