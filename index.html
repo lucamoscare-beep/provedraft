@@ -576,41 +576,41 @@
  </div>
 </div>
 
-<!-- PAGINA MISSIONI DEDICATA (Achievement Card) -->
+<!-- PAGINA MISSIONI DEDICATA -->
 <div id="missioni-screen">
-    <div class="profilo-header missioni-hero-header">
-        <div class="missioni-hero-title-group">
-            <div class="missioni-hero-icon">
-                <i class="fa-solid fa-rocket"></i>
-            </div>
-            <div>
-                <h2 style="margin:0; font-size:18px; color:#fff;">Missioni & Traguardi</h2>
-                <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo account</span>
-            </div>
+    <div class="profilo-header">
+        <div>
+            <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-rocket" style="color:#c4b5fd;"></i> Missioni & Traguardi
+            </h2>
+            <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo account</span>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div id="missioni-summary-pill" class="missioni-summary-pill">
+                <i class="fa-solid fa-trophy"></i> <span id="missioni-completate-count">0/0</span>
+            </div>
             <button onclick="apriProfiloUtente(currentUser.uid)" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); flex:none; padding:10px 14px; font-size:12px;">
                 <i class="fa-solid fa-chart-column"></i> Statistiche
             </button>
         </div>
     </div>
 
-    <!-- Riepilogo Avanzamento Globale -->
-    <div class="missioni-summary-bar">
-        <div class="missioni-summary-top">
-            <span class="missioni-summary-label"><i class="fa-solid fa-trophy" style="color:var(--accent-gold);"></i> Avanzamento Carriera</span>
-            <span class="missioni-summary-count" id="missioni-global-counter">0 / 0 completate</span>
-        </div>
-        <div class="mission-progress-track">
-            <div class="mission-progress-fill" id="missioni-global-bar" style="width: 0%;"></div>
-        </div>
+    <!-- MENÙ FILTRI MISSIONI -->
+    <div class="missioni-filter-bar" role="tablist" aria-label="Filtra missioni">
+        <button type="button" class="mission-filter-btn active" data-filter="tutte" onclick="impostaFiltroMissioni('tutte')">
+            <i class="fa-solid fa-layer-group"></i> Tutte <span class="filter-count" id="count-filter-tutte">0</span>
+        </button>
+        <button type="button" class="mission-filter-btn" data-filter="da_completare" onclick="impostaFiltroMissioni('da_completare')">
+            <i class="fa-solid fa-hourglass-half"></i> Da completare <span class="filter-count" id="count-filter-da-completare">0</span>
+        </button>
+        <button type="button" class="mission-filter-btn" data-filter="completate" onclick="impostaFiltroMissioni('completate')">
+            <i class="fa-solid fa-circle-check"></i> Completate <span class="filter-count" id="count-filter-completate">0</span>
+        </button>
     </div>
 
-    <div class="profilo-section-card">
-        <div id="badge-grid-container" class="achievement-grid"></div>
-    </div>
+    <!-- GRIGLIA BOXINI MISSIONI -->
+    <div id="badge-grid-container" class="missioni-cards-grid"></div>
 </div>
-
 
 <!-- PAGINA PRINCIPALE DEL DRAFT / ALLENATI -->
 <div id="main-app">

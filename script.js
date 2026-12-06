@@ -1170,9 +1170,25 @@ async function apriProfiloUtente(targetUserId) {
     }
 }
 
+let filtroMissioniCorrente = "tutte";
+let ultimiDatiUtenteMissioni = {};
+
+function impostaFiltroMissioni(nuovoFiltro) {
+    filtroMissioniCorrente = nuovoFiltro;
+    document.querySelectorAll(".mission-filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === nuovoFiltro);
+    });
+    renderizzaTraguardi(ultimiDatiUtenteMissioni);
+}
+
 async function apriSchermataMissioni(targetUserId) {
     const uid = targetUserId || (currentUser ? currentUser.uid : null);
     if (!uid) return;
+
+    filtroMissioniCorrente = "tutte";
+    document.querySelectorAll(".mission-filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === "tutte");
+    });
 
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-missioni");
@@ -1182,11 +1198,13 @@ async function apriSchermataMissioni(targetUserId) {
     try {
         const userDoc = await db.collection("utenti").doc(uid).get();
         const uData = userDoc.exists ? userDoc.data() : {};
+        ultimiDatiUtenteMissioni = uData;
         const username = getRealUsername(uData, currentUser);
         const subEl = document.getElementById("missioni-sottotitolo");
         if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
         renderizzaTraguardi(uData);
     } catch (e) {
+        ultimiDatiUtenteMissioni = {};
         renderizzaTraguardi({});
     }
 }
@@ -2610,42 +2628,87 @@ function aggiornaAvatarGrafica(url) {
 }
 
 function renderizzaTraguardi(uData) {
+    ultimiDatiUtenteMissioni = uData || {};
     const container = document.getElementById("badge-grid-container");
     if (!container) return;
     container.innerHTML = "";
 
-    const listaTraguardi = ottieniListaTraguardi(uData);
+    const listaTraguardi = ottieniListaTraguardi(ultimiDatiUtenteMissioni);
+    const completate = listaTraguardi.filter(t => t.sbloccato);
+    const daCompletare = listaTraguardi.filter(t => !t.sbloccato);
 
-    listaTraguardi.forEach(t => {
-        const item = document.createElement("div");
-        item.style.display = "flex";
-        item.style.alignItems = "center";
-        item.style.justifyContent = "space-between";
-        item.style.padding = "12px 14px";
-        item.style.borderRadius = "10px";
-        item.style.background = t.sbloccato ? "rgba(15, 23, 42, 0.85)" : "rgba(15, 23, 42, 0.35)";
-        item.style.border = t.sbloccato ? `1px solid ${t.colore}` : "1px solid rgba(255,255,255,0.08)";
-        item.style.opacity = t.sbloccato ? "1" : "0.75";
-        item.style.gap = "12px";
+    // Aggiorna contatori nei tab e nell'header
+    const elTot = document.getElementById("count-filter-tutte");
+    const elTodo = document.getElementById("count-filter-da-completare");
+    const elDone = document.getElementById("count-filter-completate");
+    const elSummary = document.getElementById("missioni-completate-count");
 
-        const badgeProgresso = t.sbloccato
-            ? `<div style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent-neon-green); color: var(--accent-neon-green); font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 8px; white-space: nowrap;">✔ SBLOCCATO</div>`
-            : `<div style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 8px; white-space: nowrap; text-align: center;">${t.attuale} / ${t.target}</div>`;
+    if (elTot) elTot.innerText = listaTraguardi.length;
+    if (elTodo) elTodo.innerText = daCompletare.length;
+    if (elDone) elDone.innerText = completate.length;
+    if (elSummary) elSummary.innerText = `${completate.length}/${listaTraguardi.length} Sbloccate`;
 
-        item.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
-                <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 18px; color: ${t.sbloccato ? t.colore : 'var(--text-muted)'};">
-                    <i class="${t.icona}"></i>
+    // Filtra in base al tab selezionato
+    let listaFiltrata = listaTraguardi;
+    if (filtroMissioniCorrente === "completate") {
+        listaFiltrata = completate;
+    } else if (filtroMissioniCorrente === "da_completare") {
+        listaFiltrata = daCompletare;
+    }
+
+    if (listaFiltrata.length === 0) {
+        const msgVuoto = filtroMissioniCorrente === "completate"
+            ? "Non hai ancora completato nessuna missione. Inizia a creare squadre per sbloccare i primi badge!"
+            : "Complimenti Mister! Hai completato tutte le missioni disponibili!";
+        container.innerHTML = `
+            <div class="missioni-empty-state">
+                <i class="fa-solid fa-medal" style="font-size:26px; color:var(--accent-gold); margin-bottom:8px; display:block;"></i>
+                ${msgVuoto}
+            </div>
+        `;
+        return;
+    }
+
+    listaFiltrata.forEach(t => {
+        const attualeCapped = Math.min(t.attuale, t.target);
+        const percentuale = t.target > 0 ? Math.min(100, Math.round((attualeCapped / t.target) * 100)) : 0;
+
+        const card = document.createElement("div");
+        card.className = `mission-card-box ${t.sbloccato ? "completed" : ""}`;
+        if (t.sbloccato && t.colore) {
+            card.style.borderColor = t.colore;
+        }
+
+        const statusBadge = t.sbloccato
+            ? `<span class="mission-status-pill done"><i class="fa-solid fa-check"></i> Completata</span>`
+            : `<span class="mission-status-pill pending">In corso</span>`;
+
+        card.innerHTML = `
+            <div class="mission-card-top">
+                <div class="mission-card-identity">
+                    <div class="mission-icon-badge" style="color: ${t.colore || 'var(--accent-blue)'}; border-color: ${t.sbloccato ? t.colore : 'rgba(255,255,255,0.1)'};">
+                        <i class="${t.icona}"></i>
+                    </div>
+                    <div>
+                        <div class="mission-card-title">${t.titolo}</div>
+                        <div class="mission-card-desc">${t.descrizione}</div>
+                    </div>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 2px; overflow: hidden;">
-                    <div style="font-size: 13px; font-weight: 800; color: #fff; line-height: 1.2;">${t.titolo}</div>
-                    <div style="font-size: 11px; color: #94a3b8; line-height: 1.3;">${t.descrizione}</div>
+                ${statusBadge}
+            </div>
+
+            <div class="mission-progress-wrapper">
+                <div class="mission-progress-meta">
+                    <span class="mission-progress-numbers">${attualeCapped} / ${t.target}</span>
+                    <span class="mission-progress-percent">${percentuale}%</span>
+                </div>
+                <div class="mission-progress-track">
+                    <div class="mission-progress-fill" style="width: ${percentuale}%;"></div>
                 </div>
             </div>
-            <div>${badgeProgresso}</div>
         `;
 
-        container.appendChild(item);
+        container.appendChild(card);
     });
 }
 
