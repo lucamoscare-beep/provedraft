@@ -26,7 +26,10 @@ const CALENDARIO_FALLBACK = {
     13: { inizio: new Date("2026-11-27T20:45:00"), fine: new Date("2026-11-30T23:00:00") },
     14: { inizio: new Date("2026-12-04T20:45:00"), fine: new Date("2026-12-07T23:00:00") },
     15: { inizio: new Date("2026-12-11T12:45:00"), fine: new Date("2026-12-14T23:00:00") },
-    16: { inizio: new Date("2026-12-18T18:30:00"), fine: new Date("2026-12-20T23:00:00") }
+    16: { inizio: new Date("2026-12-18T18:30:00"), fine: new Date("2026-12-20T23:00:00") },
+    17: { inizio: new Date("2027-01-02T12:30:00"), fine: new Date("2027-01-03T23:00:00") },
+    18: { inizio: new Date("2027-01-05T18:30:00"), fine: new Date("2027-01-07T23:00:00") },
+    19: { inizio: new Date("2027-01-09T15:00:00"), fine: new Date("2027-01-11T23:00:00") }
 };
 
 let ACTIVE_MATCHDAY = 13;
@@ -850,43 +853,6 @@ function ottieniListaTraguardi(uData) {
     ];
 }
 
-function applicaStileScudettoMissioni() {
-    if (document.getElementById("stile-scudetto-missioni")) return;
-    const style = document.createElement("style");
-    style.id = "stile-scudetto-missioni";
-    style.textContent = `
-        .scudetto-missione-wrap {
-            position: relative;
-            width: 46px;
-            height: 52px;
-            padding: 2px;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            clip-path: polygon(50% 0%, 96% 14%, 92% 62%, 50% 100%, 8% 62%, 4% 14%);
-            transition: transform 0.16s ease, filter 0.16s ease;
-        }
-        .scudetto-missione-wrap:hover,
-        .scudetto-missione-wrap.active {
-            transform: translateY(-2px) scale(1.06);
-            filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.35));
-        }
-        .scudetto-missione-inner {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(160deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-            clip-path: polygon(50% 0%, 96% 14%, 92% 62%, 50% 100%, 8% 62%, 4% 14%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 17px;
-        }
-    `;
-    document.head.appendChild(style);
-}
-
 function nascondiBoxinoMissioneProfilo() {
     const box = document.getElementById("profilo-missione-boxino");
     if (box) {
@@ -897,21 +863,24 @@ function nascondiBoxinoMissioneProfilo() {
     document.querySelectorAll(".scudetto-missione-wrap.active").forEach(el => el.classList.remove("active"));
 }
 
-function mostraBoxinoMissioneProfilo(id, titolo, descrizione, colore) {
+function mostraBoxinoMissioneProfilo(id, titolo, descrizione, colore, target) {
     const box = document.getElementById("profilo-missione-boxino");
     if (!box) return;
     box.style.display = "block";
     box.dataset.activeId = id;
     box.style.borderColor = colore || "var(--accent-neon-green)";
     box.innerHTML = `
-        <div style="font-size:12px; font-weight:800; color:#ffffff;">${titolo}</div>
-        <div style="font-size:11px; color:#cbd5e1; margin-top:3px; line-height:1.35;">${descrizione}</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:12px; font-weight:800; color:#ffffff;">${titolo}</span>
+            <span style="font-size:10px; font-weight:800; color:var(--accent-neon-green); background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:2px 7px; border-radius:999px;">
+                <i class="fa-solid fa-check"></i> Ottenuto (${target})
+            </span>
+        </div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:4px; line-height:1.35;">${descrizione}</div>
     `;
 }
 
 function renderizzaBadgeMissioniProfilo(uData) {
-    applicaStileScudettoMissioni();
-
     const profiloScreen = document.getElementById("profilo-screen");
     if (!profiloScreen) return;
 
@@ -936,7 +905,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
             <h3 style="color: var(--accent-neon-green); font-size: 15px; margin-bottom: 12px;">
                 Missioni completate
             </h3>
-            <div id="profilo-badge-riuscite-grid" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;"></div>
+            <div id="profilo-badge-riuscite-grid" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;"></div>
             <div id="profilo-missione-boxino" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent-neon-green);"></div>
         `;
         profiloScreen.appendChild(sezione);
@@ -959,16 +928,24 @@ function renderizzaBadgeMissioniProfilo(uData) {
 
     grid.innerHTML = "";
     riusciti.forEach(t => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "scudetto-missione-item";
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "scudetto-missione-wrap";
-        btn.style.background = t.colore || "var(--accent-neon-green)";
-        btn.setAttribute("aria-label", t.titolo);
+        btn.style.setProperty("--mission-color", t.colore || "var(--accent-neon-green)");
+        btn.setAttribute("aria-label", `${t.titolo} - Completata`);
         btn.innerHTML = `
-            <span class="scudetto-missione-inner" style="color:${t.colore || 'var(--accent-neon-green)'};">
+            <span class="scudetto-missione-inner">
                 <i class="${t.icona}"></i>
             </span>
         `;
+
+        const coccarda = document.createElement("span");
+        coccarda.className = "scudetto-coccarda-check";
+        coccarda.title = "Missione completata";
+        coccarda.innerHTML = `<i class="fa-solid fa-check"></i>`;
 
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -979,11 +956,13 @@ function renderizzaBadgeMissioniProfilo(uData) {
             } else {
                 nascondiBoxinoMissioneProfilo();
                 btn.classList.add("active");
-                mostraBoxinoMissioneProfilo(t.id, t.titolo, t.descrizione, t.colore);
+                mostraBoxinoMissioneProfilo(t.id, t.titolo, t.descrizione, t.colore, t.target);
             }
         });
 
-        grid.appendChild(btn);
+        wrapper.appendChild(btn);
+        wrapper.appendChild(coccarda);
+        grid.appendChild(wrapper);
     });
 }
 
