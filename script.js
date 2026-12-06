@@ -797,6 +797,7 @@ async function apriSchermataClassifica(giornata) {
 function ottieniListaTraguardi(uData) {
     const squadre = (uData && uData.squadre) ? uData.squadre : [];
     const numSquadre = squadre.length;
+    const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
 
     return [
