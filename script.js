@@ -50,6 +50,17 @@ const roleIcons = {
     Attaccante: "fa-solid fa-futbol"
 };
 
+const ROLE_SHORT_LETTERS = {
+    Portiere: "P",
+    Difensore: "D",
+    Centrocampista: "C",
+    Attaccante: "A"
+};
+
+function getRoleLetter(ruolo) {
+    return ROLE_SHORT_LETTERS[ruolo] || String(ruolo || "?").charAt(0).toUpperCase();
+}
+
 const roleColors = {
     Portiere: "var(--role-por)",
     Difensore: "var(--role-dif)",
@@ -811,8 +822,7 @@ function ottieniListaTraguardi(uData) {
             attuale: haFoto ? 1 : 0,
             target: 1
         },
-       
-{
+        {
             id: "mago_dei_draft",
             titolo: "Mago dei Draft",
             descrizione: "Tenta 100 draft totali",
@@ -822,8 +832,7 @@ function ottieniListaTraguardi(uData) {
             attuale: draftTentati,
             target: 100
         },
-
-{
+        {
             id: "re_dei_draft",
             titolo: "Re dei Draft",
             descrizione: "Tenta 300 draft totali",
@@ -833,9 +842,7 @@ function ottieniListaTraguardi(uData) {
             attuale: draftTentati,
             target: 300
         },
-
-
- {
+        {
             id: "squadre_50",
             titolo: "Mister Esperto",
             descrizione: "Crea e salva 50 squadre",
@@ -1662,6 +1669,7 @@ function nextPick() {
 
 function renderPlayers() {
     const container = document.getElementById("players");
+    if (!container) return;
     container.innerHTML = "";
 
     let totalAcquistati = Object.values(rosa).reduce((acc, curr) => acc + curr.length, 0);
@@ -1705,19 +1713,25 @@ function renderPlayers() {
     if (five.length < 5) five = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
 
     five.forEach(p => {
+        const isSuper = Number(p.valore) > 100;
+        const letteraRuolo = getRoleLetter(p.ruolo);
+
         const card = document.createElement("div");
-        card.className = `player-card ${p.ruolo}`;
+        card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
         card.onclick = () => draft(p.nome);
 
         card.innerHTML = `
             <div style="width: 100%; min-width: 0;">
+                <div class="player-card-top-meta">
+                    <span class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</span>
+                    ${isSuper ? `<span class="super-player-badge" title="Super giocatore (> 100 crediti)"><i class="fa-solid fa-crown"></i> TOP</span>` : ""}
+                </div>
                 <div class="player-name">
                     <div class="marquee-container">
                         <span class="marquee-text">${p.nome}</span>
                     </div>
                 </div>
                 <div class="player-team">${p.squadra}</div>
-                <span class="player-role-label">${p.ruolo}</span>
             </div>
             <div class="valore-badge-draft">💰 ${p.valore}</div>
         `;
@@ -1773,6 +1787,7 @@ function renderSlots() {
     ["Portiere", "Difensore", "Centrocampista", "Attaccante"].forEach(ruolo => {
         const div = document.getElementById("slot-" + ruolo);
         const countSpan = document.getElementById("count-rosa-" + ruolo);
+        const letteraRuolo = getRoleLetter(ruolo);
 
         div.innerHTML = "";
         countSpan.innerText = rosa[ruolo].length;
@@ -1785,6 +1800,7 @@ function renderSlots() {
         rosa[ruolo].forEach(p => {
             const isTit = schierati.some(s => s.nome === p.nome);
             const isBench = riserveSelezionate[ruolo].some(r => r.nome === p.nome);
+            const isSuper = Number(p.valore) > 100;
 
             const slot = document.createElement("div");
             let statusClass = (isTit || isBench) ? "schierato" : "";
@@ -1792,10 +1808,11 @@ function renderSlots() {
             if (isTit) tagStatus = `<span class="slot-tag titolare" title="Titolare in Campo">T</span>`;
             else if (isBench) tagStatus = `<span class="slot-tag riserva" title="Riserva in Panchina">R</span>`;
 
-            slot.className = `slot ${ruolo} ${statusClass}`;
+            slot.className = `slot ${ruolo} ${statusClass}${isSuper ? " super-slot" : ""}`;
             slot.innerHTML = `
-                <div class="marquee-container" style="max-width: 70%;">
-                    <span class="marquee-text"><i class="${roleIcons[ruolo]}"></i> ${p.nome}</span>
+                <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; margin-right: 4px;">
+                    <span class="rosa-role-letter-pill">${letteraRuolo}</span>
+                    <span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span>
                 </div>
                 <div>${tagStatus}</div>
             `;
@@ -2004,8 +2021,8 @@ function showModuloSelection() {
     const headerTitle = isTestMode ? `Allenamento Completato!` : `Draft Completato per ${tempNomeSquadra}!`;
     const moduliDisponibili = [
         { codice: "5-4-1", label: "Muro difensivo", desc: "5 Dif • 4 Cen • 1 Att" },
-	{ codice: "5-3-2", label: "Corto muso", desc: "5 Dif • 3 Cen • 2 Att" },
-	{ codice: "4-4-2", label: "Classico", desc: "4 Dif • 4 Cen • 2 Att" },
+        { codice: "5-3-2", label: "Corto muso", desc: "5 Dif • 3 Cen • 2 Att" },
+        { codice: "4-4-2", label: "Classico", desc: "4 Dif • 4 Cen • 2 Att" },
         { codice: "4-3-3", label: "Offensivo", desc: "4 Dif • 3 Cen • 3 Att" },
         { codice: "4-5-1", label: "Copertura", desc: "4 Dif • 5 Cen • 1 Att" },
         { codice: "3-5-2", label: "Densità in mezzo", desc: "3 Dif • 5 Cen • 2 Att" },
@@ -2300,35 +2317,35 @@ async function verificaECalcolaVotiAutomaticamente() {
                     const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve];
 
                     tuttiGiocatori.forEach(p => {
-    const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
+                        const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
 
-    if (matchRow) {
-        const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
-        const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-        if (rawVotoPuro > 0) {
-            votiObj[p.nome] = {
-                voto: rawVotoPuro,
-                fantavoto: rawFanta,
-                sv: false,
-                gf: parseColumnVal(matchRow, ["gf", "GF"]),
-                gs: parseColumnVal(matchRow, ["gs", "GS"]),
-                ass: parseColumnVal(matchRow, ["ass", "Ass"]),
-                au: parseColumnVal(matchRow, ["au", "Aut"]),
-                esp: parseColumnVal(matchRow, ["esp", "Esp"]),
-                amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                rp: parseColumnVal(matchRow, ["rp", "RigP"]),
-                rs: parseColumnVal(matchRow, ["rs", "RigS"]),
-                rf: parseColumnVal(matchRow, ["rf"])
-            };
-            return;
-        }
-    }
+                        if (matchRow) {
+                            const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
+                            const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
+                            if (rawVotoPuro > 0) {
+                                votiObj[p.nome] = {
+                                    voto: rawVotoPuro,
+                                    fantavoto: rawFanta,
+                                    sv: false,
+                                    gf: parseColumnVal(matchRow, ["gf", "GF"]),
+                                    gs: parseColumnVal(matchRow, ["gs", "GS"]),
+                                    ass: parseColumnVal(matchRow, ["ass", "Ass"]),
+                                    au: parseColumnVal(matchRow, ["au", "Aut"]),
+                                    esp: parseColumnVal(matchRow, ["esp", "Esp"]),
+                                    amm: parseColumnVal(matchRow, ["amm", "Amm"]),
+                                    rp: parseColumnVal(matchRow, ["rp", "RigP"]),
+                                    rs: parseColumnVal(matchRow, ["rs", "RigS"]),
+                                    rf: parseColumnVal(matchRow, ["rf"])
+                                };
+                                return;
+                            }
+                        }
 
-    votiObj[p.nome] = {
-        voto: 0, fantavoto: 0, sv: true,
-        gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
-    };
-});
+                        votiObj[p.nome] = {
+                            voto: 0, fantavoto: 0, sv: true,
+                            gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
+                        };
+                    });
 
                     (sq.schierati || []).forEach(tit => {
                         let vInfo = votiObj[tit.nome];
@@ -2641,7 +2658,6 @@ function renderizzaTraguardi(uData) {
     const completate = listaTraguardi.filter(t => t.sbloccato);
     const daCompletare = listaTraguardi.filter(t => !t.sbloccato);
 
-    // Aggiorna contatori nei tab e nell'header
     const elTot = document.getElementById("count-filter-tutte");
     const elTodo = document.getElementById("count-filter-da-completare");
     const elDone = document.getElementById("count-filter-completate");
@@ -2652,7 +2668,6 @@ function renderizzaTraguardi(uData) {
     if (elDone) elDone.innerText = completate.length;
     if (elSummary) elSummary.innerText = `${completate.length}/${listaTraguardi.length} Sbloccate`;
 
-    // Filtra in base al tab selezionato
     let listaFiltrata = listaTraguardi;
     if (filtroMissioniCorrente === "completate") {
         listaFiltrata = completate;
@@ -3066,14 +3081,12 @@ function trovaRigaVotoGiocatore(nomeRosa, rows) {
     const partiTarget = target.split(" ").filter(Boolean);
     const cognomeTarget = partiTarget[0] || "";
 
-    // 1. Corrispondenza esatta normalizzata
     let match = rows.find(row => {
         const rawNome = row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "";
         return normalizzaNomeGiocatore(rawNome) === target;
     });
     if (match) return match;
 
-    // 2. Match sul cognome principale se univoco o se contiene l'intero nome normalizzato
     const candidati = rows.filter(row => {
         const rawNome = row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "";
         const normRow = normalizzaNomeGiocatore(rawNome);
@@ -3088,7 +3101,6 @@ function trovaRigaVotoGiocatore(nomeRosa, rows) {
 
     if (candidati.length === 1) return candidati[0];
 
-    // Se ci sono più omonimi (es. due con lo stesso cognome), prova a restringere con le altre parti del nome
     if (candidati.length > 1) {
         const matchMigliore = candidati.find(row => {
             const rawNome = row.nome || row.Nome || row.NOME || row.calciatore || row.Calciatore || row.Giocatore || "";
@@ -3100,8 +3112,6 @@ function trovaRigaVotoGiocatore(nomeRosa, rows) {
 
     return null;
 }
-
-
 
 function mostraNotifica(titolo, messaggio, tipo = 'info') {
     const modal = document.getElementById('custom-alert-modal');

@@ -2382,3 +2382,215 @@ h1, h2, h3, h4 {
     box-shadow: 0 2px 8px rgba(16, 185, 129, 0.55);
     pointer-events: none;
 }
+
+/* =========================================================
+   DRAFT MOBILE: RUOLI (P/D/C/A), CREDITI IN PRIMO PIANO & AURA >100
+========================================================= */
+:root {
+    --role-por: #fb923c; /* Arancione per i portieri */
+    --role-dif: #22c55e; /* Verde per i difensori */
+    --role-cen: #38bdf8; /* Blu per i centrocampisti */
+    --role-att: #ef4444; /* Rosso per gli attaccanti */
+}
+
+/* Colori ruoli nella barra contatori del draft */
+.role-square-box.role-por { border-color: rgba(251, 146, 60, 0.36); }
+.role-square-box.role-por .role-name-txt,
+.role-square-box.role-por .role-count-txt { color: var(--role-por); border-color: rgba(251, 146, 60, 0.36); }
+
+.role-square-box.role-dif { border-color: rgba(34, 197, 94, 0.36); }
+.role-square-box.role-dif .role-name-txt,
+.role-square-box.role-dif .role-count-txt { color: var(--role-dif); border-color: rgba(34, 197, 94, 0.36); }
+
+.role-square-box.role-cen { border-color: rgba(56, 189, 248, 0.36); }
+.role-square-box.role-cen .role-name-txt,
+.role-square-box.role-cen .role-count-txt { color: var(--role-cen); border-color: rgba(56, 189, 248, 0.36); }
+
+.role-square-box.role-att { border-color: rgba(239, 68, 68, 0.36); }
+.role-square-box.role-att .role-name-txt,
+.role-square-box.role-att .role-count-txt { color: var(--role-att); border-color: rgba(239, 68, 68, 0.36); }
+
+/* 5 Card di scelta durante il draft */
+#main-app .players-container {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+}
+
+#main-app .player-card {
+    position: relative;
+    min-height: 142px;
+    padding: 8px 4px 7px 4px;
+    border-radius: 12px;
+    gap: 4px;
+}
+
+.player-card-top-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 3px;
+}
+
+.player-role-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1;
+    border: 1.5px solid currentColor;
+}
+
+.player-card.Portiere .player-role-letter {
+    color: var(--role-por);
+    background: rgba(251, 146, 60, 0.16);
+}
+.player-card.Difensore .player-role-letter {
+    color: var(--role-dif);
+    background: rgba(34, 197, 94, 0.16);
+}
+.player-card.Centrocampista .player-role-letter {
+    color: var(--role-cen);
+    background: rgba(56, 189, 248, 0.16);
+}
+.player-card.Attaccante .player-role-letter {
+    color: var(--role-att);
+    background: rgba(239, 68, 68, 0.16);
+}
+
+#main-app .player-name {
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+
+#main-app .player-team {
+    font-size: 8.5px;
+    letter-spacing: 0.2px;
+    margin-bottom: 4px;
+}
+
+/* Pillola costo in crediti ben visibile sulle 5 card */
+#main-app .valore-badge-draft {
+    width: 100%;
+    max-width: 72px;
+    height: 28px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Super Giocatore (> 100 crediti): aura dorata + badge TOP */
+@keyframes superPlayerAura {
+    0% {
+        box-shadow: 0 0 10px rgba(251, 191, 36, 0.48), inset 0 0 10px rgba(251, 191, 36, 0.15);
+    }
+    100% {
+        box-shadow: 0 0 22px rgba(253, 224, 71, 0.85), inset 0 0 14px rgba(251, 191, 36, 0.25);
+    }
+}
+
+#main-app .player-card.super-player {
+    border: 1.5px solid #fbbf24;
+    background:
+        radial-gradient(circle at top, rgba(251, 191, 36, 0.24), transparent 65%),
+        linear-gradient(145deg, #261e0d, #0b111e);
+    animation: superPlayerAura 1.8s ease-in-out infinite alternate;
+}
+
+#main-app .player-card.super-player.Portiere { border-top: 4px solid var(--role-por); }
+#main-app .player-card.super-player.Difensore { border-top: 4px solid var(--role-dif); }
+#main-app .player-card.super-player.Centrocampista { border-top: 4px solid var(--role-cen); }
+#main-app .player-card.super-player.Attaccante { border-top: 4px solid var(--role-att); }
+
+.super-player-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: #090d16;
+    background: linear-gradient(135deg, #fef08a, #f59e0b);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+}
+
+#main-app .player-card.super-player .valore-badge-draft {
+    background: linear-gradient(135deg, #fef08a, #fbbf24 55%, #d97706);
+    border: 1px solid #fef9c3;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+}
+
+/* Slot nella Rosa puliti: solo lettera ruolo + nome + stato T/R */
+.rosa-role-letter-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    margin-right: 5px;
+    flex-shrink: 0;
+}
+.slot.Portiere .rosa-role-letter-pill { background: rgba(251, 146, 60, 0.2); color: var(--role-por); }
+.slot.Difensore .rosa-role-letter-pill { background: rgba(34, 197, 94, 0.2); color: var(--role-dif); }
+.slot.Centrocampista .rosa-role-letter-pill { background: rgba(56, 189, 248, 0.2); color: var(--role-cen); }
+.slot.Attaccante .rosa-role-letter-pill { background: rgba(239, 68, 68, 0.2); color: var(--role-att); }
+
+.slot.super-slot {
+    border-color: rgba(251, 191, 36, 0.78);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.32);
+}
+
+@media (max-width: 420px) {
+    #main-app .players-container {
+        gap: 3.5px;
+    }
+    #main-app .player-card {
+        padding: 7px 2px 6px 2px;
+        min-height: 138px;
+    }
+    #main-app .player-name {
+        font-size: 10.5px;
+    }
+    #main-app .valore-badge-draft {
+        font-size: 11.5px;
+        height: 26px;
+    }
+    .super-player-badge {
+        font-size: 7px;
+        padding: 1.5px 4px;
+    }
+}
+
+@media (min-width: 640px) {
+    #main-app .players-container {
+        gap: 10px;
+    }
+    #main-app .player-card {
+        min-height: 154px;
+        padding: 10px 6px;
+    }
+    #main-app .player-name {
+        font-size: 13.5px;
+    }
+    #main-app .valore-badge-draft {
+        max-width: 82px;
+        height: 30px;
+        font-size: 13.5px;
+    }
+}
