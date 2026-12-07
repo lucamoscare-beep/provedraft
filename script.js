@@ -39,7 +39,6 @@ let CURRENT_MATCHDAY_END = null;
 let currentUser = null;
 let customPlayersList = [];
 let availablePlayers = [];
-let currentRoundPlayers = [];
 let budget = 800;
 let isViewingOwnProfile = false;
 
@@ -83,53 +82,9 @@ let rosa = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
 let schierati = [];
 let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
 
-// Mappa fissa delle caselle in campo per ruolo: l'indice corrisponde esattamente allo slot a video
-let campoSlots = {
-    Portiere: [null],
-    Difensore: [],
-    Centrocampista: [],
-    Attaccante: []
-};
-
 let turno = 0;
 let moduloSelezionato = "";
 
-function inizializzaCampoSlots(modulo) {
-    if (!modulo) {
-        campoSlots = { Portiere: [null], Difensore: [], Centrocampista: [], Attaccante: [] };
-        schierati = [];
-        return;
-    }
-
-    const [D, C, A] = modulo.split("-").map(n => parseInt(n, 10));
-    const counts = { Portiere: 1, Difensore: D, Centrocampista: C, Attaccante: A };
-
-    ["Portiere", "Difensore", "Centrocampista", "Attaccante"].forEach(ruolo => {
-        const vecchiSlot = Array.isArray(campoSlots[ruolo]) ? campoSlots[ruolo] : [];
-        const titolariRuolo = (schierati || []).filter(s => s && s.ruolo === ruolo);
-        const nuoviSlot = new Array(counts[ruolo]).fill(null);
-
-        for (let i = 0; i < counts[ruolo]; i++) {
-            if (vecchiSlot[i]) {
-                nuoviSlot[i] = vecchiSlot[i];
-            } else if (titolariRuolo[i]) {
-                nuoviSlot[i] = titolariRuolo[i];
-            }
-        }
-        campoSlots[ruolo] = nuoviSlot;
-    });
-
-    sincronizzaSchierati();
-}
-
-function sincronizzaSchierati() {
-    schierati = [
-        ...(campoSlots.Portiere || []),
-        ...(campoSlots.Difensore || []),
-        ...(campoSlots.Centrocampista || []),
-        ...(campoSlots.Attaccante || [])
-    ].filter(Boolean);
-}
 
 function refreshFooterMarquees() {
     document.querySelectorAll('#global-footer-bar .footer-nav-label').forEach(el => {
@@ -273,7 +228,7 @@ function initCountdown() {
                 el.innerHTML = `<span style='color:var(--accent-red); font-size:14px; font-weight:900;'>🔒 G${ACTIVE_MATCHDAY} IN CORSO (BLOCCATO)</span>`;
             });
             const textEl = document.getElementById("welcome-deadline-text");
-            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Non puoi iscrivere nuove squadre fino al termine dell'ultimo match. Allenati nei Draft nella sezione in basso`;
+            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Il mercato riaprirà al termine dell'ultimo match.`;
             return;
         }
 
@@ -809,7 +764,7 @@ async function apriSchermataClassifica(giornata) {
                         <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
                         <div class="podium-score">${leaderCard.punteggio} pt</div>
                         ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     `;
@@ -1518,14 +1473,14 @@ function avviaTestDraft() {
     const mainApp = document.getElementById("main-app");
     mainApp.style.display = "flex";
     mainApp.scrollTop = 0;
-    document.getElementById("current-draft-team-title").innerText = `Allenamento libero`;
+    document.getElementById("current-draft-team-title").innerText = `Allenamento: ${tempNomeSquadra} (Non salvato)`;
 
     nextPick();
 }
 
 async function preparaEAvviaDraft() {
     if (!isMarketOpen()) {
-        mostraNotifica("Mercato Chiuso", `⚠️ I Draft sono chiusi per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>.`, "warning");
+        mostraNotifica("Mercato Chiuso", `⚠️ Il mercato è chiuso per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>.`, "warning");
         return;
     }
 
@@ -1537,7 +1492,7 @@ async function preparaEAvviaDraft() {
 
     const inputName = document.getElementById("new-team-name-input").value.trim();
     if (!inputName) {
-        mostraNotifica("Nome Mancante", "Scegli il nome per la tua squadra prima di avviare il draft!", "warning");
+        mostraNotifica("Nome Mancante", "Inserisci un nome per la tua nuova squadra prima di avviare il draft!", "warning");
         return;
     }
 
@@ -1588,9 +1543,7 @@ function resetDraftState() {
     rosa = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
     schierati = [];
     riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
-    campoSlots = { Portiere: [null], Difensore: [], Centrocampista: [], Attaccante: [] };
     availablePlayers = [...customPlayersList];
-    currentRoundPlayers = [];
 
     const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
     if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "block";
@@ -1622,8 +1575,8 @@ async function annullaERicominciaDraft() {
         incrementaDraftTentatiCloud();
         const titleHtml = isTestMode ? '<h2>Allenati • Scegli il giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
         const subHtml = isTestMode
-            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Allenati nel Draft: studia la tua tattica migliore</span>'
-            : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per inserire il giocatore in rosa</span>';
+            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: nessun salvataggio su Firebase</span>'
+            : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>';
         const btnText = isTestMode ? 'Ricomincia' : 'Ricomincia Draft';
 
         document.getElementById("draft-panel").innerHTML = `
@@ -1707,7 +1660,7 @@ function nextPick() {
     const mainApp = document.getElementById("main-app");
     if (mainApp) mainApp.scrollTop = 0;
 
-    const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
+   const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
 
     if (turno > 24 || totaleInRosa >= 24) {
         showModuloSelection();
@@ -1716,175 +1669,102 @@ function nextPick() {
     renderPlayers();
 }
 
-function getRosaGiocatoriNormalizzati() {
-    const nomi = new Set();
-    Object.values(rosa || {}).forEach(lista => {
-        if (Array.isArray(lista)) {
-            lista.forEach(p => {
-                if (p && p.nome) {
-                    nomi.add(String(p.nome).trim().toLowerCase());
-                }
-            });
-        }
-    });
-    return nomi;
-}
-
 function renderPlayers() {
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-        document.activeElement.blur();
-    }
-
     const container = document.getElementById("players");
     if (!container) return;
     container.innerHTML = "";
 
-    const basePool = (Array.isArray(availablePlayers) && availablePlayers.length > 0)
-        ? availablePlayers
-        : customPlayersList;
+    let totalAcquistati = Object.values(rosa).reduce((acc, curr) => acc + curr.length, 0);
+    let giocatoriMancanti = 24 - totalAcquistati;
 
-    if (!Array.isArray(basePool) || basePool.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted); font-size:12px;">Nessun giocatore disponibile.</p>`;
+    let ruoliDisponibili = availablePlayers.filter(p => rosa[p.ruolo].length < limits[p.ruolo]);
+    let maxCostAllowed = budget - (giocatoriMancanti - 1);
+    let candidates = ruoliDisponibili.filter(p => p.valore <= maxCostAllowed);
+
+    if (candidates.length === 0) candidates = ruoliDisponibili.filter(p => p.valore <= budget);
+
+    if (candidates.length === 0) {
+        mostraNotifica("Budget Esaurito", "Impossibile trovare giocatori compatibili con il budget residuo.", "warning");
+        showModuloSelection();
         return;
     }
 
-    const selezionatiNomi = getRosaGiocatoriNormalizzati();
-    const ruoliDisponibili = ["Portiere", "Difensore", "Centrocampista", "Attaccante"].filter(
-        r => (rosa[r]?.length || 0) < (limits[r] || 0)
-    );
-
+    let ruoliNecessari = Object.keys(limits).filter(r => rosa[r].length < limits[r]);
     let five = [];
 
-    if (Array.isArray(currentRoundPlayers) && currentRoundPlayers.length > 0) {
-        five = currentRoundPlayers
-            .map(saved => {
-                if (!saved) return null;
-                const savedName = String(saved.nome || "").trim().toLowerCase();
-                return basePool.find(pl => String(pl.nome || "").trim().toLowerCase() === savedName) || saved;
-            })
-            .filter(Boolean)
-            .slice(0, 5);
+    if (ruoliNecessari.length > 1) {
+        let tentativi = 0;
+        while (five.length < 5 && tentativi < 100) {
+            tentativi++;
+            let shuffled = [...candidates].sort(() => Math.random() - 0.5);
+            let tempSelection = [];
+
+            for (let p of shuffled) {
+                if (tempSelection.length >= 5) break;
+                let ugualiInGruppo = tempSelection.filter(x => x.ruolo === p.ruolo).length;
+                if (ugualiInGruppo < 3) tempSelection.push(p);
+            }
+
+            if (tempSelection.length === 5 && !tempSelection.every(p => p.ruolo === tempSelection[0].ruolo)) {
+                five = tempSelection;
+                break;
+            }
+        }
     }
 
-    if (five.length < 5) {
-        const inFiveNomi = new Set(five.map(p => String(p.nome || "").trim().toLowerCase()));
+    if (five.length < 5) five = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
 
-        let pool = basePool.filter(p => {
-            const n = String(p.nome || "").trim().toLowerCase();
-            return !selezionatiNomi.has(n) && !inFiveNomi.has(n) && ruoliDisponibili.includes(p.ruolo);
-        });
-
-        if (pool.length < (5 - five.length)) {
-            const extraPool = basePool.filter(p => {
-                const n = String(p.nome || "").trim().toLowerCase();
-                return !selezionatiNomi.has(n) && !inFiveNomi.has(n);
-            });
-            extraPool.forEach(p => {
-                if (!pool.some(existing => String(existing.nome || "").trim().toLowerCase() === String(p.nome || "").trim().toLowerCase())) {
-                    pool.push(p);
-                }
-            });
-        }
-
-        if (pool.length < (5 - five.length)) {
-            const fallbackPool = basePool.filter(p => {
-                const n = String(p.nome || "").trim().toLowerCase();
-                return !inFiveNomi.has(n);
-            });
-            fallbackPool.forEach(p => {
-                if (!pool.some(existing => String(existing.nome || "").trim().toLowerCase() === String(p.nome || "").trim().toLowerCase())) {
-                    pool.push(p);
-                }
-            });
-        }
-
-        const workingPool = [...pool];
-        while (five.length < 5 && workingPool.length > 0) {
-            const idx = Math.floor(Math.random() * workingPool.length);
-            five.push(workingPool.splice(idx, 1)[0]);
-        }
-
-        currentRoundPlayers = [...five];
-    }
-
-    five.forEach((p, index) => {
-        const card = document.createElement("div");
+    five.forEach(p => {
         const isSuper = Number(p.valore) > 100;
-        const nomeNorm = String(p.nome || "").trim().toLowerCase();
-        const giaPreso = selezionatiNomi.has(nomeNorm);
-        const ruoloPieno = (rosa[p.ruolo]?.length || 0) >= (limits[p.ruolo] || 0);
-        const costo = Number(p.valore || p.costo || p.prezzo || 0);
-        const nonAccessibile = giaPreso || ruoloPieno || costo > budget;
+        const letteraRuolo = getRoleLetter(p.ruolo);
 
-        card.className = `player-card ${p.ruolo || ""}${isSuper ? " super-card" : ""}${nonAccessibile ? " disabled" : ""}`;
-        card.dataset.slot = index;
-        card.tabIndex = -1;
-
-        const ruoloIcon = roleIcons[p.ruolo] || "fa-solid fa-user";
+        const card = document.createElement("div");
+        card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
+        card.onclick = () => draft(p.nome);
 
         card.innerHTML = `
-            <div class="player-role-badge" style="color:${roleColors[p.ruolo] || "var(--accent-blue)"}">
-                <i class="${ruoloIcon}"></i> ${p.ruolo || ""}
+            ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
+            <div style="width: 100%; min-width: 0;">
+                <div class="player-name">
+                    <div class="marquee-container">
+                        <span class="marquee-text">${p.nome}</span>
+                    </div>
+                </div>
+                <div class="player-team">${p.squadra}</div>
+                <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
             </div>
-            <div class="player-name marquee-wrap"><span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span></div>
-            <div class="player-team">${p.squadra || ""}</div>
-            <div class="player-cost">${costo} cr</div>
+            <div class="valore-badge-draft">💰 ${p.valore}</div>
         `;
-
-        if (!nonAccessibile) {
-            card.addEventListener("click", (e) => {
-                e.currentTarget.blur();
-                draft(p.nome);
-            });
-        }
-
         container.appendChild(card);
     });
 
-    setTimeout(() => {
-        if (typeof refreshAllMarquees === "function") refreshAllMarquees();
-    }, 120);
+    refreshAllMarquees();
 }
 
 function draft(nome) {
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-        document.activeElement.blur();
-    }
-
-    const targetName = String(nome || "").trim().toLowerCase();
-    if (!targetName) return;
-
-    const player =
-        (Array.isArray(currentRoundPlayers) && currentRoundPlayers.find(p => String(p.nome || "").trim().toLowerCase() === targetName)) ||
-        (Array.isArray(availablePlayers) && availablePlayers.find(p => String(p.nome || "").trim().toLowerCase() === targetName)) ||
-        customPlayersList.find(p => String(p.nome || "").trim().toLowerCase() === targetName);
-
-    if (!player) return;
-
-    const selezionatiNomi = getRosaGiocatoriNormalizzati();
-    if (selezionatiNomi.has(targetName)) return;
-
-    const ruolo = player.ruolo;
-    if (!rosa[ruolo]) rosa[ruolo] = [];
-
-    if (rosa[ruolo].length >= (limits[ruolo] || 0)) {
-        mostraNotifica("Ruolo Completo", `Hai già raggiunto il limite massimo di <strong>${limits[ruolo]}</strong> per il ruolo <strong>${ruolo}</strong>.`, "warning");
+    if (!isTestMode && !isMarketOpen()) {
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato è chiuso per questa giornata.", "warning");
         return;
     }
 
-    const costo = Number(player.valore || player.costo || player.prezzo || 0);
-    if (costo > budget) {
-        mostraNotifica("Crediti Insufficienti", `Non hai abbastanza crediti per acquistare <strong>${player.nome}</strong> (${costo} cr).`, "warning");
+    const p = availablePlayers.find(x => x.nome === nome);
+    if (!p) return;
+
+    if (rosa[p.ruolo].length >= limits[p.ruolo]) {
+        mostraNotifica("Limite Ruolo Raggiunto", `Hai già raggiunto il limite massimo di <strong>${limits[p.ruolo]}</strong> giocatori per il ruolo <strong>${p.ruolo}</strong>!`, "warning");
         return;
     }
 
-    rosa[ruolo].push(player);
-    budget -= costo;
-    availablePlayers = availablePlayers.filter(p => String(p.nome || "").trim().toLowerCase() !== targetName);
-    currentRoundPlayers = [];
+    if (p.valore > budget) {
+        mostraNotifica("Crediti Insufficienti", `Non hai abbastanza crediti per acquistare <strong>${p.nome}</strong>! Budget residuo: <strong>${budget}</strong>`, "error");
+        return;
+    }
+
+    budget -= p.valore;
+    rosa[p.ruolo].push(p);
+    availablePlayers = availablePlayers.filter(x => x.nome !== nome);
 
     renderSlots();
-    updateDashboardCounters();
     nextPick();
 }
 
@@ -1951,14 +1831,11 @@ function schieraGiocatoreDaLista(playerObj, ruolo) {
         return;
     }
 
-    inizializzaCampoSlots(moduloSelezionato);
-
     const isTit = schierati.some(s => s.nome === playerObj.nome);
     const isBench = riserveSelezionate[ruolo].some(r => r.nome === playerObj.nome);
 
     if (isTit) {
-        campoSlots[ruolo] = (campoSlots[ruolo] || []).map(p => (p && p.nome === playerObj.nome ? null : p));
-        sincronizzaSchierati();
+        schierati = schierati.filter(s => s.nome !== playerObj.nome);
     } else if (isBench) {
         riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== playerObj.nome);
     } else {
@@ -1967,10 +1844,7 @@ function schieraGiocatoreDaLista(playerObj, ruolo) {
         const titolariAttualiRuolo = schierati.filter(s => s.ruolo === ruolo).length;
 
         if (titolariAttualiRuolo < maxTitolariRuolo) {
-            const idxLibero = (campoSlots[ruolo] || []).findIndex(p => !p);
-            if (idxLibero !== -1) campoSlots[ruolo][idxLibero] = playerObj;
-            else campoSlots[ruolo][0] = playerObj;
-            sincronizzaSchierati();
+            schierati.push(playerObj);
         } else if (riserveSelezionate[ruolo].length < 2) {
             riserveSelezionate[ruolo].push(playerObj);
         } else {
@@ -2021,7 +1895,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
         let paramType = targetType === "campo_indice" ? `campo_indice_${indexTitolare}` : targetType;
 
         cardHtml += `
-            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
+            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\'")}', '${ruolo}', '${paramType}')">
                 <div>
                     <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                     <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -2068,7 +1942,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
     } else {
         titolariRuolo.forEach(p => {
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -2080,7 +1954,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
 
         riserveRuolo.forEach((p, idx) => {
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -2103,13 +1977,9 @@ function apriModaleRimuoviGiocatore(ruolo) {
 }
 
 function eseguiRimozioneGiocatore(nomeGiocatore, ruolo) {
-    inizializzaCampoSlots(moduloSelezionato);
-    campoSlots[ruolo] = (campoSlots[ruolo] || []).map(p => (p && p.nome === nomeGiocatore ? null : p));
-    if (riserveSelezionate[ruolo]) {
-        riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== nomeGiocatore);
-    }
+    schierati = schierati.filter(s => s.nome !== nomeGiocatore);
+    if (riserveSelezionate[ruolo]) riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== nomeGiocatore);
 
-    sincronizzaSchierati();
     chiudiModale();
     ripristinaCampoTattico();
     renderSlots();
@@ -2125,36 +1995,22 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     const playerObj = rosa[ruolo].find(p => p.nome === nomeGiocatore);
     if (!playerObj) return;
 
-    inizializzaCampoSlots(moduloSelezionato);
-
-    ["Portiere", "Difensore", "Centrocampista", "Attaccante"].forEach(r => {
-        campoSlots[r] = (campoSlots[r] || []).map(p => (p && p.nome === playerObj.nome ? null : p));
-        riserveSelezionate[r] = (riserveSelezionate[r] || []).filter(p => p && p.nome !== playerObj.nome);
-    });
+    schierati = schierati.filter(s => s.nome !== playerObj.nome);
+    riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== playerObj.nome);
 
     if (targetType === "campo") {
-        const idxLibero = (campoSlots[ruolo] || []).findIndex(p => !p);
-        if (idxLibero !== -1) campoSlots[ruolo][idxLibero] = playerObj;
-        else campoSlots[ruolo][0] = playerObj;
+        schierati.push(playerObj);
     } else if (targetType.startsWith("campo_indice_")) {
-        const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
-        const giocatoreUscente = campoSlots[ruolo][indexTitolare] || null;
-
-        campoSlots[ruolo][indexTitolare] = playerObj;
-
-        if (giocatoreUscente && giocatoreUscente.nome !== playerObj.nome) {
-            if (!riserveSelezionate[ruolo].some(r => r.nome === giocatoreUscente.nome) && riserveSelezionate[ruolo].length < 2) {
-                riserveSelezionate[ruolo].push(giocatoreUscente);
-            }
-        }
+        let indexTitolare = parseInt(targetType.replace("campo_indice_", ""));
+        let titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
+        if (titolariRuolo[indexTitolare]) schierati = schierati.filter(s => s.nome !== titolariRuolo[indexTitolare].nome);
+        schierati.push(playerObj);
     } else {
-        const indexRiserva = parseInt(targetType, 10);
-        if (!Array.isArray(riserveSelezionate[ruolo])) riserveSelezionate[ruolo] = [];
-        if (riserveSelezionate[ruolo].length > indexRiserva) riserveSelezionate[ruolo][indexRiserva] = playerObj;
+        let index = parseInt(targetType);
+        if (riserveSelezionate[ruolo].length > index) riserveSelezionate[ruolo][index] = playerObj;
         else riserveSelezionate[ruolo].push(playerObj);
     }
 
-    sincronizzaSchierati();
     chiudiModale();
     ripristinaCampoTattico();
     renderSlots();
@@ -2214,7 +2070,6 @@ function setModulo(nuovoModulo) {
 
     schierati = [];
     riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
-    inizializzaCampoSlots(moduloSelezionato);
 
     document.getElementById("campo-panel-container").style.display = "block";
     document.getElementById("panchina-panel-container").style.display = "block";
@@ -2227,8 +2082,6 @@ function setModulo(nuovoModulo) {
 
 function ripristinaCampoTattico() {
     if (!moduloSelezionato) return;
-
-    inizializzaCampoSlots(moduloSelezionato);
 
     const [D, C, A] = moduloSelezionato.split("-").map(n => parseInt(n));
     const campo = document.getElementById("campo");
@@ -2246,7 +2099,7 @@ function creaRepartoCampo(campoContainer, ruolo, countOrPlayers, isReadOnly = fa
     const reparto = document.createElement("div");
     reparto.className = "reparto-campo";
 
-    const quantita = typeof countOrPlayers === "number" ? countOrPlayers : countOrPlayers.length;
+    let quantita = typeof countOrPlayers === 'number' ? countOrPlayers : countOrPlayers.length;
 
     for (let i = 0; i < quantita; i++) {
         const dz = document.createElement("div");
@@ -2260,12 +2113,12 @@ function creaRepartoCampo(campoContainer, ruolo, countOrPlayers, isReadOnly = fa
                 dz.classList.add("filled");
             }
         } else {
-            const slotGiocatore = campoSlots[ruolo] ? campoSlots[ruolo][i] : null;
-            if (slotGiocatore) {
-                dz.innerHTML = `<div class="marquee-container" style="width:100%;"><span class="marquee-text">${slotGiocatore.nome}</span></div>`;
+            const titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
+            if (titolariRuolo[i]) {
+                dz.innerHTML = `<div class="marquee-container" style="width:100%;"><span class="marquee-text">${titolariRuolo[i].nome}</span></div>`;
                 dz.classList.add("filled");
             } else {
-                dz.innerText = `+ ${ruolo.substring(0, 3)}`;
+                dz.innerText = `+ ${ruolo.substring(0,3)}`;
             }
         }
 
@@ -2898,8 +2751,6 @@ function avviaModificaFormazioneSalvata() {
     schierati = JSON.parse(JSON.stringify(sq.schierati || []));
     riserveSelezionate = JSON.parse(JSON.stringify(sq.riserveSelezionate || { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] }));
     moduloSelezionato = sq.moduloSelezionato;
-    campoSlots = { Portiere: [null], Difensore: [], Centrocampista: [], Attaccante: [] };
-    inizializzaCampoSlots(moduloSelezionato);
     budget = sq.budget !== undefined ? sq.budget : 800;
     tempNomeSquadra = sq.nomeSquadra;
     isTestMode = false;
