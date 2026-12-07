@@ -272,7 +272,7 @@ function initCountdown() {
                 el.innerHTML = `<span style='color:var(--accent-red); font-size:14px; font-weight:900;'>🔒 G${ACTIVE_MATCHDAY} IN CORSO (BLOCCATO)</span>`;
             });
             const textEl = document.getElementById("welcome-deadline-text");
-            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Il mercato riaprirà al termine dell'ultimo match.`;
+            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Non puoi iscrivere nuove squadre fino al termine dell'ultimo match. Allenati nei Draft nella sezione in basso`;
             return;
         }
 
@@ -1517,14 +1517,14 @@ function avviaTestDraft() {
     const mainApp = document.getElementById("main-app");
     mainApp.style.display = "flex";
     mainApp.scrollTop = 0;
-    document.getElementById("current-draft-team-title").innerText = `Allenamento: ${tempNomeSquadra} (Non salvato)`;
+    document.getElementById("current-draft-team-title").innerText = `Allenamento libero`;
 
     nextPick();
 }
 
 async function preparaEAvviaDraft() {
     if (!isMarketOpen()) {
-        mostraNotifica("Mercato Chiuso", `⚠️ Il mercato è chiuso per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>.`, "warning");
+        mostraNotifica("Mercato Chiuso", `⚠️ I Draft sono chiusi per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>.`, "warning");
         return;
     }
 
@@ -1536,7 +1536,7 @@ async function preparaEAvviaDraft() {
 
     const inputName = document.getElementById("new-team-name-input").value.trim();
     if (!inputName) {
-        mostraNotifica("Nome Mancante", "Inserisci un nome per la tua nuova squadra prima di avviare il draft!", "warning");
+        mostraNotifica("Nome Mancante", "Scegli il nome per la tua squadra prima di avviare il draft!", "warning");
         return;
     }
 
@@ -1620,8 +1620,8 @@ async function annullaERicominciaDraft() {
         incrementaDraftTentatiCloud();
         const titleHtml = isTestMode ? '<h2>Allenati • Scegli il giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
         const subHtml = isTestMode
-            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: nessun salvataggio su Firebase</span>'
-            : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>';
+            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Allenati nel Draft: studia la tua tattica migliore</span>'
+            : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per inserire il giocatore in rosa</span>';
         const btnText = isTestMode ? 'Ricomincia' : 'Ricomincia Draft';
 
         document.getElementById("draft-panel").innerHTML = `
@@ -1788,7 +1788,7 @@ function renderPlayers() {
 
 function draft(nome) {
     if (!isTestMode && !isMarketOpen()) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato è chiuso per questa giornata.", "warning");
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Nessun nuovo Draft per questa giornata.", "warning");
         return;
     }
 
