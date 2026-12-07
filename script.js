@@ -1810,9 +1810,9 @@ function renderSlots() {
 
             slot.className = `slot ${ruolo} ${statusClass}${isSuper ? " super-slot" : ""}`;
             slot.innerHTML = `
-                <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; margin-right: 4px;">
-                    <span class="rosa-role-letter-pill">${letteraRuolo}</span>
+                <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; gap: 5px; margin-right: 4px;">
                     <span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span>
+                    <span class="rosa-role-letter-pill">${letteraRuolo}</span>
                 </div>
                 <div>${tagStatus}</div>
             `;
