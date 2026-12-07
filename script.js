@@ -1660,7 +1660,9 @@ function nextPick() {
     const mainApp = document.getElementById("main-app");
     if (mainApp) mainApp.scrollTop = 0;
 
-    if (turno > 24) {
+   const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
+
+    if (turno > 24 || totaleInRosa >= 24) {
         showModuloSelection();
         return;
     }
