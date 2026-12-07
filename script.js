@@ -1759,29 +1759,31 @@ function renderPlayers() {
 
     if (five.length < 5) five = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
 
-    five.forEach(p => {
-        const isSuper = Number(p.valore) > 100;
-        const letteraRuolo = getRoleLetter(p.ruolo);
+   five.forEach((p, idx) => {
+    const isSuper = Number(p.valore) > 100;
+    const letteraRuolo = getRoleLetter(p.ruolo);
 
-        const card = document.createElement("div");
-        card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
-        card.onclick = () => draft(p.nome);
+    const card = document.createElement("div");
+    card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""} draft-enter`;
+    card.style.setProperty("--card-index", idx);
+    card.onclick = () => draft(p.nome);
 
-        card.innerHTML = `
-            ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
-            <div style="width: 100%; min-width: 0;">
-                <div class="player-name">
-                    <div class="marquee-container">
-                        <span class="marquee-text">${p.nome}</span>
-                    </div>
+    card.innerHTML = `
+        ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
+        <div style="width: 100%; min-width: 0;">
+            <div class="player-name">
+                <div class="marquee-container">
+                    <span class="marquee-text">${p.nome}</span>
                 </div>
-                <div class="player-team">${p.squadra}</div>
-                <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
             </div>
-            <div class="valore-badge-draft">💰 ${p.valore}</div>
-        `;
-        container.appendChild(card);
-    
+            <div class="player-team">${p.squadra}</div>
+            <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
+        </div>
+        <div class="valore-badge-draft">💰 ${p.valore}</div>
+    `;
+    container.appendChild(card);
+});
+
 // Avvia il calcolo del marquee dopo l'ingresso rapido delle schede
 setTimeout(() => {
     refreshAllMarquees();
