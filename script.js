@@ -1766,96 +1766,6 @@ function draft(nome) {
     nextPick();
 }
 
-let pendingSwapSource = null; // { tipo: "campo" | "panchina", ruolo: string, index: number }
-
-function getTitolariOrdinatiPerRuolo(ruolo) {
-    return schierati.filter(s => s && s.ruolo === ruolo);
-}
-
-function getGiocatoreInSlot(tipo, ruolo, index) {
-    if (tipo === "campo") {
-        const lista = getTitolariOrdinatiPerRuolo(ruolo);
-        return lista[index] || null;
-    }
-    if (tipo === "panchina") {
-        const lista = riserveSelezionate[ruolo] || [];
-        return lista[index] || null;
-    }
-    return null;
-}
-
-function attivaModalitaScambioSlot(tipo, ruolo, index) {
-    chiudiModale();
-    pendingSwapSource = { tipo, ruolo, index };
-    ripristinaCampoTattico();
-    renderPanchinaGrafica();
-    mostraNotifica(
-        "Seleziona Slot di Destinazione",
-        "Tocca un altro slot dello stesso ruolo (in campo o in panchina) per scambiare esattamente le posizioni.",
-        "info"
-    );
-}
-
-function eseguiScambioEsatto(src, dst) {
-    if (!src || !dst) return;
-
-    if (src.tipo === dst.tipo && src.ruolo === dst.ruolo && src.index === dst.index) {
-        pendingSwapSource = null;
-        ripristinaCampoTattico();
-        renderPanchinaGrafica();
-        return;
-    }
-
-    if (src.ruolo !== dst.ruolo) {
-        mostraNotifica("Ruolo Diverso", "Puoi scambiare slot solo tra giocatori dello stesso ruolo.", "warning");
-        pendingSwapSource = null;
-        ripristinaCampoTattico();
-        renderPanchinaGrafica();
-        return;
-    }
-
-    const ruolo = src.ruolo;
-
-    if (src.tipo === "campo" && dst.tipo === "campo") {
-        const altri = schierati.filter(s => s.ruolo !== ruolo);
-        const lista = [...getTitolariOrdinatiPerRuolo(ruolo)];
-        const temp = lista[src.index] || null;
-        lista[src.index] = lista[dst.index] || null;
-        lista[dst.index] = temp;
-        schierati = [...altri, ...lista.filter(Boolean)];
-    } else if (src.tipo === "panchina" && dst.tipo === "panchina") {
-        const lista = [...(riserveSelezionate[ruolo] || [])];
-        const temp = lista[src.index] || null;
-        lista[src.index] = lista[dst.index] || null;
-        lista[dst.index] = temp;
-        riserveSelezionate[ruolo] = lista.filter(Boolean);
-    } else {
-        const campoSlot = src.tipo === "campo" ? src : dst;
-        const benchSlot = src.tipo === "panchina" ? src : dst;
-
-        const altri = schierati.filter(s => s.ruolo !== ruolo);
-        const titLista = [...getTitolariOrdinatiPerRuolo(ruolo)];
-        const benchLista = [...(riserveSelezionate[ruolo] || [])];
-
-        const titGiocatore = titLista[campoSlot.index] || null;
-        const benchGiocatore = benchLista[benchSlot.index] || null;
-
-        if (benchGiocatore) titLista[campoSlot.index] = benchGiocatore;
-        else titLista.splice(campoSlot.index, 1);
-
-        if (titGiocatore) benchLista[benchSlot.index] = titGiocatore;
-        else benchLista.splice(benchSlot.index, 1);
-
-        schierati = [...altri, ...titLista.filter(Boolean)];
-        riserveSelezionate[ruolo] = benchLista.filter(Boolean);
-    }
-
-    pendingSwapSource = null;
-    ripristinaCampoTattico();
-    renderSlots();
-    renderPanchinaGrafica();
-}
-
 function renderSlots() {
     const titleContainer = document.querySelector(".section-rosa h2");
     if (titleContainer && !document.getElementById("rosa-legenda-box")) {
@@ -1896,7 +1806,7 @@ function renderSlots() {
             if (isTit) tagStatus = `<span class="slot-tag titolare" title="Titolare in Campo">T</span>`;
             else if (isBench) tagStatus = `<span class="slot-tag riserva" title="Riserva in Panchina">R</span>`;
 
-            slot.className = `slot ${ruolo} ${statusClass}`;
+            slot.className = `slot ${ruolo} ${statusClass}${isSuper ? " super-slot" : ""}`;
             slot.innerHTML = `
                 <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; gap: 5px; margin-right: 4px;">
                     <span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span>
@@ -1912,22 +1822,43 @@ function renderSlots() {
     refreshAllMarquees();
 }
 
-function apriModaleScelta(ruolo, targetType, indexSlot = null) {
+function schieraGiocatoreDaLista(playerObj, ruolo) {
     if (!isTestMode && !isMarketOpen()) return;
     if (!moduloSelezionato) {
         mostraNotifica("Modulo Mancante", "Scegli prima il modulo tattico prima di schierare i giocatori!", "warning");
         return;
     }
 
-    const tipoSlotCorrente = targetType === "campo_indice" ? "campo" : "panchina";
-    const indiceSlotCorrente = targetType === "campo_indice" ? indexSlot : parseInt(targetType, 10);
+    const isTit = schierati.some(s => s.nome === playerObj.nome);
+    const isBench = riserveSelezionate[ruolo].some(r => r.nome === playerObj.nome);
 
-    if (pendingSwapSource) {
-        eseguiScambioEsatto(pendingSwapSource, {
-            tipo: tipoSlotCorrente,
-            ruolo,
-            index: indiceSlotCorrente
-        });
+    if (isTit) {
+        schierati = schierati.filter(s => s.nome !== playerObj.nome);
+    } else if (isBench) {
+        riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== playerObj.nome);
+    } else {
+        const [D, C, A] = moduloSelezionato.split("-").map(n => parseInt(n));
+        const maxTitolariRuolo = ruolo === "Portiere" ? 1 : (ruolo === "Difensore" ? D : (ruolo === "Centrocampista" ? C : A));
+        const titolariAttualiRuolo = schierati.filter(s => s.ruolo === ruolo).length;
+
+        if (titolariAttualiRuolo < maxTitolariRuolo) {
+            schierati.push(playerObj);
+        } else if (riserveSelezionate[ruolo].length < 2) {
+            riserveSelezionate[ruolo].push(playerObj);
+        } else {
+            mostraNotifica("Posti Esauriti", `Hai già esaurito i posti in campo e le 2 riserve per il ruolo <strong>${ruolo}</strong>!`, "warning");
+        }
+    }
+
+    ripristinaCampoTattico();
+    renderSlots();
+    renderPanchinaGrafica();
+}
+
+function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
+    if (!isTestMode && !isMarketOpen()) return;
+    if (!moduloSelezionato) {
+        mostraNotifica("Modulo Mancante", "Scegli prima il modulo tattico prima di schierare i giocatori!", "warning");
         return;
     }
 
@@ -1937,15 +1868,13 @@ function apriModaleScelta(ruolo, targetType, indexSlot = null) {
         return;
     }
 
-    const giocatoreOccupante = getGiocatoreInSlot(tipoSlotCorrente, ruolo, indiceSlotCorrente);
     const colorRuolo = roleColors[ruolo];
     const overlay = document.createElement("div");
     overlay.className = "custom-modal-overlay";
     overlay.id = "selection-modal";
 
-    let titoloTarget = tipoSlotCorrente === "campo"
-        ? `Slot Titolare #${indiceSlotCorrente + 1} (${ruolo})`
-        : `Panchina R${indiceSlotCorrente + 1} (${ruolo})`;
+    let titoloTarget = targetType === "campo" ? `Titolare (${ruolo})` : `Panchina R${targetType + 1} (${ruolo})`;
+    if (targetType === "campo_indice" && indexTitolare !== null) titoloTarget = `Slot Titolare #${indexTitolare + 1} (${ruolo})`;
 
     let cardHtml = `
         <div class="custom-modal-card" style="border: 2px solid ${colorRuolo};">
@@ -1961,10 +1890,10 @@ function apriModaleScelta(ruolo, targetType, indexSlot = null) {
         if (isTitolarissimo) statoLabel = `<span style="color:var(--accent-neon-green); font-size:10px;">👤 Già in Campo</span>`;
         else if (isRiserva) statoLabel = `<span style="color:var(--accent-gold); font-size:10px;">🛋️ In Panchina</span>`;
 
-        let paramType = targetType === "campo_indice" ? `campo_indice_${indiceSlotCorrente}` : String(indiceSlotCorrente);
+        let paramType = targetType === "campo_indice" ? `campo_indice_${indexTitolare}` : targetType;
 
         cardHtml += `
-            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
+            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\'")}', '${ruolo}', '${paramType}')">
                 <div>
                     <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                     <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -1974,14 +1903,9 @@ function apriModaleScelta(ruolo, targetType, indexSlot = null) {
         `;
     });
 
-    const swapBtnHtml = giocatoreOccupante
-        ? `<button onclick="attivaModalitaScambioSlot('${tipoSlotCorrente}', '${ruolo}', ${indiceSlotCorrente})" class="btn-action-primary" style="flex:1; padding:8px; font-size:11px; background:linear-gradient(135deg, #f59e0b, #d97706); color:#0f172a;">Scambia posizione</button>`
-        : "";
-
     cardHtml += `
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${swapBtnHtml}
+            <div style="display:flex; gap:8px;">
                 <button onclick="apriModaleRimuoviGiocatore('${ruolo}')" class="btn-action-danger" style="flex:1; padding:8px; font-size:11px;">Rimuovi giocatore</button>
                 <button onclick="chiudiModale()" class="btn-action-primary" style="flex:1; padding:8px; font-size:11px; background:rgba(51, 65, 85, 0.9);">Chiudi</button>
             </div>
@@ -1993,53 +1917,96 @@ function apriModaleScelta(ruolo, targetType, indexSlot = null) {
     refreshAllMarquees();
 }
 
+function apriModaleRimuoviGiocatore(ruolo) {
+    chiudiModale();
+
+    const colorRuolo = roleColors[ruolo];
+    const overlay = document.createElement("div");
+    overlay.className = "custom-modal-overlay";
+    overlay.id = "selection-modal";
+
+    const titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
+    const riserveRuolo = riserveSelezionate[ruolo] || [];
+
+    let cardHtml = `
+        <div class="custom-modal-card" style="border: 2px solid ${colorRuolo};">
+            <h3 style="color:${colorRuolo}; font-size:16px; margin-bottom:4px;">Rimuovi Giocatore</h3>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">Scegli il giocatore da rimuovere:</p>
+            <div style="max-height: 250px; overflow-y: auto; text-align: left; margin-bottom: 12px;">
+    `;
+
+    if (titolariRuolo.length + riserveRuolo.length === 0) {
+        cardHtml += `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:15px;">Nessun giocatore schierato in questo ruolo.</div>`;
+    } else {
+        titolariRuolo.forEach(p => {
+            cardHtml += `
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
+                    <div>
+                        <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
+                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
+                    </div>
+                    <div><span style="color:var(--accent-neon-green); font-size:10px; font-weight:bold;">👤 In Campo</span></div>
+                </div>
+            `;
+        });
+
+        riserveRuolo.forEach((p, idx) => {
+            cardHtml += `
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
+                    <div>
+                        <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
+                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
+                    </div>
+                    <div><span style="color:var(--accent-gold); font-size:10px; font-weight:bold;">🛋️ Panchina R${idx + 1}</span></div>
+                </div>
+            `;
+        });
+    }
+
+    cardHtml += `
+            </div>
+            <button onclick="chiudiModale()" class="btn-action-primary" style="width:100%; padding:8px; font-size:11px; background:rgba(51, 65, 85, 0.9);">Chiudi</button>
+        </div>
+    `;
+
+    overlay.innerHTML = cardHtml;
+    document.body.appendChild(overlay);
+    refreshAllMarquees();
+}
+
+function eseguiRimozioneGiocatore(nomeGiocatore, ruolo) {
+    schierati = schierati.filter(s => s.nome !== nomeGiocatore);
+    if (riserveSelezionate[ruolo]) riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== nomeGiocatore);
+
+    chiudiModale();
+    ripristinaCampoTattico();
+    renderSlots();
+    renderPanchinaGrafica();
+}
+
+function chiudiModale() {
+    const modal = document.getElementById("selection-modal");
+    if (modal) modal.remove();
+}
+
 function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     const playerObj = rosa[ruolo].find(p => p.nome === nomeGiocatore);
     if (!playerObj) return;
 
-    pendingSwapSource = null;
+    schierati = schierati.filter(s => s.nome !== playerObj.nome);
+    riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== playerObj.nome);
 
-    if (targetType.startsWith("campo_indice_")) {
-        const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
-        const altri = schierati.filter(s => s.ruolo !== ruolo);
-        const titLista = [...getTitolariOrdinatiPerRuolo(ruolo)];
-        const giocatoreSostituito = titLista[indexTitolare] || null;
-
-        // Se il giocatore scelto era già titolare o riserva, liberiamo la sua vecchia posizione
-        schierati = schierati.filter(s => s.nome !== playerObj.nome);
-        riserveSelezionate[ruolo] = (riserveSelezionate[ruolo] || []).filter(r => r.nome !== playerObj.nome);
-
-        const altriAggiornati = schierati.filter(s => s.ruolo !== ruolo);
-        const titAggiornati = [...getTitolariOrdinatiPerRuolo(ruolo)];
-        titAggiornati[indexTitolare] = playerObj;
-        schierati = [...altriAggiornati, ...titAggiornati.filter(Boolean)];
-
-        // Se c'era un giocatore sostituito, lo spostiamo esattamente nella prima riserva libera o in fondo
-        if (giocatoreSostituito && giocatoreSostituito.nome !== playerObj.nome) {
-            if (!riserveSelezionate[ruolo].some(r => r.nome === giocatoreSostituito.nome) && riserveSelezionate[ruolo].length < 2) {
-                riserveSelezionate[ruolo].push(giocatoreSostituito);
-            }
-        }
+    if (targetType === "campo") {
+        schierati.push(playerObj);
+    } else if (targetType.startsWith("campo_indice_")) {
+        let indexTitolare = parseInt(targetType.replace("campo_indice_", ""));
+        let titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
+        if (titolariRuolo[indexTitolare]) schierati = schierati.filter(s => s.nome !== titolariRuolo[indexTitolare].nome);
+        schierati.push(playerObj);
     } else {
-        const indexRiserva = parseInt(targetType, 10);
-        const benchLista = [...(riserveSelezionate[ruolo] || [])];
-        const giocatoreSostituito = benchLista[indexRiserva] || null;
-
-        schierati = schierati.filter(s => s.nome !== playerObj.nome);
-        riserveSelezionate[ruolo] = (riserveSelezionate[ruolo] || []).filter(r => r.nome !== playerObj.nome);
-
-        const benchAggiornata = [...(riserveSelezionate[ruolo] || [])];
-        benchAggiornata[indexRiserva] = playerObj;
-        riserveSelezionate[ruolo] = benchAggiornata.filter(Boolean);
-
-        if (giocatoreSostituito && giocatoreSostituito.nome !== playerObj.nome) {
-            const [D, C, A] = moduloSelezionato.split("-").map(n => parseInt(n, 10));
-            const maxTit = ruolo === "Portiere" ? 1 : (ruolo === "Difensore" ? D : (ruolo === "Centrocampista" ? C : A));
-            const titAttuali = schierati.filter(s => s.ruolo === ruolo).length;
-            if (titAttuali < maxTit) {
-                schierati.push(giocatoreSostituito);
-            }
-        }
+        let index = parseInt(targetType);
+        if (riserveSelezionate[ruolo].length > index) riserveSelezionate[ruolo][index] = playerObj;
+        else riserveSelezionate[ruolo].push(playerObj);
     }
 
     chiudiModale();
@@ -2048,20 +2015,94 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     renderPanchinaGrafica();
 }
 
+function showModuloSelection() {
+    const headerTitle = isTestMode ? `Allenamento Completato!` : `Draft Completato per ${tempNomeSquadra}!`;
+    const moduliDisponibili = [
+        { codice: "5-4-1", label: "Muro difensivo", desc: "5 Dif • 4 Cen • 1 Att" },
+        { codice: "5-3-2", label: "Corto muso", desc: "5 Dif • 3 Cen • 2 Att" },
+        { codice: "4-4-2", label: "Classico", desc: "4 Dif • 4 Cen • 2 Att" },
+        { codice: "4-3-3", label: "Offensivo", desc: "4 Dif • 3 Cen • 3 Att" },
+        { codice: "4-5-1", label: "Copertura", desc: "4 Dif • 5 Cen • 1 Att" },
+        { codice: "3-5-2", label: "Densità in mezzo", desc: "3 Dif • 5 Cen • 2 Att" },
+        { codice: "3-4-3", label: "All'attacco!", desc: "3 Dif • 4 Cen • 3 Att" }
+    ];
+
+    const cardsHtml = moduliDisponibili.map(m => `
+        <button type="button" class="modulo-card-btn ${moduloSelezionato === m.codice ? 'active' : ''}" data-modulo="${m.codice}" onclick="setModulo('${m.codice}')">
+            <span class="modulo-card-code">${m.codice}</span>
+            <span class="modulo-card-label">${m.label}</span>
+            <span class="modulo-card-desc">${m.desc}</span>
+        </button>
+    `).join("");
+
+    document.getElementById("draft-panel").innerHTML = `
+        <div class="modulo-selection-card">
+            <div class="modulo-selection-header">
+                <div class="modulo-selection-badge"><i class="fa-solid fa-chess-board"></i> SCELTA TATTICA</div>
+                <h3>${headerTitle}</h3>
+                <p>Seleziona il modulo tattico per schierare titolari e riserve:</p>
+            </div>
+            <div class="modulo-cards-grid">
+                ${cardsHtml}
+            </div>
+            <div style="text-align:center; margin-top:14px;">
+                <button onclick="annullaERicominciaDraft()" class="btn-action-danger"><i class="fa-solid fa-trash-can"></i> Scarta Rosa e Ricomincia</button>
+            </div>
+        </div>
+    `;
+    document.getElementById("main-app").scrollTop = 0;
+}
+
+function setModulo(nuovoModulo) {
+    if (!isTestMode && !isMarketOpen()) {
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Impossibile impostare la formazione.", "warning");
+        return;
+    }
+
+    if (!nuovoModulo) return;
+    moduloSelezionato = nuovoModulo;
+
+    document.querySelectorAll(".modulo-card-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.modulo === moduloSelezionato);
+    });
+
+    schierati = [];
+    riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
+
+    document.getElementById("campo-panel-container").style.display = "block";
+    document.getElementById("panchina-panel-container").style.display = "block";
+
+    ripristinaCampoTattico();
+    renderSlots();
+    renderPanchinaGrafica();
+    document.getElementById("conferma-container").style.display = "flex";
+}
+
+function ripristinaCampoTattico() {
+    if (!moduloSelezionato) return;
+
+    const [D, C, A] = moduloSelezionato.split("-").map(n => parseInt(n));
+    const campo = document.getElementById("campo");
+    campo.innerHTML = "";
+
+    creaRepartoCampo(campo, "Portiere", 1);
+    creaRepartoCampo(campo, "Difensore", D);
+    creaRepartoCampo(campo, "Centrocampista", C);
+    creaRepartoCampo(campo, "Attaccante", A);
+
+    refreshAllMarquees();
+}
+
 function creaRepartoCampo(campoContainer, ruolo, countOrPlayers, isReadOnly = false) {
     const reparto = document.createElement("div");
     reparto.className = "reparto-campo";
 
-    const quantita = typeof countOrPlayers === "number" ? countOrPlayers : countOrPlayers.length;
+    let quantita = typeof countOrPlayers === 'number' ? countOrPlayers : countOrPlayers.length;
 
     for (let i = 0; i < quantita; i++) {
         const dz = document.createElement("div");
         dz.className = "pos dropzone";
         dz.dataset.ruolo = ruolo;
-
-        if (!isReadOnly && pendingSwapSource && pendingSwapSource.tipo === "campo" && pendingSwapSource.ruolo === ruolo && pendingSwapSource.index === i) {
-            dz.classList.add("swap-source");
-        }
 
         if (Array.isArray(countOrPlayers)) {
             const p = countOrPlayers[i];
@@ -2070,12 +2111,12 @@ function creaRepartoCampo(campoContainer, ruolo, countOrPlayers, isReadOnly = fa
                 dz.classList.add("filled");
             }
         } else {
-            const titolariRuolo = getTitolariOrdinatiPerRuolo(ruolo);
+            const titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
             if (titolariRuolo[i]) {
                 dz.innerHTML = `<div class="marquee-container" style="width:100%;"><span class="marquee-text">${titolariRuolo[i].nome}</span></div>`;
                 dz.classList.add("filled");
             } else {
-                dz.innerText = `+ ${ruolo.substring(0, 3)}`;
+                dz.innerText = `+ ${ruolo.substring(0,3)}`;
             }
         }
 
@@ -2110,11 +2151,10 @@ function renderPanchinaGrafica() {
         for (let i = 0; i < 2; i++) {
             const p = riserveRuolo[i];
             const isFilled = p !== undefined;
-            const isSwapSrc = pendingSwapSource && pendingSwapSource.tipo === "panchina" && pendingSwapSource.ruolo === ruolo && pendingSwapSource.index === i;
-            const textDisplay = isFilled ? `<div class="marquee-container" style="width:100%;"><span class="marquee-text">${p.nome}</span></div>` : `+ R${i + 1}`;
+            const textDisplay = isFilled ? `<div class="marquee-container" style="width:100%;"><span class="marquee-text">${p.nome}</span></div>` : `+ R${i+1}`;
 
             html += `
-                <div class="pos bench-pos ${isFilled ? "filled" : ""} ${isSwapSrc ? "swap-source" : ""}" data-ruolo="${ruolo}" onclick="apriModaleScelta('${ruolo}', ${i})">
+                <div class="pos bench-pos ${isFilled ? 'filled' : ''}" data-ruolo="${ruolo}" onclick="apriModaleScelta('${ruolo}', ${i})">
                     ${textDisplay}
                 </div>
             `;
