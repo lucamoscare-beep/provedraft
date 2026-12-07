@@ -1781,10 +1781,11 @@ function renderPlayers() {
             <div class="valore-badge-draft">💰 ${p.valore}</div>
         `;
         container.appendChild(card);
-    });
-
+    
+// Avvia il calcolo del marquee dopo l'ingresso rapido delle schede
+setTimeout(() => {
     refreshAllMarquees();
-}
+}, 240);
 
 function draft(nome) {
     if (!isTestMode && !isMarketOpen()) {

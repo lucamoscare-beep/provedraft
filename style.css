@@ -2635,3 +2635,31 @@ h1, h2, h3, h4 {
     #main-app .player-team { font-size: 10.5px; }
     #main-app .valore-badge-draft { max-width: 84px; height: 29px; font-size: 14px; }
 }
+
+@keyframes draftCardCascadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Applicato solo durante il cambio di turno del draft */
+.player-card.draft-enter {
+    opacity: 0;
+    animation: draftCardCascadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--card-index, 0) * 38ms);
+    will-change: transform, opacity;
+}
+
+/* Se l'utente preferisce animazioni ridotte */
+@media (prefers-reduced-motion: reduce) {
+    .player-card.draft-enter {
+        opacity: 1;
+        animation: none;
+    }
+}
+
