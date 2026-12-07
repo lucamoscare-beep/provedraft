@@ -1721,17 +1721,15 @@ function renderPlayers() {
         card.onclick = () => draft(p.nome);
 
         card.innerHTML = `
+            ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
             <div style="width: 100%; min-width: 0;">
-                <div class="player-card-top-meta">
-                    <span class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</span>
-                    ${isSuper ? `<span class="super-player-badge" title="Super giocatore (> 100 crediti)"><i class="fa-solid fa-crown"></i> TOP</span>` : ""}
-                </div>
                 <div class="player-name">
                     <div class="marquee-container">
                         <span class="marquee-text">${p.nome}</span>
                     </div>
                 </div>
                 <div class="player-team">${p.squadra}</div>
+                <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
             </div>
             <div class="valore-badge-draft">💰 ${p.valore}</div>
         `;
