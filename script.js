@@ -1788,6 +1788,8 @@ function renderPlayers() {
 setTimeout(() => {
     refreshAllMarquees();
 }, 240);
+}
+
 
 function draft(nome) {
     if (!isTestMode && !isMarketOpen()) {
