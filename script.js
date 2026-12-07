@@ -39,6 +39,7 @@ let CURRENT_MATCHDAY_END = null;
 let currentUser = null;
 let customPlayersList = [];
 let availablePlayers = [];
+let currentRoundPlayers = [];
 let budget = 800;
 let isViewingOwnProfile = false;
 
@@ -1589,6 +1590,7 @@ function resetDraftState() {
     riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
     campoSlots = { Portiere: [null], Difensore: [], Centrocampista: [], Attaccante: [] };
     availablePlayers = [...customPlayersList];
+    currentRoundPlayers = [];
 
     const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
     if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "block";
@@ -1714,108 +1716,176 @@ function nextPick() {
     renderPlayers();
 }
 
+function getRosaGiocatoriNormalizzati() {
+    const nomi = new Set();
+    Object.values(rosa || {}).forEach(lista => {
+        if (Array.isArray(lista)) {
+            lista.forEach(p => {
+                if (p && p.nome) {
+                    nomi.add(String(p.nome).trim().toLowerCase());
+                }
+            });
+        }
+    });
+    return nomi;
+}
+
 function renderPlayers() {
-  // Rimuove il focus dall'ultimo elemento cliccato per evitare selezioni residue sulla posizione
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+    }
 
-  const grid = document.getElementById('players-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
+    const container = document.getElementById("players");
+    if (!container) return;
+    container.innerHTML = "";
 
-  const selezionatiNomi = new Set(myTeam.map(p => (p.nome || '').trim().toLowerCase()));
-  let five = [];
+    const basePool = (Array.isArray(availablePlayers) && availablePlayers.length > 0)
+        ? availablePlayers
+        : customPlayersList;
 
-  if (Array.isArray(currentRoundPlayers) && currentRoundPlayers.length > 0) {
-    five = currentRoundPlayers
-      .map(saved => {
-        const savedName = (saved.nome || '').trim().toLowerCase();
-        return players.find(pl => (pl.nome || '').trim().toLowerCase() === savedName) || saved;
-      })
-      .filter(Boolean)
-      .slice(0, 5);
-  }
+    if (!Array.isArray(basePool) || basePool.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:12px;">Nessun giocatore disponibile.</p>`;
+        return;
+    }
 
-  // Se mancano giocatori per arrivare a 5, completa pescando dai disponibili
-  if (five.length < 5) {
-    const inFiveNomi = new Set(five.map(p => (p.nome || '').trim().toLowerCase()));
-    let pool = players.filter(p => {
-      const n = (p.nome || '').trim().toLowerCase();
-      return !selezionatiNomi.has(n) && !inFiveNomi.has(n);
+    const selezionatiNomi = getRosaGiocatoriNormalizzati();
+    const ruoliDisponibili = ["Portiere", "Difensore", "Centrocampista", "Attaccante"].filter(
+        r => (rosa[r]?.length || 0) < (limits[r] || 0)
+    );
+
+    let five = [];
+
+    if (Array.isArray(currentRoundPlayers) && currentRoundPlayers.length > 0) {
+        five = currentRoundPlayers
+            .map(saved => {
+                if (!saved) return null;
+                const savedName = String(saved.nome || "").trim().toLowerCase();
+                return basePool.find(pl => String(pl.nome || "").trim().toLowerCase() === savedName) || saved;
+            })
+            .filter(Boolean)
+            .slice(0, 5);
+    }
+
+    if (five.length < 5) {
+        const inFiveNomi = new Set(five.map(p => String(p.nome || "").trim().toLowerCase()));
+
+        let pool = basePool.filter(p => {
+            const n = String(p.nome || "").trim().toLowerCase();
+            return !selezionatiNomi.has(n) && !inFiveNomi.has(n) && ruoliDisponibili.includes(p.ruolo);
+        });
+
+        if (pool.length < (5 - five.length)) {
+            const extraPool = basePool.filter(p => {
+                const n = String(p.nome || "").trim().toLowerCase();
+                return !selezionatiNomi.has(n) && !inFiveNomi.has(n);
+            });
+            extraPool.forEach(p => {
+                if (!pool.some(existing => String(existing.nome || "").trim().toLowerCase() === String(p.nome || "").trim().toLowerCase())) {
+                    pool.push(p);
+                }
+            });
+        }
+
+        if (pool.length < (5 - five.length)) {
+            const fallbackPool = basePool.filter(p => {
+                const n = String(p.nome || "").trim().toLowerCase();
+                return !inFiveNomi.has(n);
+            });
+            fallbackPool.forEach(p => {
+                if (!pool.some(existing => String(existing.nome || "").trim().toLowerCase() === String(p.nome || "").trim().toLowerCase())) {
+                    pool.push(p);
+                }
+            });
+        }
+
+        const workingPool = [...pool];
+        while (five.length < 5 && workingPool.length > 0) {
+            const idx = Math.floor(Math.random() * workingPool.length);
+            five.push(workingPool.splice(idx, 1)[0]);
+        }
+
+        currentRoundPlayers = [...five];
+    }
+
+    five.forEach((p, index) => {
+        const card = document.createElement("div");
+        const isSuper = Number(p.valore) > 100;
+        const nomeNorm = String(p.nome || "").trim().toLowerCase();
+        const giaPreso = selezionatiNomi.has(nomeNorm);
+        const ruoloPieno = (rosa[p.ruolo]?.length || 0) >= (limits[p.ruolo] || 0);
+        const costo = Number(p.valore || p.costo || p.prezzo || 0);
+        const nonAccessibile = giaPreso || ruoloPieno || costo > budget;
+
+        card.className = `player-card ${p.ruolo || ""}${isSuper ? " super-card" : ""}${nonAccessibile ? " disabled" : ""}`;
+        card.dataset.slot = index;
+        card.tabIndex = -1;
+
+        const ruoloIcon = roleIcons[p.ruolo] || "fa-solid fa-user";
+
+        card.innerHTML = `
+            <div class="player-role-badge" style="color:${roleColors[p.ruolo] || "var(--accent-blue)"}">
+                <i class="${ruoloIcon}"></i> ${p.ruolo || ""}
+            </div>
+            <div class="player-name marquee-wrap"><span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span></div>
+            <div class="player-team">${p.squadra || ""}</div>
+            <div class="player-cost">${costo} cr</div>
+        `;
+
+        if (!nonAccessibile) {
+            card.addEventListener("click", (e) => {
+                e.currentTarget.blur();
+                draft(p.nome);
+            });
+        }
+
+        container.appendChild(card);
     });
 
-    // Fallback se i non selezionati sono meno di 5
-    if (pool.length < (5 - five.length)) {
-      pool = players.filter(p => !inFiveNomi.has((p.nome || '').trim().toLowerCase()));
-    }
-
-    while (five.length < 5 && pool.length > 0) {
-      const idx = Math.floor(Math.random() * pool.length);
-      five.push(pool.splice(idx, 1)[0]);
-    }
-    currentRoundPlayers = [...five];
-  }
-
-  five.forEach((p, index) => {
-    const card = document.createElement('div');
-    card.className = 'player-card';
-    card.dataset.slot = index;
-
-    const giàPreso = selezionatiNomi.has((p.nome || '').trim().toLowerCase());
-    const costo = Number(p.costo || p.prezzo || 0);
-    const nonAccessibile = giàPreso || (typeof budget !== 'undefined' && costo > budget);
-
-    if (nonAccessibile) {
-      card.classList.add('disabled');
-    }
-
-    card.innerHTML = `
-      <div class="player-role">${p.ruolo || ''}</div>
-      <div class="player-name marquee-wrap"><span class="marquee-text">${p.nome}</span></div>
-      <div class="player-team">${p.squadra || ''}</div>
-      <div class="player-cost">${costo} cr</div>
-    `;
-
-    if (!nonAccessibile) {
-      card.addEventListener('click', (e) => {
-        e.currentTarget.blur();
-        draft(p.nome);
-      });
-    }
-
-    grid.appendChild(card);
-  });
-
-  setTimeout(() => {
-    if (typeof refreshAllMarquees === 'function') refreshAllMarquees();
-  }, 240);
+    setTimeout(() => {
+        if (typeof refreshAllMarquees === "function") refreshAllMarquees();
+    }, 120);
 }
 
 function draft(nome) {
-  if (document.activeElement && typeof document.activeElement.blur === 'function') {
-    document.activeElement.blur();
-  }
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+    }
 
-  const targetName = (nome || '').trim().toLowerCase();
-  const player = players.find(p => (p.nome || '').trim().toLowerCase() === targetName)
-    || currentRoundPlayers.find(p => (p.nome || '').trim().toLowerCase() === targetName);
+    const targetName = String(nome || "").trim().toLowerCase();
+    if (!targetName) return;
 
-  if (!player) return;
+    const player =
+        (Array.isArray(currentRoundPlayers) && currentRoundPlayers.find(p => String(p.nome || "").trim().toLowerCase() === targetName)) ||
+        (Array.isArray(availablePlayers) && availablePlayers.find(p => String(p.nome || "").trim().toLowerCase() === targetName)) ||
+        customPlayersList.find(p => String(p.nome || "").trim().toLowerCase() === targetName);
 
-  // Evita doppi click / duplicati
-  if (myTeam.some(p => (p.nome || '').trim().toLowerCase() === targetName)) return;
+    if (!player) return;
 
-  myTeam.push(player);
-  if (typeof budget !== 'undefined') {
-    budget -= Number(player.costo || player.prezzo || 0);
-  }
+    const selezionatiNomi = getRosaGiocatoriNormalizzati();
+    if (selezionatiNomi.has(targetName)) return;
 
-  // Svuota currentRoundPlayers per generare 5 nuovi giocatori puliti al turno successivo
-  currentRoundPlayers = [];
+    const ruolo = player.ruolo;
+    if (!rosa[ruolo]) rosa[ruolo] = [];
 
-  if (typeof aggiornaUI === 'function') aggiornaUI();
-  renderPlayers();
+    if (rosa[ruolo].length >= (limits[ruolo] || 0)) {
+        mostraNotifica("Ruolo Completo", `Hai già raggiunto il limite massimo di <strong>${limits[ruolo]}</strong> per il ruolo <strong>${ruolo}</strong>.`, "warning");
+        return;
+    }
+
+    const costo = Number(player.valore || player.costo || player.prezzo || 0);
+    if (costo > budget) {
+        mostraNotifica("Crediti Insufficienti", `Non hai abbastanza crediti per acquistare <strong>${player.nome}</strong> (${costo} cr).`, "warning");
+        return;
+    }
+
+    rosa[ruolo].push(player);
+    budget -= costo;
+    availablePlayers = availablePlayers.filter(p => String(p.nome || "").trim().toLowerCase() !== targetName);
+    currentRoundPlayers = [];
+
+    renderSlots();
+    updateDashboardCounters();
+    nextPick();
 }
 
 function renderSlots() {
@@ -2057,7 +2127,6 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
 
     inizializzaCampoSlots(moduloSelezionato);
 
-    // Se il giocatore scelto era già in un altro slot di campo o panchina, lo liberiamo prima
     ["Portiere", "Difensore", "Centrocampista", "Attaccante"].forEach(r => {
         campoSlots[r] = (campoSlots[r] || []).map(p => (p && p.nome === playerObj.nome ? null : p));
         riserveSelezionate[r] = (riserveSelezionate[r] || []).filter(p => p && p.nome !== playerObj.nome);
@@ -2071,10 +2140,8 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
         const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
         const giocatoreUscente = campoSlots[ruolo][indexTitolare] || null;
 
-        // Inserisce il sostituto ESATTAMENTE nella stessa casella indexTitolare
         campoSlots[ruolo][indexTitolare] = playerObj;
 
-        // Se c'era un titolare in quella casella e c'è posto in panchina, lo mette tra le riserve
         if (giocatoreUscente && giocatoreUscente.nome !== playerObj.nome) {
             if (!riserveSelezionate[ruolo].some(r => r.nome === giocatoreUscente.nome) && riserveSelezionate[ruolo].length < 2) {
                 riserveSelezionate[ruolo].push(giocatoreUscente);
