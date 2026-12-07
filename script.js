@@ -1715,107 +1715,107 @@ function nextPick() {
 }
 
 function renderPlayers() {
-    const container = document.getElementById("players");
-    if (!container) return;
-    container.innerHTML = "";
+  // Rimuove il focus dall'ultimo elemento cliccato per evitare selezioni residue sulla posizione
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
 
-    let totalAcquistati = Object.values(rosa).reduce((acc, curr) => acc + curr.length, 0);
-    let giocatoriMancanti = 24 - totalAcquistati;
+  const grid = document.getElementById('players-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
 
-    let ruoliDisponibili = availablePlayers.filter(p => rosa[p.ruolo].length < limits[p.ruolo]);
-    let maxCostAllowed = budget - (giocatoriMancanti - 1);
-    let candidates = ruoliDisponibili.filter(p => p.valore <= maxCostAllowed);
+  const selezionatiNomi = new Set(myTeam.map(p => (p.nome || '').trim().toLowerCase()));
+  let five = [];
 
-    if (candidates.length === 0) candidates = ruoliDisponibili.filter(p => p.valore <= budget);
+  if (Array.isArray(currentRoundPlayers) && currentRoundPlayers.length > 0) {
+    five = currentRoundPlayers
+      .map(saved => {
+        const savedName = (saved.nome || '').trim().toLowerCase();
+        return players.find(pl => (pl.nome || '').trim().toLowerCase() === savedName) || saved;
+      })
+      .filter(Boolean)
+      .slice(0, 5);
+  }
 
-    if (candidates.length === 0) {
-        mostraNotifica("Budget Esaurito", "Impossibile trovare giocatori compatibili con il budget residuo.", "warning");
-        showModuloSelection();
-        return;
+  // Se mancano giocatori per arrivare a 5, completa pescando dai disponibili
+  if (five.length < 5) {
+    const inFiveNomi = new Set(five.map(p => (p.nome || '').trim().toLowerCase()));
+    let pool = players.filter(p => {
+      const n = (p.nome || '').trim().toLowerCase();
+      return !selezionatiNomi.has(n) && !inFiveNomi.has(n);
+    });
+
+    // Fallback se i non selezionati sono meno di 5
+    if (pool.length < (5 - five.length)) {
+      pool = players.filter(p => !inFiveNomi.has((p.nome || '').trim().toLowerCase()));
     }
 
-    let ruoliNecessari = Object.keys(limits).filter(r => rosa[r].length < limits[r]);
-    let five = [];
-
-    if (ruoliNecessari.length > 1) {
-        let tentativi = 0;
-        while (five.length < 5 && tentativi < 100) {
-            tentativi++;
-            let shuffled = [...candidates].sort(() => Math.random() - 0.5);
-            let tempSelection = [];
-
-            for (let p of shuffled) {
-                if (tempSelection.length >= 5) break;
-                let ugualiInGruppo = tempSelection.filter(x => x.ruolo === p.ruolo).length;
-                if (ugualiInGruppo < 3) tempSelection.push(p);
-            }
-
-            if (tempSelection.length === 5 && !tempSelection.every(p => p.ruolo === tempSelection[0].ruolo)) {
-                five = tempSelection;
-                break;
-            }
-        }
+    while (five.length < 5 && pool.length > 0) {
+      const idx = Math.floor(Math.random() * pool.length);
+      five.push(pool.splice(idx, 1)[0]);
     }
+    currentRoundPlayers = [...five];
+  }
 
-    if (five.length < 5) five = candidates.sort(() => Math.random() - 0.5).slice(0, 5);
+  five.forEach((p, index) => {
+    const card = document.createElement('div');
+    card.className = 'player-card';
+    card.dataset.slot = index;
 
-   five.forEach((p, idx) => {
-    const isSuper = Number(p.valore) > 100;
-    const letteraRuolo = getRoleLetter(p.ruolo);
+    const giàPreso = selezionatiNomi.has((p.nome || '').trim().toLowerCase());
+    const costo = Number(p.costo || p.prezzo || 0);
+    const nonAccessibile = giàPreso || (typeof budget !== 'undefined' && costo > budget);
 
-    const card = document.createElement("div");
-    card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""} draft-enter`;
-    card.style.setProperty("--card-index", idx);
-    card.onclick = () => draft(p.nome);
+    if (nonAccessibile) {
+      card.classList.add('disabled');
+    }
 
     card.innerHTML = `
-        ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
-        <div style="width: 100%; min-width: 0;">
-            <div class="player-name">
-                <div class="marquee-container">
-                    <span class="marquee-text">${p.nome}</span>
-                </div>
-            </div>
-            <div class="player-team">${p.squadra}</div>
-            <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
-        </div>
-        <div class="valore-badge-draft">💰 ${p.valore}</div>
+      <div class="player-role">${p.ruolo || ''}</div>
+      <div class="player-name marquee-wrap"><span class="marquee-text">${p.nome}</span></div>
+      <div class="player-team">${p.squadra || ''}</div>
+      <div class="player-cost">${costo} cr</div>
     `;
-    container.appendChild(card);
-});
 
-// Avvia il calcolo del marquee dopo l'ingresso rapido delle schede
-setTimeout(() => {
-    refreshAllMarquees();
-}, 240);
+    if (!nonAccessibile) {
+      card.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        draft(p.nome);
+      });
+    }
+
+    grid.appendChild(card);
+  });
+
+  setTimeout(() => {
+    if (typeof refreshAllMarquees === 'function') refreshAllMarquees();
+  }, 240);
 }
 
-
 function draft(nome) {
-    if (!isTestMode && !isMarketOpen()) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Nessun nuovo Draft per questa giornata.", "warning");
-        return;
-    }
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
 
-    const p = availablePlayers.find(x => x.nome === nome);
-    if (!p) return;
+  const targetName = (nome || '').trim().toLowerCase();
+  const player = players.find(p => (p.nome || '').trim().toLowerCase() === targetName)
+    || currentRoundPlayers.find(p => (p.nome || '').trim().toLowerCase() === targetName);
 
-    if (rosa[p.ruolo].length >= limits[p.ruolo]) {
-        mostraNotifica("Limite Ruolo Raggiunto", `Hai già raggiunto il limite massimo di <strong>${limits[p.ruolo]}</strong> giocatori per il ruolo <strong>${p.ruolo}</strong>!`, "warning");
-        return;
-    }
+  if (!player) return;
 
-    if (p.valore > budget) {
-        mostraNotifica("Crediti Insufficienti", `Non hai abbastanza crediti per acquistare <strong>${p.nome}</strong>! Budget residuo: <strong>${budget}</strong>`, "error");
-        return;
-    }
+  // Evita doppi click / duplicati
+  if (myTeam.some(p => (p.nome || '').trim().toLowerCase() === targetName)) return;
 
-    budget -= p.valore;
-    rosa[p.ruolo].push(p);
-    availablePlayers = availablePlayers.filter(x => x.nome !== nome);
+  myTeam.push(player);
+  if (typeof budget !== 'undefined') {
+    budget -= Number(player.costo || player.prezzo || 0);
+  }
 
-    renderSlots();
-    nextPick();
+  // Svuota currentRoundPlayers per generare 5 nuovi giocatori puliti al turno successivo
+  currentRoundPlayers = [];
+
+  if (typeof aggiornaUI === 'function') aggiornaUI();
+  renderPlayers();
 }
 
 function renderSlots() {
