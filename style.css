@@ -2616,9 +2616,22 @@ h1, h2, h3, h4 {
 .slot.Attaccante .rosa-role-letter-pill { background: rgba(239, 68, 68, 0.2); color: var(--role-att); }
 
 .slot.super-slot {
-    border-color: rgba(251, 191, 36, 0.78);
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.32);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+    background: rgba(11, 17, 30, 0.85);
 }
+.slot.Portiere.super-slot { border-left-color: var(--role-por); }
+.slot.Difensore.super-slot { border-left-color: var(--role-dif); }
+.slot.Centrocampista.super-slot { border-left-color: var(--role-cen); }
+.slot.Attaccante.super-slot { border-left-color: var(--role-att); }
+
+/* Evidenziazione leggera dello slot selezionato per lo scambio diretto */
+.pos.swap-source {
+    outline: 2px dashed var(--accent-gold);
+    outline-offset: 1px;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+}
+
 
 @media (max-width: 420px) {
     #main-app .players-container { gap: 3px; }
