@@ -343,6 +343,7 @@ async function handleRegister(e) {
         const res = await auth.createUserWithEmailAndPassword(email, password);
         try {
             await res.user.updateProfile({ displayName: username });
+            await res.user.sendEmailVerification();
         } catch (profileErr) {}
 
         try {
