@@ -2289,9 +2289,7 @@ function parseColumnVal(row, colNames) {
 
 async function verificaECalcolaVotiAutomaticamente() {
     try {
-        if (!auth.currentUser) {
-            return;
-        }
+        if (!auth.currentUser) return;
 
         const ultimaGiornataVoti = getUltimaGiornataConVoti();
         const fileName = `voti_ok${ultimaGiornataVoti}.xlsx`;
@@ -2308,15 +2306,18 @@ async function verificaECalcolaVotiAutomaticamente() {
 
         const arrayBuffer = await fileResponse.arrayBuffer();
         const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
-        const nomeFoglioVoti = workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0];
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[nomeFoglioVoti]);
+        const rows = typeof estraiVotiCalcolatiDaWorkbook === "function"
+            ? estraiVotiCalcolatiDaWorkbook(workbook)
+            : XLSX.utils.sheet_to_json(
+                workbook.Sheets[workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0]]
+            );
 
         let docsDaControllare = [];
         try {
             const snapshot = await db.collection("utenti").get();
             docsDaControllare = snapshot.docs;
         } catch (permErr) {
-            console.warn("Lettura globale utenti non consentita, controllo solo utente loggato:", permErr);
+            console.warn("[Voti Auto] Lettura globale utenti bloccata, provo utente corrente:", permErr.message);
             const ownDoc = await db.collection("utenti").doc(auth.currentUser.uid).get();
             if (ownDoc.exists) docsDaControllare = [ownDoc];
         }
@@ -2330,7 +2331,9 @@ async function verificaECalcolaVotiAutomaticamente() {
 
             squadreArr.forEach(sq => {
                 const giornataSquadra = sq.giornata !== undefined ? Number(sq.giornata) : 8;
-                if (giornataSquadra === ultimaGiornataVoti && (sq.punteggioTotale === undefined || sq.punteggioTotale === null)) {
+                const senzaPunteggio = sq.punteggioTotale === undefined || sq.punteggioTotale === null;
+
+                if (giornataSquadra === ultimaGiornataVoti && senzaPunteggio) {
                     const votiObj = {};
                     let totaleSquadra = 0;
                     const riserveGiaSubentrate = new Set();
@@ -2340,7 +2343,6 @@ async function verificaECalcolaVotiAutomaticamente() {
 
                     tuttiGiocatori.forEach(p => {
                         const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
-
                         if (matchRow) {
                             const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
                             const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
@@ -2352,11 +2354,11 @@ async function verificaECalcolaVotiAutomaticamente() {
                                     gf: parseColumnVal(matchRow, ["gf", "GF"]),
                                     gs: parseColumnVal(matchRow, ["gs", "GS"]),
                                     ass: parseColumnVal(matchRow, ["ass", "Ass"]),
-                                    au: parseColumnVal(matchRow, ["au", "Aut"]),
+                                    au: parseColumnVal(matchRow, ["au", "Aut", "aut"]),
                                     esp: parseColumnVal(matchRow, ["esp", "Esp"]),
                                     amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                                    rp: parseColumnVal(matchRow, ["rp", "RigP"]),
-                                    rs: parseColumnVal(matchRow, ["rs", "RigS"]),
+                                    rp: parseColumnVal(matchRow, ["rp", "RigP", "Rp"]),
+                                    rs: parseColumnVal(matchRow, ["rs", "RigS", "Rs"]),
                                     rf: parseColumnVal(matchRow, ["rf"])
                                 };
                                 return;
@@ -2372,7 +2374,7 @@ async function verificaECalcolaVotiAutomaticamente() {
                     (sq.schierati || []).forEach(tit => {
                         const vInfo = votiObj[tit.nome];
                         let eff = vInfo;
-                        const isSenzaVoto = !vInfo || vInfo.sv === true || vInfo.voto === undefined || vInfo.voto === null || vInfo.voto === 0;
+                        const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
 
                         if (isSenzaVoto) {
                             const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
@@ -2390,7 +2392,7 @@ async function verificaECalcolaVotiAutomaticamente() {
                             }
                             eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
                         }
-                        totaleSquadra += (eff.fantavoto > 0 ? eff.fantavoto : 0);
+                        totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
                     });
 
                     sq.votiGiornata = votiObj;
@@ -2409,9 +2411,10 @@ async function verificaECalcolaVotiAutomaticamente() {
             await caricaDatiUtenteCloud();
         }
     } catch (err) {
-        console.error("Errore verificaECalcolaVotiAutomaticamente:", err);
+        console.error("[Voti Auto] Errore:", err);
     }
 }
+
 function generaIconeBonusMalus(vInfo) {
     if (!vInfo || vInfo.sv) return `<span style="color:var(--text-muted); font-size:10px;">-</span>`;
 
