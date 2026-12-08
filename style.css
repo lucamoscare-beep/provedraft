@@ -2483,6 +2483,36 @@ h1, h2, h3, h4 {
     box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
 }
 
+/* Hover solo su dispositivi con puntatore/mouse */
+@media (hover: hover) and (pointer: fine) {
+    #main-app .player-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-blue);
+    }
+    #main-app .player-card.Portiere:hover {
+        border-color: var(--role-por);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+    }
+    #main-app .player-card.Difensore:hover {
+        border-color: var(--role-dif);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    }
+    #main-app .player-card.Centrocampista:hover {
+        border-color: var(--role-cen);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+    #main-app .player-card.Attaccante:hover {
+        border-color: var(--role-att);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    }
+}
+
+
+
 /* 1. NOME GIOCATORE BEN VISIBILE */
 #main-app .player-name {
     font-size: 11.5px;
@@ -2538,7 +2568,7 @@ h1, h2, h3, h4 {
     width: 100%;
     max-width: 72px;
     height: 26px;
-    font-size: 13px;
+    font-size: 20px;
     font-weight: 900;
     border-radius: 7px;
     margin-top: auto;
@@ -2596,6 +2626,34 @@ h1, h2, h3, h4 {
 #main-app .player-card.super-player .valore-badge-draft {
     background: linear-gradient(135deg, #fef08a, #fbbf24 55%, #d97706);
     border: 1px solid #fef9c3;
+}
+
+/* Hover solo su dispositivi con puntatore/mouse */
+@media (hover: hover) and (pointer: fine) {
+    #main-app .player-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-blue);
+    }
+    #main-app .player-card.Portiere:hover {
+        border-color: var(--role-por);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+    }
+    #main-app .player-card.Difensore:hover {
+        border-color: var(--role-dif);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    }
+    #main-app .player-card.Centrocampista:hover {
+        border-color: var(--role-cen);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+    #main-app .player-card.Attaccante:hover {
+        border-color: var(--role-att);
+        border-top-width: 4px;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    }
 }
 
 .rosa-role-letter-pill {
