@@ -1816,7 +1816,14 @@ function renderSlots() {
             if (isTit) tagStatus = `<span class="slot-tag titolare" title="Titolare in Campo">T</span>`;
             else if (isBench) tagStatus = `<span class="slot-tag riserva" title="Riserva in Panchina">R</span>`;
 
-           
+           slot.className = `slot ${ruolo} ${statusClass}`;
+            slot.innerHTML = `
+                <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; gap: 5px; margin-right: 4px;">
+                    <span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span>
+                    <span class="rosa-role-letter-pill">${letteraRuolo}</span>
+                </div>
+                <div>${tagStatus}</div>
+            `;
             slot.onclick = () => schieraGiocatoreDaLista(p, ruolo);
             div.appendChild(slot);
         });
