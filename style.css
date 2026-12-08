@@ -2615,10 +2615,6 @@ h1, h2, h3, h4 {
 .slot.Centrocampista .rosa-role-letter-pill { background: rgba(56, 189, 248, 0.2); color: var(--role-cen); }
 .slot.Attaccante .rosa-role-letter-pill { background: rgba(239, 68, 68, 0.2); color: var(--role-att); }
 
-.slot.super-slot {
-    border-color: rgba(251, 191, 36, 0.78);
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.32);
-}
 
 @media (max-width: 420px) {
     #main-app .players-container { gap: 3px; }
