@@ -1728,7 +1728,15 @@ function renderPlayers() {
 
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
-        card.onclick = () => draft(p.nome);
+       card.onclick = () => {
+       card.classList.add("is-picked");
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+    }
+    setTimeout(() => {
+        draft(p.nome);
+    }, 110);
+};
 
         card.innerHTML = `
             ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}

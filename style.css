@@ -1192,7 +1192,6 @@ h1, h2, h3, h4 {
     transition: transform 0.18s ease, border-color 0.18s ease;
 }
 
-.player-card:active, .player-card:hover { transform: translateY(-3px); border-color: var(--accent-blue); }
 .player-card.Portiere { border-top: 4px solid var(--role-por); }
 .player-card.Difensore { border-top: 4px solid var(--role-dif); }
 .player-card.Centrocampista { border-top: 4px solid var(--role-cen); }
@@ -1215,15 +1214,16 @@ h1, h2, h3, h4 {
     color: #0f172a;
     font-weight: 900;
     border-radius: 6px;
-    font-size: 11px;
-    width: 48px;
-    height: 22px;
+    font-size: 14px;
+    width: 100%;
+    max-width: 72px;
+    height: 26px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-top: 2px;
 }
-@media (min-width: 600px) { .valore-badge-draft { font-size: 13px; width: 62px; height: 24px; } }
+@media (min-width: 600px) { .valore-badge-draft { font-size: 15px; width: 76px; height: 28px; } }
 
 /* SELEZIONE MODULO */
 .modulo-selection-card { background: rgba(11, 17, 30, 0.8); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; }
@@ -2320,7 +2320,6 @@ h1, h2, h3, h4 {
     font-size: 13px;
 }
 
-
 /* =========================================================
    STATISTICHE: SCUDETTO MISSIONE CON COCCARDA DI SBLOCCO
 ========================================================= */
@@ -2421,8 +2420,8 @@ h1, h2, h3, h4 {
 #main-app .player-card {
     position: relative;
     width: 100%;
-    height: 124px;
-    min-height: 124px;
+    height: 126px;
+    min-height: 126px;
     padding: 8px 3px 6px 3px;
     border-radius: 10px;
     gap: 2px;
@@ -2454,64 +2453,34 @@ h1, h2, h3, h4 {
 #main-app .player-card.Centrocampista { border-top: 4px solid var(--role-cen); }
 #main-app .player-card.Attaccante { border-top: 4px solid var(--role-att); }
 
-/* Contorno all'hover / active secondo il colore del ruolo */
-#main-app .player-card.Portiere:hover,
-#main-app .player-card.Portiere:active {
+/* Evidenziazione SOLO durante il tocco attivo o durante il breve feedback di scelta */
+#main-app .player-card.Portiere:active,
+#main-app .player-card.Portiere.is-picked {
     border-color: var(--role-por);
     border-top-width: 4px;
-    box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+    box-shadow: 0 4px 14px rgba(251, 191, 36, 0.45);
 }
 
-#main-app .player-card.Difensore:hover,
-#main-app .player-card.Difensore:active {
+#main-app .player-card.Difensore:active,
+#main-app .player-card.Difensore.is-picked {
     border-color: var(--role-dif);
     border-top-width: 4px;
-    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.45);
 }
 
-#main-app .player-card.Centrocampista:hover,
-#main-app .player-card.Centrocampista:active {
+#main-app .player-card.Centrocampista:active,
+#main-app .player-card.Centrocampista.is-picked {
     border-color: var(--role-cen);
     border-top-width: 4px;
-    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.45);
 }
 
-#main-app .player-card.Attaccante:hover,
-#main-app .player-card.Attaccante:active {
+#main-app .player-card.Attaccante:active,
+#main-app .player-card.Attaccante.is-picked {
     border-color: var(--role-att);
     border-top-width: 4px;
-    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
 }
-
-/* Hover solo su dispositivi con puntatore/mouse */
-@media (hover: hover) and (pointer: fine) {
-    #main-app .player-card:hover {
-        transform: translateY(-3px);
-        border-color: var(--accent-blue);
-    }
-    #main-app .player-card.Portiere:hover {
-        border-color: var(--role-por);
-        border-top-width: 4px;
-        box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
-    }
-    #main-app .player-card.Difensore:hover {
-        border-color: var(--role-dif);
-        border-top-width: 4px;
-        box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
-    }
-    #main-app .player-card.Centrocampista:hover {
-        border-color: var(--role-cen);
-        border-top-width: 4px;
-        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
-    }
-    #main-app .player-card.Attaccante:hover {
-        border-color: var(--role-att);
-        border-top-width: 4px;
-        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
-    }
-}
-
-
 
 /* 1. NOME GIOCATORE BEN VISIBILE */
 #main-app .player-name {
@@ -2566,14 +2535,15 @@ h1, h2, h3, h4 {
 /* 4. CREDITI BEN VISIBILI */
 #main-app .valore-badge-draft {
     width: 100%;
-    max-width: 72px;
-    height: 26px;
-    font-size: 20px;
+    max-width: 78px;
+    height: 28px;
+    font-size: 15px;
     font-weight: 900;
-    border-radius: 7px;
+    letter-spacing: -0.3px;
+    border-radius: 8px;
     margin-top: auto;
     font-variant-numeric: tabular-nums;
-    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
 }
 
 /* Stile oro per valore > 100 mantenendo stessa grandezza */
@@ -2599,26 +2569,26 @@ h1, h2, h3, h4 {
 #main-app .player-card.super-player.Centrocampista { border-top: 4px solid var(--role-cen); }
 #main-app .player-card.super-player.Attaccante { border-top: 4px solid var(--role-att); }
 
-#main-app .player-card.super-player.Portiere:hover,
-#main-app .player-card.super-player.Portiere:active {
+#main-app .player-card.super-player.Portiere:active,
+#main-app .player-card.super-player.Portiere.is-picked {
     border-color: var(--role-por);
     box-shadow: 0 0 18px rgba(251, 191, 36, 0.65), 0 0 14px rgba(251, 191, 36, 0.5);
 }
 
-#main-app .player-card.super-player.Difensore:hover,
-#main-app .player-card.super-player.Difensore:active {
+#main-app .player-card.super-player.Difensore:active,
+#main-app .player-card.super-player.Difensore.is-picked {
     border-color: var(--role-dif);
     box-shadow: 0 0 18px rgba(34, 197, 94, 0.55), 0 0 14px rgba(251, 191, 36, 0.5);
 }
 
-#main-app .player-card.super-player.Centrocampista:hover,
-#main-app .player-card.super-player.Centrocampista:active {
+#main-app .player-card.super-player.Centrocampista:active,
+#main-app .player-card.super-player.Centrocampista.is-picked {
     border-color: var(--role-cen);
     box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 0 14px rgba(251, 191, 36, 0.5);
 }
 
-#main-app .player-card.super-player.Attaccante:hover,
-#main-app .player-card.super-player.Attaccante:active {
+#main-app .player-card.super-player.Attaccante:active,
+#main-app .player-card.super-player.Attaccante.is-picked {
     border-color: var(--role-att);
     box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 0 14px rgba(251, 191, 36, 0.5);
 }
@@ -2628,7 +2598,7 @@ h1, h2, h3, h4 {
     border: 1px solid #fef9c3;
 }
 
-/* Hover solo su dispositivi con puntatore/mouse */
+/* Hover abilitato SOLO su dispositivi con mouse/puntatore preciso */
 @media (hover: hover) and (pointer: fine) {
     #main-app .player-card:hover {
         transform: translateY(-3px);
@@ -2654,6 +2624,22 @@ h1, h2, h3, h4 {
         border-top-width: 4px;
         box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
     }
+    #main-app .player-card.super-player.Portiere:hover {
+        border-color: var(--role-por);
+        box-shadow: 0 0 18px rgba(251, 191, 36, 0.65), 0 0 14px rgba(251, 191, 36, 0.5);
+    }
+    #main-app .player-card.super-player.Difensore:hover {
+        border-color: var(--role-dif);
+        box-shadow: 0 0 18px rgba(34, 197, 94, 0.55), 0 0 14px rgba(251, 191, 36, 0.5);
+    }
+    #main-app .player-card.super-player.Centrocampista:hover {
+        border-color: var(--role-cen);
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 0 14px rgba(251, 191, 36, 0.5);
+    }
+    #main-app .player-card.super-player.Attaccante:hover {
+        border-color: var(--role-att);
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 0 14px rgba(251, 191, 36, 0.5);
+    }
 }
 
 .rosa-role-letter-pill {
@@ -2673,13 +2659,17 @@ h1, h2, h3, h4 {
 .slot.Centrocampista .rosa-role-letter-pill { background: rgba(56, 189, 248, 0.2); color: var(--role-cen); }
 .slot.Attaccante .rosa-role-letter-pill { background: rgba(239, 68, 68, 0.2); color: var(--role-att); }
 
-
 @media (max-width: 420px) {
     #main-app .players-container { gap: 3px; }
-    #main-app .player-card { height: 120px; min-height: 120px; padding: 7px 2px 5px 2px; }
+    #main-app .player-card { height: 122px; min-height: 122px; padding: 7px 2px 5px 2px; }
     #main-app .player-name { font-size: 10.5px; }
     #main-app .player-team { font-size: 8.8px; }
-    #main-app .valore-badge-draft { font-size: 12px; height: 25px; }
+    #main-app .valore-badge-draft {
+        max-width: 100%;
+        height: 27px;
+        font-size: 14px;
+        padding: 0 2px;
+    }
 }
 
 @media (min-width: 640px) {
@@ -2687,5 +2677,5 @@ h1, h2, h3, h4 {
     #main-app .player-card { height: 134px; min-height: 134px; padding: 9px 6px; }
     #main-app .player-name { font-size: 13.5px; }
     #main-app .player-team { font-size: 10.5px; }
-    #main-app .valore-badge-draft { max-width: 84px; height: 29px; font-size: 14px; }
+    #main-app .valore-badge-draft { max-width: 84px; height: 29px; font-size: 15px; }
 }
