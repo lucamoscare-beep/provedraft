@@ -2003,20 +2003,69 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     const playerObj = rosa[ruolo].find(p => p.nome === nomeGiocatore);
     if (!playerObj) return;
 
-    schierati = schierati.filter(s => s.nome !== playerObj.nome);
-    riserveSelezionate[ruolo] = riserveSelezionate[ruolo].filter(r => r.nome !== playerObj.nome);
+    const idxGiocatoreInCampo = schierati.findIndex(s => s.nome === playerObj.nome);
+    const idxGiocatoreInPanca = (riserveSelezionate[ruolo] || []).findIndex(r => r.nome === playerObj.nome);
+
+    // Rimuove playerObj dalla sua posizione attuale prima di inserirlo nella nuova
+    if (idxGiocatoreInCampo !== -1) {
+        schierati.splice(idxGiocatoreInCampo, 1);
+    }
+    if (idxGiocatoreInPanca !== -1) {
+        riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
+    }
 
     if (targetType === "campo") {
         schierati.push(playerObj);
     } else if (targetType.startsWith("campo_indice_")) {
-        let indexTitolare = parseInt(targetType.replace("campo_indice_", ""));
-        let titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
-        if (titolariRuolo[indexTitolare]) schierati = schierati.filter(s => s.nome !== titolariRuolo[indexTitolare].nome);
-        schierati.push(playerObj);
+        const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
+
+        // Trova l'indice globale in `schierati` dell'i-esimo titolare di quel ruolo
+        let matchCount = 0;
+        let globalIdxTarget = -1;
+        for (let i = 0; i < schierati.length; i++) {
+            if (schierati[i].ruolo === ruolo) {
+                if (matchCount === indexTitolare) {
+                    globalIdxTarget = i;
+                    break;
+                }
+                matchCount++;
+            }
+        }
+
+        if (globalIdxTarget !== -1) {
+            const vecchioTitolare = schierati[globalIdxTarget];
+            schierati[globalIdxTarget] = playerObj;
+
+            // Se il giocatore subentrato era in panchina e il vecchio titolare non era già in campo/panca,
+            // il vecchio titolare prende il posto liberato in panchina (se già c'era lì, lo rimette nello stesso slot)
+            if (vecchioTitolare && vecchioTitolare.nome !== playerObj.nome) {
+                const ancoraInCampo = schierati.some(s => s.nome === vecchioTitolare.nome);
+                const giaInPanca = (riserveSelezionate[ruolo] || []).some(r => r.nome === vecchioTitolare.nome);
+                if (!ancoraInCampo && !giaInPanca && riserveSelezionate[ruolo].length < 2) {
+                    if (idxGiocatoreInPanca !== -1 && idxGiocatoreInPanca <= riserveSelezionate[ruolo].length) {
+                        riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 0, vecchioTitolare);
+                    } else {
+                        riserveSelezionate[ruolo].push(vecchioTitolare);
+                    }
+                }
+            }
+        } else {
+            schierati.push(playerObj);
+        }
     } else {
-        let index = parseInt(targetType);
-        if (riserveSelezionate[ruolo].length > index) riserveSelezionate[ruolo][index] = playerObj;
-        else riserveSelezionate[ruolo].push(playerObj);
+        const index = parseInt(targetType, 10);
+        const vecchioInPanca = riserveSelezionate[ruolo][index];
+
+        if (vecchioInPanca && vecchioInPanca.nome !== playerObj.nome) {
+            riserveSelezionate[ruolo][index] = playerObj;
+            if (idxGiocatoreInCampo !== -1) {
+                schierati.splice(idxGiocatoreInCampo, 0, vecchioInPanca);
+            }
+        } else if (riserveSelezionate[ruolo].length > index) {
+            riserveSelezionate[ruolo][index] = playerObj;
+        } else {
+            riserveSelezionate[ruolo].push(playerObj);
+        }
     }
 
     chiudiModale();
@@ -2024,6 +2073,7 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     renderSlots();
     renderPanchinaGrafica();
 }
+
 
 function showModuloSelection() {
     const headerTitle = isTestMode ? `Allenamento Completato!` : `Draft Completato per ${tempNomeSquadra}!`;
