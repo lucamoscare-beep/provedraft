@@ -2055,6 +2055,7 @@ h1, h2, h3, h4 {
 #main-app .modulo-selection-card:active,
 #main-app .modulo-card-btn:hover,
 #main-app .modulo-card-btn:active,
+#main-app .modulo-card-btn.active:hover,
 #main-app .rosa-role-column:hover,
 #main-app .rosa-role-column:active,
 #main-app .panchina-role-group:hover,
