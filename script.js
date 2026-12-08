@@ -274,7 +274,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     initCountdown();
     await caricaGiocatoriDaExcel();
     await verificaDisponibilitaVotiOk();
-    await verificaECalcolaVotiAutomaticamente();
+    if (auth.currentUser) {
+        await verificaECalcolaVotiAutomaticamente();
+    }
 });
 
 function togglePasswordVisibility(inputId, iconElement) {
@@ -412,6 +414,8 @@ auth.onAuthStateChanged(async (user) => {
         if (introGreetingEl) {
             introGreetingEl.innerHTML = `<i class="fa-solid fa-crown"></i><span>Bentornato Mister ${displayUsername}!</span>`;
         }
+        await verificaDisponibilitaVotiOk();
+        await verificaECalcolaVotiAutomaticamente();
         await caricaDatiUtenteCloud();
     } else {
         currentUser = null;
@@ -516,14 +520,16 @@ async function ottieniNomiSquadreGlobaliGiornata(giornata) {
 function verificaDisponibilitaVotiOk() {
     const ultimaGiornataVoti = getUltimaGiornataConVoti();
     const fileName = `voti_ok${ultimaGiornataVoti}.xlsx`;
-    fetch(fileName, { method: "HEAD" })
+    return fetch(fileName, { method: "HEAD", cache: "no-store" })
         .then(res => {
             isVotiOkAvailable = res.ok;
             updateHomeStatusBannerState();
+            return res.ok;
         })
         .catch(() => {
             isVotiOkAvailable = false;
             updateHomeStatusBannerState();
+            return false;
         });
 }
 
@@ -1608,7 +1614,9 @@ async function caricaGiocatoriDaExcel() {
 
         if (jsonData.length === 0) throw new Error("Il file giocatori.xlsx è vuoto!");
         parseAndSetPlayers(jsonData);
-    } catch (error) {}
+    } catch (error) {
+        console.warn("Errore caricamento giocatori.xlsx:", error);
+    }
 }
 
 function parseAndSetPlayers(data) {
@@ -2283,7 +2291,7 @@ async function verificaECalcolaVotiAutomaticamente() {
     try {
         const ultimaGiornataVoti = getUltimaGiornataConVoti();
         const fileName = `voti_ok${ultimaGiornataVoti}.xlsx`;
-        const response = await fetch(fileName, { method: "HEAD" });
+        const response = await fetch(fileName, { method: "HEAD", cache: "no-store" });
         if (!response.ok) {
             isVotiOkAvailable = false;
             updateHomeStatusBannerState();
@@ -2293,13 +2301,19 @@ async function verificaECalcolaVotiAutomaticamente() {
         isVotiOkAvailable = true;
         updateHomeStatusBannerState();
 
+        if (!auth.currentUser) {
+            return;
+        }
+
         const snapshot = await db.collection("utenti").get();
-        let fileResponse = await fetch(fileName);
+        let fileResponse = await fetch(fileName, { cache: "no-store" });
         let arrayBuffer = await fileResponse.arrayBuffer();
         let workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
 
         let nomeFoglioVoti = workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0];
         let rows = XLSX.utils.sheet_to_json(workbook.Sheets[nomeFoglioVoti]);
+
+        let haAggiornatoQualcosa = false;
 
         for (const docUser of snapshot.docs) {
             let uData = docUser.data();
@@ -2377,11 +2391,16 @@ async function verificaECalcolaVotiAutomaticamente() {
                 }
             });
 
-            if (modificato) await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
+            if (modificato) {
+                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
+                haAggiornatoQualcosa = true;
+            }
         }
 
-        if (currentUser) await caricaDatiUtenteCloud();
-    } catch (err) {}
+        if (haAggiornatoQualcosa && currentUser) await caricaDatiUtenteCloud();
+    } catch (err) {
+        console.warn("Calcolo automatico voti non completato:", err);
+    }
 }
 
 function generaIconeBonusMalus(vInfo) {
