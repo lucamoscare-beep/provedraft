@@ -2758,7 +2758,8 @@ body {
     input[type="text"],
     input[type="email"],
     input[type="password"],
-    input[type="number"] {
-        font-size: 16px !important;
+    input[type="number"] 
+{
+        font-size: 16px ;
     }
 }
