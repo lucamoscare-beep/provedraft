@@ -481,7 +481,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
 
         const titleEl = document.getElementById("global-teams-card-title");
         if (titleEl) {
-            titleEl.innerText = `Squadre iscritte al (Turno ${giornataCorrente})`;
+            titleEl.innerText = `Squadre iscritte al Turno ${giornataCorrente}`;
             titleEl.style.cursor = "pointer";
             titleEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
@@ -2237,6 +2237,26 @@ function renderPanchinaGrafica() {
     refreshAllMarquees();
 }
 
+function scrollToPitchOnMobile() {
+    if (window.innerWidth > 768) return;
+    const pitchEl = document.querySelector("#main-app #campo-panel-container, #main-app .campo-style");
+    if (pitchEl) {
+        setTimeout(() => {
+            pitchEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+    }
+}
+
+function scrollToFormationsOnMobile() {
+    const formationEl = document.querySelector("#main-app .modulo-selection-card, #main-app .modulo-cards-grid");
+    if (formationEl) {
+        formationEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+        const mainApp = document.getElementById("main-app");
+        if (mainApp) mainApp.scrollTo({ top: 0, behavior: "smooth" });
+    }
+}
+
 async function confermaFormazioneDefinitiva() {
     if (schierati.length < 11) {
         mostraNotifica("Formazione Incompleta", "Devi schierare tutti gli <strong>11 titolari</strong> prima di confermare!", "warning");
@@ -2857,6 +2877,8 @@ function avviaModificaFormazioneSalvata() {
     document.getElementById("campo-panel-container").style.display = "block";
     document.getElementById("panchina-panel-container").style.display = "block";
     document.getElementById("conferma-container").style.display = "flex";
+
+    scrollToPitchOnMobile();
 
     const btnCancellaTutto = document.querySelector("#conferma-container button.btn-action-danger");
     if (btnCancellaTutto) btnCancellaTutto.style.display = "none";
