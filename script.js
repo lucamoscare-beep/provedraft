@@ -771,7 +771,7 @@ async function apriSchermataClassifica(giornata) {
                         <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
                         <div class="podium-score">${leaderCard.punteggio} pt</div>
                         ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     `;
@@ -1035,7 +1035,7 @@ async function apriProfiloUtente(targetUserId) {
         if (uData && uData.photoURL && uData.photoURL.trim() !== "") {
             if (profImg) profImg.src = uData.photoURL;
         } else {
-            if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
+            if (profImg) profImg.src = "https://via.placeholder.com/60";
         }
 
         if (isViewingOwnProfile) {
@@ -1912,7 +1912,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
         let paramType = targetType === "campo_indice" ? `campo_indice_${indexTitolare}` : targetType;
 
         cardHtml += `
-            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\'")}', '${ruolo}', '${paramType}')">
+            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
                 <div>
                     <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                     <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -1959,7 +1959,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
     } else {
         titolariRuolo.forEach(p => {
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -1971,7 +1971,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
 
         riserveRuolo.forEach((p, idx) => {
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
@@ -2015,7 +2015,6 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     const idxGiocatoreInCampo = schierati.findIndex(s => s.nome === playerObj.nome);
     const idxGiocatoreInPanca = (riserveSelezionate[ruolo] || []).findIndex(r => r.nome === playerObj.nome);
 
-    // Rimuove playerObj dalla sua posizione attuale prima di inserirlo nella nuova
     if (idxGiocatoreInCampo !== -1) {
         schierati.splice(idxGiocatoreInCampo, 1);
     }
@@ -2028,7 +2027,6 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     } else if (targetType.startsWith("campo_indice_")) {
         const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
 
-        // Trova l'indice globale in `schierati` dell'i-esimo titolare di quel ruolo
         let matchCount = 0;
         let globalIdxTarget = -1;
         for (let i = 0; i < schierati.length; i++) {
@@ -2045,8 +2043,6 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
             const vecchioTitolare = schierati[globalIdxTarget];
             schierati[globalIdxTarget] = playerObj;
 
-            // Se il giocatore subentrato era in panchina e il vecchio titolare non era già in campo/panca,
-            // il vecchio titolare prende il posto liberato in panchina (se già c'era lì, lo rimette nello stesso slot)
             if (vecchioTitolare && vecchioTitolare.nome !== playerObj.nome) {
                 const ancoraInCampo = schierati.some(s => s.nome === vecchioTitolare.nome);
                 const giaInPanca = (riserveSelezionate[ruolo] || []).some(r => r.nome === vecchioTitolare.nome);
@@ -2249,13 +2245,18 @@ function scrollToPitchOnMobile() {
 }
 
 function scrollToFormationsOnMobile() {
-    const formationEl = document.querySelector("#main-app .modulo-selection-card, #main-app .modulo-cards-grid");
+    const formationEl = document.querySelector(
+        "#main-app .modulo-selection-card, #main-app .modulo-cards-grid, #recap-screen .modulo-selection-card, #recap-screen .modulo-cards-grid"
+    );
     if (formationEl) {
         formationEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else {
-        const mainApp = document.getElementById("main-app");
-        if (mainApp) mainApp.scrollTo({ top: 0, behavior: "smooth" });
+        return;
     }
+    const activeScreen = document.querySelector("#recap-screen[style*='display: block'], #main-app[style*='display: flex'], #main-app[style*='display: block']");
+    if (activeScreen) {
+        activeScreen.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function confermaFormazioneDefinitiva() {
@@ -2753,7 +2754,7 @@ function aggiornaAvatarGrafica(url) {
         }
         if (navIcon) navIcon.style.display = "none";
     } else {
-        if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
+        if (profImg) profImg.src = "https://via.placeholder.com/60";
         if (navImg) navImg.style.display = "none";
         if (navIcon) navIcon.style.display = "inline-block";
     }
