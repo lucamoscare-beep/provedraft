@@ -481,7 +481,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
 
         const titleEl = document.getElementById("global-teams-card-title");
         if (titleEl) {
-            titleEl.innerText = `Giocatori (Turno ${giornataCorrente})`;
+            titleEl.innerText = `Squadre iscritte al (Turno ${giornataCorrente})`;
             titleEl.style.cursor = "pointer";
             titleEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
