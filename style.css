@@ -2763,3 +2763,38 @@ body {
         font-size: 16px ;
     }
 }
+
+/* Evita che i numeri di gettoni e giocatori si sovrappongano alle scritte in Home */
+#welcome-screen .top-info-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+#welcome-screen .kpi-left {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#welcome-screen .top-info-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#welcome-screen .top-info-text .title-text,
+#welcome-screen .top-info-text .sub-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+#welcome-screen .tokens-badge-number,
+#welcome-screen .global-teams-badge-number {
+    flex: 0 0 auto;
+    margin-left: 4px;
+}
+
+/* Su schermi molto stretti impila i due box per lasciare respiro alle scritte */
+@media (max-width: 360px) {
+    #welcome-screen .top-info-row {
+        grid-template-columns: 1fr;
+    }
+}
