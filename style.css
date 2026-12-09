@@ -2716,3 +2716,49 @@ h1, h2, h3, h4 {
 #main-app .player-card.super-player:nth-child(3) { animation-delay: 90ms, 490ms; }
 #main-app .player-card.super-player:nth-child(4) { animation-delay: 135ms, 535ms; }
 #main-app .player-card.super-player:nth-child(5) { animation-delay: 180ms, 580ms; }
+
+/* Uniformità resa testi e layout tra iOS (Safari) e Android (Chrome) */
+html,
+body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+#welcome-screen,
+#main-app,
+#recap-screen,
+#classifica-screen,
+#profilo-screen,
+#missioni-screen,
+#admin-screen {
+    min-height: 0;
+}
+
+/* Evita che la corona o i testi delle card del draft si sovrappongano */
+#main-app .players-container {
+    padding-top: 14px;
+}
+
+#main-app .player-card {
+    overflow: visible;
+}
+
+#main-app .player-name,
+#main-app .player-team,
+.voti-table td,
+.classifica-table td {
+    min-width: 0;
+    line-height: 1.2;
+}
+
+/* Impedisce lo zoom automatico su input in Safari iOS */
+@media (max-width: 768px) {
+    .input-group input,
+    .styled-input,
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"] {
+        font-size: 16px !important;
+    }
+}
