@@ -2913,3 +2913,54 @@ h1, h2, h3, h4 {
 #main-app .player-card.super-player:nth-child(3) { animation-delay: 90ms, 490ms; }
 #main-app .player-card.super-player:nth-child(4) { animation-delay: 135ms, 535ms; }
 #main-app .player-card.super-player:nth-child(5) { animation-delay: 180ms, 580ms; }
+
+@media (max-width: 768px) {
+    .my-ranking-teams-grid {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .my-ranking-team-card {
+        padding: 8px 9px;
+        gap: 6px;
+    }
+
+    .my-ranking-team-pos {
+        min-width: 30px;
+        height: 26px;
+        font-size: 11px;
+        border-radius: 7px;
+    }
+
+    .my-ranking-team-top {
+        gap: 5px;
+    }
+
+    .my-ranking-team-name {
+        font-size: 12px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .my-ranking-tier-pill {
+        font-size: 8.5px;
+        padding: 1.5px 6px;
+    }
+
+    .my-ranking-team-meta {
+        font-size: 10px;
+    }
+
+    .my-ranking-team-card .btn-classifica-eye {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        padding: 0;
+        font-size: 11px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+    }
+}
