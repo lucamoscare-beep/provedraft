@@ -73,6 +73,14 @@ let activeTeamIndex = -1;
 let isVotiOkAvailable = false;
 let currentSelectedMatchday = ACTIVE_MATCHDAY;
 
+const CLASSIFICA_PAGE_SIZE = 10;
+let classificaCurrentPage = 1;
+let classificaDataCache = {
+    giornata: null,
+    esistonoVoti: false,
+    righe: []
+};
+
 let currentRecapSquadraObj = null;
 let currentRecapSquadraIndex = -1;
 
@@ -84,7 +92,6 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 
 let turno = 0;
 let moduloSelezionato = "";
-
 
 function refreshFooterMarquees() {
     document.querySelectorAll('#global-footer-bar .footer-nav-label').forEach(el => {
@@ -650,9 +657,177 @@ function renderWelcomeScreen() {
     refreshAllMarquees();
 }
 
+function getFasciaClassifica(rank, totalCount, esistonoVoti) {
+    if (!esistonoVoti || !rank) {
+        return { label: "Iscritta", cssClass: "tier-pending" };
+    }
+    if (rank <= 3) {
+        return { label: "Podio", cssClass: "tier-podium" };
+    }
+    if (rank <= 10) {
+        return { label: "Top 10", cssClass: "tier-top10" };
+    }
+    if (totalCount > 10 && rank <= Math.ceil(totalCount * 0.5)) {
+        return { label: "Zona Alta", cssClass: "tier-upper" };
+    }
+    if (totalCount > 10 && rank <= Math.ceil(totalCount * 0.8)) {
+        return { label: "Centro", cssClass: "tier-mid" };
+    }
+    return { label: "Da Risalire", cssClass: "tier-low" };
+}
+
+function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
+    const box = document.getElementById("my-teams-ranking-box");
+    const list = document.getElementById("my-ranking-teams-list");
+    const badge = document.getElementById("my-ranking-box-badge");
+    if (!box || !list || !badge) return;
+
+    if (!currentUser) {
+        box.style.display = "none";
+        return;
+    }
+
+    const mieSquadre = righe.filter(item => item.userId === currentUser.uid);
+    if (mieSquadre.length === 0) {
+        box.style.display = "none";
+        return;
+    }
+
+    box.style.display = "block";
+    badge.innerText = mieSquadre.length;
+    list.innerHTML = "";
+
+    mieSquadre.forEach(item => {
+        const posLabel = esistonoVoti && item.rank ? `#${item.rank}` : "ISC";
+        const fascia = getFasciaClassifica(item.rank, righe.length, esistonoVoti);
+        const scoreLabel = esistonoVoti && item.punteggio !== null
+            ? `<strong>${item.punteggio} pt</strong> &bull; ${item.budgetResiduo} cr`
+            : `In attesa voti &bull; ${item.budgetResiduo} cr`;
+
+        const card = document.createElement("div");
+        card.className = "my-ranking-team-card";
+        card.innerHTML = `
+            <div class="my-ranking-team-pos">${posLabel}</div>
+            <div class="my-ranking-team-info">
+                <div class="my-ranking-team-top">
+                    <div class="my-ranking-team-name">
+                        <div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div>
+                    </div>
+                    <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
+                </div>
+                <div class="my-ranking-team-meta">${scoreLabel}</div>
+            </div>
+            <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function renderPaginaClassifica(page = 1) {
+    const { giornata, esistonoVoti, righe } = classificaDataCache;
+    const tableBody = document.getElementById("classifica-table-body");
+    const pageInfo = document.getElementById("classifica-page-info");
+    const paginationEl = document.getElementById("classifica-pagination");
+    if (!tableBody || !paginationEl) return;
+
+    if (!righe || righe.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nessuna squadra iscritta per la giornata n°${giornata}.</td></tr>`;
+        paginationEl.style.display = "none";
+        if (pageInfo) pageInfo.innerText = "";
+        return;
+    }
+
+    const totalPages = Math.ceil(righe.length / CLASSIFICA_PAGE_SIZE);
+    classificaCurrentPage = Math.max(1, Math.min(page, totalPages));
+
+    const startIdx = (classificaCurrentPage - 1) * CLASSIFICA_PAGE_SIZE;
+    const slice = righe.slice(startIdx, startIdx + CLASSIFICA_PAGE_SIZE);
+
+    if (pageInfo) {
+        const endIdx = Math.min(startIdx + CLASSIFICA_PAGE_SIZE, righe.length);
+        pageInfo.innerText = `Mostrate ${startIdx + 1}–${endIdx} di ${righe.length} (Pag. ${classificaCurrentPage}/${totalPages})`;
+    }
+
+    tableBody.innerHTML = "";
+    slice.forEach((item) => {
+        const tr = document.createElement("tr");
+        if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
+
+        if (!esistonoVoti) {
+            tr.innerHTML = `
+                <td class="rank-cell" style="color:var(--text-muted);">-</td>
+                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
+                <td class="cell-pts" style="color:var(--text-muted); font-size:10px;">-</td>
+                <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
+                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
+                <td class="cell-eye">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </td>
+            `;
+        } else {
+            let rankDisplay = item.rank;
+            if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
+            else if (item.rank === 2) rankDisplay = `<img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto">`;
+            else if (item.rank === 3) rankDisplay = `<img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto">`;
+
+            tr.innerHTML = `
+                <td class="rank-cell">${rankDisplay}</td>
+                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
+                <td class="cell-pts" style="font-weight:900; color:var(--accent-neon-green);">${item.punteggio}</td>
+                <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
+                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
+                <td class="cell-eye">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </td>
+            `;
+        }
+        tableBody.appendChild(tr);
+    });
+
+    if (totalPages > 1) {
+        paginationEl.style.display = "flex";
+        let navHtml = `
+            <button type="button" class="btn-page-nav" onclick="vaiAPaginaClassifica(${classificaCurrentPage - 1})" ${classificaCurrentPage === 1 ? "disabled" : ""} title="Pagina precedente">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+        `;
+        for (let p = 1; p <= totalPages; p++) {
+            navHtml += `
+                <button type="button" class="btn-page-nav ${p === classificaCurrentPage ? "active" : ""}" onclick="vaiAPaginaClassifica(${p})">${p}</button>
+            `;
+        }
+        navHtml += `
+            <button type="button" class="btn-page-nav" onclick="vaiAPaginaClassifica(${classificaCurrentPage + 1})" ${classificaCurrentPage === totalPages ? "disabled" : ""} title="Pagina successiva">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        `;
+        paginationEl.innerHTML = navHtml;
+    } else {
+        paginationEl.style.display = "none";
+        paginationEl.innerHTML = "";
+    }
+
+    refreshAllMarquees();
+}
+
+function vaiAPaginaClassifica(page) {
+    renderPaginaClassifica(page);
+    const tableContainer = document.querySelector("#classifica-screen .classifica-list-header");
+    if (tableContainer) {
+        tableContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+}
+
 async function apriSchermataClassifica(giornata) {
     if (giornata === undefined || giornata === null) giornata = ACTIVE_MATCHDAY;
     currentSelectedMatchday = giornata;
+    classificaCurrentPage = 1;
 
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-classifica");
@@ -663,11 +838,15 @@ async function apriSchermataClassifica(giornata) {
 
     const podiumArea = document.getElementById("podium-area");
     const regolaParitaBox = document.getElementById("regola-parita-box");
+    const myTeamsBox = document.getElementById("my-teams-ranking-box");
+    const paginationEl = document.getElementById("classifica-pagination");
     const tableBody = document.getElementById("classifica-table-body");
 
     podiumArea.innerHTML = "";
     podiumArea.style.display = "none";
     if (regolaParitaBox) regolaParitaBox.style.display = "none";
+    if (myTeamsBox) myTeamsBox.style.display = "none";
+    if (paginationEl) paginationEl.style.display = "none";
     tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento elenco squadre...</td></tr>`;
 
     try {
@@ -702,31 +881,15 @@ async function apriSchermataClassifica(giornata) {
             : `Squadre iscritte – Giornata n°${giornata}`;
 
         if (tutteSquadreLega.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nessuna squadra iscritta per la giornata n°${giornata}.</td></tr>`;
+            classificaDataCache = { giornata, esistonoVoti: false, righe: [] };
+            renderPaginaClassifica(1);
             return;
         }
 
         if (!esistonoVotiGiornata) {
-            tableBody.innerHTML = "";
-            tutteSquadreLega.forEach((item) => {
-                const tr = document.createElement("tr");
-                if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
-
-                tr.innerHTML = `
-                    <td class="rank-cell" style="color:var(--text-muted);">-</td>
-                    <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
-                    <td class="cell-pts" style="color:var(--text-muted); font-size:10px;">-</td>
-                    <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-                    <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
-                    <td class="cell-eye">
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                    </td>
-                `;
-                tableBody.appendChild(tr);
-            });
-            refreshAllMarquees();
+            classificaDataCache = { giornata, esistonoVoti: false, righe: tutteSquadreLega };
+            renderBoxSquadreAllenatoreClassifica(tutteSquadreLega, false, giornata);
+            renderPaginaClassifica(1);
             return;
         }
 
@@ -780,32 +943,9 @@ async function apriSchermataClassifica(giornata) {
             });
         }
 
-        tableBody.innerHTML = "";
-        classificaConRango.forEach((item) => {
-            const tr = document.createElement("tr");
-            if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
-
-            let rankDisplay = item.rank;
-            if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
-            else if (item.rank === 2) rankDisplay = `<img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto">`;
-            else if (item.rank === 3) rankDisplay = `<img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto">`;
-
-            tr.innerHTML = `
-                <td class="rank-cell">${rankDisplay}</td>
-                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
-                <td class="cell-pts" style="font-weight:900; color:var(--accent-neon-green);">${item.punteggio}</td>
-                <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
-                <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
-                </td>
-            `;
-            tableBody.appendChild(tr);
-        });
-
-        refreshAllMarquees();
+        classificaDataCache = { giornata, esistonoVoti: true, righe: classificaConRango };
+        renderBoxSquadreAllenatoreClassifica(classificaConRango, true, giornata);
+        renderPaginaClassifica(1);
 
     } catch (err) {
         tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
@@ -1669,7 +1809,7 @@ function nextPick() {
     const mainApp = document.getElementById("main-app");
     if (mainApp) mainApp.scrollTop = 0;
 
-   const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
+    const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
 
     if (turno > 24 || totaleInRosa >= 24) {
         showModuloSelection();
@@ -1729,15 +1869,15 @@ function renderPlayers() {
 
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
-       card.onclick = () => {
-       card.classList.add("is-picked");
-    if (document.activeElement && typeof document.activeElement.blur === "function") {
-        document.activeElement.blur();
-    }
-    setTimeout(() => {
-        draft(p.nome);
-    }, 110);
-};
+        card.onclick = () => {
+            card.classList.add("is-picked");
+            if (document.activeElement && typeof document.activeElement.blur === "function") {
+                document.activeElement.blur();
+            }
+            setTimeout(() => {
+                draft(p.nome);
+            }, 110);
+        };
 
         card.innerHTML = `
             ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
@@ -1825,7 +1965,7 @@ function renderSlots() {
             if (isTit) tagStatus = `<span class="slot-tag titolare" title="Titolare in Campo">T</span>`;
             else if (isBench) tagStatus = `<span class="slot-tag riserva" title="Riserva in Panchina">R</span>`;
 
-           slot.className = `slot ${ruolo} ${statusClass}`;
+            slot.className = `slot ${ruolo} ${statusClass}`;
             slot.innerHTML = `
                 <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; gap: 5px; margin-right: 4px;">
                     <span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span>
@@ -2078,7 +2218,6 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     renderSlots();
     renderPanchinaGrafica();
 }
-
 
 function showModuloSelection() {
     const headerTitle = isTestMode ? `Allenamento Completato!` : `Draft Completato per ${tempNomeSquadra}!`;

@@ -343,7 +343,6 @@
                 <i class="fa-solid fa-shield-halved"></i>
                 <div class="top-info-text">
                     <div class="title-text" id="global-teams-card-title">Totali</div>
-                   
                 </div>
             </div>
             <div class="global-teams-badge-number" id="total-global-teams-count">...</div>
@@ -445,7 +444,6 @@
             <i class="fa-solid fa-trophy"></i>
             <span id="classifica-heading-text">Classifica della giornata</span>
         </div>
-       
     </div>
 
     <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
@@ -455,9 +453,24 @@
 
     <div id="podium-area" class="podium-container"></div>
 
-    <h3>Tutti i Partecipanti</h3>
+    <!-- BOX SQUADRE DELL'ALLENATORE LOGGATO -->
+    <div id="my-teams-ranking-box" class="my-ranking-box" style="display: none;">
+        <div class="my-ranking-box-header">
+            <span class="my-ranking-box-title">
+                <i class="fa-solid fa-user-shield"></i> Le tue squadre in questa giornata
+            </span>
+            <span id="my-ranking-box-badge" class="my-ranking-box-badge">0</span>
+        </div>
+        <div id="my-ranking-teams-list" class="my-ranking-teams-grid"></div>
+    </div>
+
+    <div class="classifica-list-header">
+        <h3>Tutti i Partecipanti</h3>
+        <span id="classifica-page-info" class="classifica-page-info"></span>
+    </div>
+
     <div class="classifica-table-container">
-     <table class="classifica-table">
+        <table class="classifica-table">
             <thead>
                 <tr>
                     <th class="col-pos" style="text-align:center;">Pos.</th>
@@ -473,6 +486,9 @@
             </tbody>
         </table>
     </div>
+
+    <!-- PAGINAZIONE DA 10 SQUADRE -->
+    <div id="classifica-pagination" class="classifica-pagination" style="display: none;"></div>
 
     <div class="matchday-selector-section">
         <h4 style="color:#fff; font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-calendar-days"></i> Giornate di Campionato</h4>
@@ -501,7 +517,6 @@
             <button onclick="apriSchermataMissioni()" class="btn-action-primary" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); flex: none; padding: 10px 14px; font-size: 12px;">
                 <i class="fa-solid fa-rocket"></i> Missioni
             </button>
-            
         </div>
     </div>
 
@@ -565,15 +580,14 @@
             <div class="stat-lbl">3° Posto (Bronzi)</div>
             <div class="stat-val" id="stat-podi-bronzo">0</div>
         </div>
-   
-<div class="profilo-section-card" style="margin-top: 20px;">
-    <h3 style="color: var(--accent-neon-green); font-size: 16px; margin-bottom: 12px;">
-        <i class="fa-solid fa-medal"></i> Badge Missioni Riuscite
-    </h3>
-    <div id="profilo-badge-riuscite-grid" class="profilo-missioni-badges"></div>
-</div>
 
- </div>
+        <div class="profilo-section-card" style="margin-top: 20px;">
+            <h3 style="color: var(--accent-neon-green); font-size: 16px; margin-bottom: 12px;">
+                <i class="fa-solid fa-medal"></i> Badge Missioni Riuscite
+            </h3>
+            <div id="profilo-badge-riuscite-grid" class="profilo-missioni-badges"></div>
+        </div>
+    </div>
 </div>
 
 <!-- PAGINA MISSIONI DEDICATA -->
@@ -737,7 +751,6 @@
             <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
                 <i class="fa-solid fa-ranking-star"></i> Classifica
             </button>
-           
         </div>
     </div>
 
@@ -800,14 +813,12 @@
 <!-- FOOTER GLOBALE RIPETUTO SU OGNI SCHERMATA -->
 <nav id="global-footer-bar" class="global-footer-nav" style="display: none;" aria-label="Menu rapido">
     <div class="global-footer-inner">
-       
-	 <button type="button" id="nav-footer-home" onclick="tornaAllaHome()" class="footer-nav-tile tile-sky">
+        <button type="button" id="nav-footer-home" onclick="tornaAllaHome()" class="footer-nav-tile tile-sky">
             <i class="fa-solid fa-house"></i>
             <span class="footer-nav-label"><span class="marquee-text">Home</span></span>
         </button>
 
-
-	 <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
+        <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
             <i class="fa-solid fa-ranking-star"></i>
             <span class="footer-nav-label"><span class="marquee-text">Classifiche</span></span>
         </button>
