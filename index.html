@@ -1,423 +1,471 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DraftXI - Serie A Fantasy Draft</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Draft Serie A – Ultimate Edition</title>
+
+<!-- Google Fonts: Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- SheetJS (Excel Parser) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- FontAwesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Collegamento al file CSS esterno -->
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
-    <div id="custom-alert-box" class="custom-modal-card alert-modal-card">
-        <div class="alert-modal-icon-wrap">
-            <i id="custom-alert-icon" class="fa-solid fa-circle-info"></i>
+<!-- HEADER GLOBALE -->
+<header id="global-header-bar" class="global-header" style="display: none;">
+    <!-- Logo DraftXI cliccabile per tornare alla Home -->
+    <div class="logo-area" onclick="tornaAllaHome()" title="Torna alla Home">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="url(#header_logo_grad)" fill-opacity="0.18" stroke="url(#header_logo_grad)" stroke-width="3"/>
+            <path d="M20 18H30C37.732 18 44 24.268 44 32C44 39.732 37.732 46 30 46H20V18Z" stroke="#38BDF8" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M26 25L36 39M36 25L26 39" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="48" cy="20" r="3.5" fill="#FBBF24"/>
+            <defs>
+                <linearGradient id="header_logo_grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38BDF8"/>
+                    <stop offset="1" stop-color="#10B981"/>
+                </linearGradient>
+            </defs>
+        </svg>
+        <div class="header-brand-text">
+            <span class="brand-name">Draft<span>XI</span></span>
+            <span class="brand-sub">SERIE A</span>
         </div>
-        <h3 id="custom-alert-title" class="alert-modal-title">Avviso</h3>
-        <p id="custom-alert-message" class="alert-modal-message"></p>
-        <button type="button" onclick="chiudiNotificaPersonalizzata()" class="btn-action-primary alert-modal-btn">
-            OK
+    </div>
+
+    <!-- Area Utente & Azioni -->
+    <div class="user-area">
+        <!-- Pulsante Admin (visibile solo agli admin) -->
+        <button id="admin-nav-button" onclick="apriPannelloAdmin()" class="btn-admin-header" style="display: none;">
+            <i class="fa-solid fa-user-shield"></i> <span>Admin</span>
         </button>
-    </div>
-</div>
 
-<div id="custom-confirm-modal" class="custom-modal-overlay" style="display: none;">
-    <div id="custom-confirm-box" class="custom-modal-card alert-modal-card">
-        <div class="alert-modal-icon-wrap">
-            <i id="custom-confirm-icon" class="fa-solid fa-circle-question"></i>
-        </div>
-        <h3 id="custom-confirm-title" class="alert-modal-title">Conferma</h3>
-        <p id="custom-confirm-message" class="alert-modal-message"></p>
-        <div class="confirm-modal-actions">
-            <button type="button" id="custom-confirm-no" onclick="rispondiConferma(false)" class="btn-action-danger confirm-modal-btn">
-                <i class="fa-solid fa-xmark"></i> No
-            </button>
-            <button type="button" id="custom-confirm-yes" onclick="rispondiConferma(true)" class="btn-action-primary confirm-modal-btn">
-                <i class="fa-solid fa-check"></i> Sì
-            </button>
-        </div>
-    </div>
-</div>
-
-<div id="auth-modal">
-    <div class="auth-card">
-        <div class="auth-logo">
-            <i class="fa-solid fa-futbol"></i> DraftXI
-        </div>
-        <div class="auth-subtitle">Serie A Fantasy Draft • Accedi o Registrati</div>
-
-        <div class="auth-tabs" id="auth-tabs-header">
-            <button type="button" id="tab-login-btn" class="active" onclick="switchAuthTab('login')">Accedi</button>
-            <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')">Registrati</button>
+        <!-- Badge Profilo Utente -->
+        <div class="user-badge" onclick="apriProfiloUtente(currentUser.uid)" title="Il tuo Profilo e Statistiche">
+            <img id="user-avatar-navbar" src="" alt="Avatar" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: none;">
+            <div class="user-icon-circle" id="user-icon-fallback">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <span id="user-display-name">-</span>
         </div>
 
-        <form id="login-form" onsubmit="handleLogin(event)">
-            <div class="input-group">
-                <label>Email</label>
-                <input type="email" id="login-email" required placeholder="esempio@email.com">
-            </div>
-            <div class="input-group">
-                <label>Password</label>
-                <div class="password-wrapper">
-                    <input type="password" id="login-password" required placeholder="••••••••">
-                    <i class="fa-solid fa-eye toggle-password" onclick="togglePasswordVisibility('login-password', this)"></i>
-                </div>
-            </div>
-            <div class="forgot-link">
-                <a onclick="switchAuthTab('forgot')">Password dimenticata?</a>
-            </div>
-            <button type="submit" class="btn-auth">Entra nello Spogliatoio</button>
-        </form>
-
-        <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
-            <div class="input-group">
-                <label>Username Pubblico</label>
-                <input type="text" id="reg-username" required placeholder="Es. Mister_Rossi">
-            </div>
-            <div class="input-group">
-                <label>Nome</label>
-                <input type="text" id="reg-nome" required placeholder="Mario">
-            </div>
-            <div class="input-group">
-                <label>Cognome</label>
-                <input type="text" id="reg-cognome" required placeholder="Rossi">
-            </div>
-            <div class="input-group">
-                <label>Email</label>
-                <input type="email" id="reg-email" required placeholder="mario.rossi@email.com">
-            </div>
-            <div class="input-group">
-                <label>Password</label>
-                <div class="password-wrapper">
-                    <input type="password" id="reg-password" required minlength="6" placeholder="Minimo 6 caratteri">
-                    <i class="fa-solid fa-eye toggle-password" onclick="togglePasswordVisibility('reg-password', this)"></i>
-                </div>
-            </div>
-            <button type="submit" class="btn-auth">Crea Account e Gioca</button>
-        </form>
-
-        <form id="forgot-form" style="display: none;" onsubmit="handleForgotPassword(event)">
-            <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Inserisci la tua email per ricevere il link di ripristino password.</p>
-            <div class="input-group">
-                <label>Email Registrata</label>
-                <input type="email" id="forgot-email" required placeholder="mario.rossi@email.com">
-            </div>
-            <button type="submit" class="btn-auth">Invia Link Ripristino</button>
-            <div class="forgot-link" style="text-align:center; margin-top:12px;">
-                <a onclick="switchAuthTab('login')">Torna al Login</a>
-            </div>
-        </form>
-    </div>
-</div>
-
-<header id="global-header-bar" style="display: none;">
-    <div class="brand-logo" onclick="tornaAllaHome()" style="cursor:pointer;">
-        <i class="fa-solid fa-futbol"></i> DraftXI
-    </div>
-    <div class="user-controls">
-        <div class="user-badge" id="navbar-user-badge" onclick="apriProfiloUtente(currentUser ? currentUser.uid : null)" title="Vedi Profilo e Statistiche">
-            <i class="fa-solid fa-user" id="user-icon-fallback"></i>
-            <span id="user-display-name" class="marquee-container inline"><span class="marquee-text">Utente</span></span>
-        </div>
-        <button type="button" id="admin-nav-button" class="btn-admin-nav" onclick="apriPannelloAdmin()" style="display: none;" title="Pannello Amministratore">
-            <i class="fa-solid fa-shield-halved"></i> <span class="marquee-container inline"><span class="marquee-text">Admin</span></span>
-        </button>
-        <button type="button" class="btn-logout" onclick="logout()" title="Esci">
-            <i class="fa-solid fa-right-from-bracket"></i> <span class="marquee-container inline"><span class="marquee-text">Esci</span></span>
+        <!-- Pulsante Logout -->
+        <button class="btn-logout" onclick="logout()" title="Disconnettiti">
+            <i class="fa-solid fa-right-from-bracket"></i> <span>Esci</span>
         </button>
     </div>
 </header>
 
-<div id="welcome-screen" style="display: none;">
-    <div class="welcome-card">
-        <div id="welcome-intro-greeting" class="welcome-greeting-banner">
+<!-- SCHERMATA DI BENVENUTO E AUTENTICAZIONE - DRAFTXI -->
+<div id="auth-modal" class="auth-landing-overlay">
+    <div class="stadium-glow glow-left"></div>
+    <div class="stadium-glow glow-right"></div>
+
+    <div class="auth-landing-container">
+        <!-- COLONNA SINISTRA: BRAND & MECCANICHE DI GIOCO -->
+        <div class="auth-landing-info">
+            <div class="landing-brand-header">
+                <div class="draftxi-logo-wrapper">
+                    <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="64" height="64" rx="16" fill="url(#logo_grad)" fill-opacity="0.15" stroke="url(#logo_grad)" stroke-width="2.5"/>
+                        <path d="M20 18H30C37.732 18 44 24.268 44 32C44 39.732 37.732 46 30 46H20V18Z" stroke="#38BDF8" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M26 25L36 39M36 25L26 39" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="48" cy="20" r="3" fill="#FBBF24"/>
+                        <defs>
+                            <linearGradient id="logo_grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#38BDF8"/>
+                                <stop offset="1" stop-color="#10B981"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div>
+                        <span class="season-pill">STAGIONE 2026/27</span>
+                        <h1 class="draftxi-title">Draft<span>XI</span></h1>
+                    </div>
+                </div>
+                <p class="landing-subtitle">Costruisci l'undici perfetto e lancia la tua sfida ogni settimana.</p>
+            </div>
+
+            <div class="landing-features-grid">
+                <div class="landing-feature-card">
+                    <div class="feature-icon-box blue-glow">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div class="feature-text">
+                        <div class="feature-header-row">
+                            <h3>24 Draft da 5 Pick</h3>
+                            <span class="feature-tag">OGNI SETTIMANA</span>
+                        </div>
+                        <p>Componi la tua rosa scegliendo i pick migliori per ruolo, schiera la formazione ideale e scala la classifica ogni giornata.</p>
+                    </div>
+                </div>
+
+                <div class="landing-feature-card">
+                    <div class="feature-icon-box green-glow">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="feature-text">
+                        <div class="feature-header-row">
+                            <h3>Sfide Secche</h3>
+                            <span class="feature-tag">ZERO VINCOLI</span>
+                        </div>
+                        <p>Una nuova sfida ogni giornata di campionato. Partecipa con squadre sempre diverse.</p>
+                    </div>
+                </div>
+
+                <div class="landing-feature-card">
+                    <div class="feature-icon-box gold-glow">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div class="feature-text">
+                        <div class="feature-header-row">
+                            <h3>3 Gettoni per Turno</h3>
+                            <span class="feature-tag">TRIPLA STRATEGIA</span>
+                        </div>
+                        <p>3 gettoni per ogni giornata: schiera fino a 3 formazioni diverse per moltiplicare le tue chance di vittoria.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="landing-footer-note">
+                <span class="live-dot"></span> Mercato aperto per la prossima giornata di Serie A
+            </div>
+        </div>
+
+        <!-- COLONNA DESTRA: PORTALE ACCESSO / REGISTRAZIONE -->
+        <div class="auth-landing-form-side">
+            <div class="auth-box">
+                <div id="auth-tabs-header" class="auth-tabs">
+                    <button id="tab-login-btn" class="active" onclick="switchAuthTab('login')">Accedi</button>
+                    <button id="tab-register-btn" onclick="switchAuthTab('register')">Crea Account</button>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="auth-form">
+                    <h2>Entra in campo</h2>
+                    <p class="auth-form-desc">Inserisci le tue credenziali per gestire le tue rose.</p>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-envelope"></i> Email</label>
+                        <input type="email" id="login-email" required placeholder="mister@draftxi.it" class="styled-input">
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-lock"></i> Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="login-password" required placeholder="••••••••" class="styled-input">
+                            <i class="fa-solid fa-eye password-toggle-icon" onclick="togglePasswordVisibility('login-password', this)"></i>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right; margin-bottom: 16px;">
+                        <a href="#" onclick="switchAuthTab('forgot')" class="forgot-link">Password dimenticata?</a>
+                    </div>
+
+                    <button type="submit" class="btn-action-primary auth-submit-btn btn-glow-effect">
+                        <span>Scendi in Campo</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <form id="register-form" onsubmit="handleRegister(event)" class="auth-form" style="display: none;">
+                    <h2>Diventa un Mister</h2>
+                    <p class="auth-form-desc">Registrati gratis e ricevi subito i tuoi primi 3 gettoni.</p>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-shield-halved"></i> Nome Allenatore (Username)</label>
+                        <input type="text" id="reg-username" required placeholder="Es. PepGuardiola99" class="styled-input">
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <div class="input-group" style="flex: 1;">
+                            <label>Nome</label>
+                            <input type="text" id="reg-nome" required placeholder="Marco" class="styled-input">
+                        </div>
+                        <div class="input-group" style="flex: 1;">
+                            <label>Cognome</label>
+                            <input type="text" id="reg-cognome" required placeholder="Rossi" class="styled-input">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-envelope"></i> Email</label>
+                        <input type="email" id="reg-email" required placeholder="mister@draftxi.it" class="styled-input">
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-lock"></i> Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="reg-password" required placeholder="Min. 6 caratteri" class="styled-input">
+                            <i class="fa-solid fa-eye password-toggle-icon" onclick="togglePasswordVisibility('reg-password', this)"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-action-primary auth-submit-btn btn-glow-effect">
+                        <span>Inizia il Tuo Draft</span> <i class="fa-solid fa-bolt"></i>
+                    </button>
+                </form>
+
+                <form id="forgot-form" onsubmit="handleForgotPassword(event)" class="auth-form" style="display: none;">
+                    <h2>Recupero Password</h2>
+                    <p class="auth-form-desc">Ti invieremo un link per reimpostare la tua password.</p>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-envelope"></i> Email registrata</label>
+                        <input type="email" id="forgot-email" required placeholder="mister@draftxi.it" class="styled-input">
+                    </div>
+
+                    <button type="submit" class="btn-action-primary auth-submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i> Invia Link di Reset
+                    </button>
+                    <div style="text-align: center; margin-top: 14px;">
+                        <a href="#" onclick="switchAuthTab('login')" class="forgot-link"><i class="fa-solid fa-arrow-left"></i> Torna all'accesso</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LANDING PAGE MOBILE-FIRST -->
+<div id="welcome-screen">
+    <!-- 1. SALUTO COMPATTO + ACCESSO RAPIDO ALLE REGOLE -->
+    <div id="welcome-intro-banner" class="welcome-top-strip">
+        <div id="welcome-intro-greeting" class="welcome-greeting-pill">
             <i class="fa-solid fa-crown"></i>
             <span>Bentornato Mister!</span>
         </div>
-        <div class="welcome-brand-row">
-            <div class="welcome-logo"><i class="fa-solid fa-futbol"></i> DraftXI</div>
-            <p class="welcome-subtitle">
-                Crea le tue squadre di Serie A, sfida gli altri fantallenatori e scala la classifica ad ogni giornata!
-            </p>
-        </div>
-
-        <div id="home-status-banner-container" style="display: none; margin-bottom: 14px;">
-            <div id="home-status-banner" class="home-status-banner waiting">
-                <i id="home-status-icon" class="fa-solid fa-hourglass-half"></i>
-                <span id="home-status-text">In attesa dei voti...</span>
-            </div>
-        </div>
-
-        <div class="deadline-box">
-            <div class="deadline-title"><i class="fa-solid fa-hourglass-half"></i> Chiusura Mercato e Iscrizioni</div>
-            <div id="welcome-deadline-text" class="deadline-text">Caricamento scadenza prossimo turno...</div>
-            <div class="countdown-timer">
-                <div class="time-unit"><span class="time-val" id="w-cd-days">00</span><span class="time-label">Giorni</span></div>
-                <div class="time-unit"><span class="time-val" id="w-cd-hours">00</span><span class="time-label">Ore</span></div>
-                <div class="time-unit"><span class="time-val" id="w-cd-mins">00</span><span class="time-label">Min</span></div>
-                <div class="time-unit"><span class="time-val" id="w-cd-secs">00</span><span class="time-label">Sec</span></div>
-            </div>
-        </div>
-
-        <div class="global-teams-box">
-            <div class="global-teams-label" id="global-teams-card-title">Squadre iscritte al Turno</div>
-            <div class="global-teams-count" id="total-global-teams-count">-</div>
-        </div>
-
-        <div id="new-team-creation-area" class="new-team-box">
-            <div class="new-team-header-row">
-                <h3><i class="fa-solid fa-plus-circle"></i> Crea una Nuova Squadra</h3>
-                <div class="tokens-inline-pill">
-                    <span>Gettoni disponibili:</span>
-                    <strong id="tokens-count-display-inline">3 / 3</strong>
-                </div>
-            </div>
-            <div class="new-team-input-group">
-                <input type="text" id="new-team-name-input" placeholder="Inserisci il nome della squadra (es. Real Fantacalcio)" maxlength="30">
-                <button type="button" onclick="preparaEAvviaDraft()" class="btn-start-draft"><i class="fa-solid fa-play"></i> Inizia il Draft</button>
-            </div>
-        </div>
-
-        <div id="tokens-exhausted-msg" style="display: none; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px; font-size: 13px;"></div>
-
-        <div class="created-teams-section">
-            <h3 id="user-created-teams-title">Le tue Squadre</h3>
-            <div id="created-teams-container"></div>
-        </div>
-
-        <div id="istruzioni-4-passi-boxino" class="regole-guida-box" style="display: none;">
-            <div class="regole-guida-header">
-                <h3><i class="fa-solid fa-book-open"></i> Regolamento Rapido • Come Funziona DraftXI</h3>
-                <button type="button" class="btn-chiudi-regole" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="regole-4-grid">
-                <div class="regola-step-card">
-                    <div class="regola-step-num">1</div>
-                    <h4>Budget &amp; Rosa</h4>
-                    <p>Hai <strong>800 crediti</strong> per comporre una rosa di <strong>24 giocatori</strong>: 3 Portieri, 7 Difensori, 8 Centrocampisti e 6 Attaccanti.</p>
-                </div>
-                <div class="regola-step-card">
-                    <div class="regola-step-num">2</div>
-                    <h4>Draft a Scelta</h4>
-                    <p>Ad ogni turno ti vengono proposte 5 opzioni compatibili con ruoli e crediti residui. Tocca la scheda per acquistare.</p>
-                </div>
-                <div class="regola-step-card">
-                    <div class="regola-step-num">3</div>
-                    <h4>Modulo &amp; Panchina</h4>
-                    <p>Scegli il modulo tattico, schiera <strong>11 titolari</strong> in campo e <strong>8 riserve</strong> (2 per ruolo) in panchina prima di confermare.</p>
-                </div>
-                <div class="regola-step-card">
-                    <div class="regola-step-num">4</div>
-                    <h4>Gettoni &amp; Punteggi</h4>
-                    <p>Puoi iscrivere fino a <strong>3 squadre</strong> a giornata prima dell'inizio del turno. I voti e bonus/malus aggiornano la classifica.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="main-app" style="display: none;">
-    <div class="draft-top-bar">
-        <div class="draft-team-badge">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span id="current-draft-team-title" class="marquee-container inline"><span class="marquee-text">Rosa: Squadra</span></span>
-        </div>
-        <button type="button" onclick="tornaAllaHome()" class="btn-secondary-outline">
-            <i class="fa-solid fa-house"></i> Home
+        <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="apriSchermataRegolamento()">
+            <i class="fa-solid fa-book-open"></i> Istruzioni
         </button>
     </div>
 
-    <div class="progress-wrapper">
-        <div id="progress-bar" class="progress-bar"></div>
-    </div>
-
-    <div class="desktop-grid">
-        <div class="desktop-col-left">
-            <div class="panel" id="draft-panel">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <div>
-                        <h2>Scegli il tuo giocatore</h2>
-                        <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>
-                    </div>
-                    <button type="button" onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia Draft</button>
-                </div>
-                <div id="players" class="players-container"></div>
+    <!-- BOX ISTRUZIONI / REGOLAMENTO (Aperto su richiesta) -->
+    <div id="istruzioni-4-passi-boxino" class="istruzioni-boxino" style="display: none;">
+        <div class="istruzioni-boxino-header">
+            <span><i class="fa-solid fa-book-open"></i> Regolamento in 4 passi</span>
+            <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <p style="font-size: 12px; color: #cbd5e1; margin: 0 0 12px 0; line-height: 1.5;">
+            Scegli un nome e avvia il Draft (24 scelte da 5 opzioni per formare una rosa di 3P, 7D, 8C, 6A), poi imposta modulo, 11 titolari e 8 riserve prima dell'inizio della giornata.
+        </p>
+        <div class="rules-grid">
+            <div class="rule-box">
+                <i class="fa-solid fa-coins"></i>
+                <h4>1. Ogni giornata 3 Gettoni </h4>
+                <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre.</p>
             </div>
-
-            <div class="panel dashboard">
-                <div class="budget-card high-credits" id="budget-card-row">
-                    <div class="budget-label-group">
-                        <i class="fa-solid fa-coins budget-icon"></i>
-                        <span class="budget-title">Crediti Residui</span>
-                    </div>
-                    <div class="budget-value" id="budget-display">800</div>
-                </div>
-
-                <div class="role-counters-grid">
-                    <div class="role-counter-box Portiere">
-                        <span class="rc-label">Portieri</span>
-                        <span class="rc-val" id="count-box-Portiere">0/3</span>
-                    </div>
-                    <div class="role-counter-box Difensore">
-                        <span class="rc-label">Difensori</span>
-                        <span class="rc-val" id="count-box-Difensore">0/7</span>
-                    </div>
-                    <div class="role-counter-box Centrocampista">
-                        <span class="rc-label">Centrocamp.</span>
-                        <span class="rc-val" id="count-box-Centrocampista">0/8</span>
-                    </div>
-                    <div class="role-counter-box Attaccante">
-                        <span class="rc-label">Attaccanti</span>
-                        <span class="rc-val" id="count-box-Attaccante">0/6</span>
-                    </div>
-                </div>
+            <div class="rule-box">
+                <i class="fa-solid fa-rotate"></i>
+                <h4>2. Draft Ripetibili e Modifiche</h4>
+                <p>Prima di conferma la tua squadra puoi rifare il Draft; una volta salvata, puoi cambiare modulo e formazione fino all'inizio della prima partita di campionato.</p>
             </div>
-
-            <div class="panel section-rosa">
-                <h2>La Tua Rosa <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(Clicca per schierare)</span></h2>
-                <div class="rosa-grid">
-                    <div class="rosa-col Portiere">
-                        <h3><i class="fa-solid fa-hand"></i> Por (<span id="count-rosa-Portiere">0</span>/3)</h3>
-                        <div id="slot-Portiere"></div>
-                    </div>
-                    <div class="rosa-col Difensore">
-                        <h3><i class="fa-solid fa-shield-halved"></i> Dif (<span id="count-rosa-Difensore">0</span>/7)</h3>
-                        <div id="slot-Difensore"></div>
-                    </div>
-                    <div class="rosa-col Centrocampista">
-                        <h3><i class="fa-solid fa-person-running"></i> Cen (<span id="count-rosa-Centrocampista">0</span>/8)</h3>
-                        <div id="slot-Centrocampista"></div>
-                    </div>
-                    <div class="rosa-col Attaccante">
-                        <h3><i class="fa-solid fa-futbol"></i> Att (<span id="count-rosa-Attaccante">0</span>/6)</h3>
-                        <div id="slot-Attaccante"></div>
-                    </div>
-                </div>
+            <div class="rule-box">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <h4>3. Budget per la rosa: 800 Crediti </h4>
+                <p>Hai<strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
+            </div>
+            <div class="rule-box">
+                <i class="fa-solid fa-ranking-star"></i>
+                <h4>4. Classifica di Giornata</h4>
+                <p>Sfida secca ogni turno. Ogni giornata di ricomincia e tutti possono vincere.</p>
             </div>
         </div>
+    </div>
 
-        <div class="desktop-col-right">
-            <div class="panel" id="campo-panel-container" style="display: none;">
-                <h2>Schieramento Titolari <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(Clicca sulle caselle)</span></h2>
-                <div id="campo" class="campo-style"></div>
-                <div class="change-formation-bar">
-                    <button type="button" id="btn-change-formation" class="btn-secondary-outline" onclick="scrollToFormationsOnMobile()">
-                        <i class="fa-solid fa-arrow-up"></i> Cambia modulo
+    <!-- 2. COUNTDOWN SCADENZA GIORNATA -->
+    <div class="deadline-banner">
+        <div class="deadline-info">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span id="welcome-deadline-text">Iscrivi le tue squadre entro:</span>
+        </div>
+        <div class="countdown-timer">
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-days">00</div><div class="countdown-label">GG</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-hours">00</div><div class="countdown-label">ORE</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-mins">00</div><div class="countdown-label">MIN</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-secs">00</div><div class="countdown-label">SEC</div></div>
+        </div>
+    </div>
+
+    <!-- 3. AZIONE PRINCIPALE: CREAZIONE NUOVA SQUADRA -->
+    <div class="welcome-card hero-draft-card">
+        <h3 class="hero-draft-title">
+            <i class="fa-solid fa-shirt"></i> Nuova Squadra &bull; Avvia Draft
+        </h3>
+        <p class="hero-draft-sub">
+            Inserisci il nome del club e scegli i migliori 24 giocatori per la giornata in corso.
+        </p>
+
+        <div class="tokens-status-box">
+            <div id="new-team-creation-area">
+                <div class="hero-draft-form">
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-signature input-icon"></i>
+                        <input type="text" id="new-team-name-input" class="styled-input" placeholder="Es. Real Fanta 1" maxlength="26">
+                    </div>
+                    <button onclick="preparaEAvviaDraft()" class="btn-action-primary hero-draft-btn">
+                        <i class="fa-solid fa-play"></i> INIZIA DRAFT
                     </button>
                 </div>
             </div>
-
-            <div class="panel section-panchina" id="panchina-panel-container" style="display: none;">
-                <h2><i class="fa-solid fa-couch" style="color: var(--accent-gold);"></i> Panchina <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(2 Riserve per Ruolo)</span></h2>
-                <div id="panchina-grafica" class="panchina-container"></div>
+            <div id="tokens-exhausted-msg" style="display:none; color:var(--accent-gold); font-weight:700; font-size:13px; text-align: center;">
+                ⚠️ Hai utilizzato tutti i 3 gettoni a disposizione per questa giornata!
             </div>
         </div>
     </div>
 
-    <div id="conferma-container" style="display: none;">
-        <button type="button" id="btn-conferma-formazione" onclick="confermaFormazioneDefinitiva()" class="btn-action-primary">
-            <i class="fa-solid fa-lock"></i> Conferma e salva la tua formazione
-        </button>
-        <button type="button" onclick="annullaERicominciaDraft()" class="btn-action-danger">
-            <i class="fa-solid fa-trash-can"></i> Cancella Tutto
-        </button>
+    <!-- 4. KPI AFFIANCATI (GETTONI & SQUADRE ISCRITTE) -->
+    <div class="top-info-row">
+        <div class="top-info-card tokens-box-inline">
+            <div class="kpi-left">
+                <i class="fa-solid fa-coins"></i>
+                <div class="top-info-text">
+                    <div class="title-text">Gettoni</div>
+                    <div class="sub-text">disponibili</div>
+                </div>
+            </div>
+            <div class="tokens-badge-number" id="tokens-count-display-inline">3/3</div>
+        </div>
+
+        <div class="top-info-card global-teams-box">
+            <div class="kpi-left">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div class="top-info-text">
+                    <div class="title-text" id="global-teams-card-title">Totali</div>
+                   
+                </div>
+            </div>
+            <div class="global-teams-badge-number" id="total-global-teams-count">...</div>
+        </div>
+    </div>
+
+    <!-- 5. BANNER STATO VOTI -->
+    <div id="home-status-banner-container" style="display:none; margin-bottom: 12px;">
+        <div id="home-status-banner" class="home-status-banner" onclick="apriSchermataClassifica()">
+            <i id="home-status-icon" class="fa-solid fa-hourglass-half"></i>
+            <span id="home-status-text">In attesa dei voti della giornata</span>
+        </div>
+    </div>
+
+    <!-- 6. LE TUE SQUADRE DEL TURNO -->
+    <div class="welcome-card my-teams-section-card">
+        <h3 class="section-heading-compact" id="user-created-teams-title">
+            Le tue Squadre iscritte
+        </h3>
+        <div id="created-teams-container" class="created-teams-list">
+            <p style="color:var(--text-muted); font-size:12px;">Nessuna squadra ancora creata per questo turno.</p>
+        </div>
     </div>
 </div>
 
-<div id="recap-screen" style="display: none;">
-    <div class="recap-top-bar">
-        <div class="recap-title-group">
-            <h2 id="recap-nome-squadra" class="marquee-container"><span class="marquee-text">Nome Squadra</span></h2>
-            <div class="recap-owner-meta">
-                <span id="recap-utente-owner">Username: -</span>
-                <span id="recap-badge-status" class="recap-badge">🔒 SQUADRA SALVATA</span>
+<!-- SCHERMATA BACKOFFICE ADMIN -->
+<div id="admin-screen" style="display: none;" class="screen-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.85); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--accent-gold); margin-bottom: 18px; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; background: rgba(245, 158, 11, 0.2); border: 1px solid var(--accent-gold); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-gold); font-size: 18px;">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0; color: #fff; font-size: 17px;">Pannello di Controllo Admin</h2>
+                <span style="font-size: 11px; color: var(--text-muted);">Gestione leghe, ricalcoli e manutenzione generale</span>
             </div>
         </div>
-        <div class="recap-actions-row">
-            <button type="button" id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; padding: 8px 14px; font-size: 12px; flex:none;">
-                <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
-            </button>
-            <button type="button" id="btn-recap-back-classifica" onclick="apriSchermataClassifica(currentSelectedMatchday)" class="btn-action-primary" style="display:none; padding: 8px 14px; font-size: 12px; flex:none; background: linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff;">
-                <i class="fa-solid fa-trophy"></i> Torna alla Classifica
-            </button>
-            <button type="button" onclick="tornaAllaHome()" class="btn-secondary-outline">
-                <i class="fa-solid fa-arrow-left"></i> Home
-            </button>
-        </div>
+        <button onclick="tornaAllaHome()" class="btn-action-primary" style="padding: 8px 14px; font-size: 12px; flex: none;">
+            <i class="fa-solid fa-house"></i> Ritorna alla Home
+        </button>
     </div>
 
-    <div class="recap-content">
-        <div class="recap-left">
-            <h3>Titolari in Campo</h3>
-            <div id="recap-campo" class="campo-style"></div>
-            <div class="change-formation-bar">
-                <button type="button" id="btn-change-formation-recap" class="btn-secondary-outline" onclick="scrollToFormationsOnMobile()">
-                    <i class="fa-solid fa-arrow-up"></i> Cambia modulo
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+        <div class="profilo-section-card" style="border: 1px solid rgba(245, 158, 11, 0.3);">
+            <h3 style="color: var(--accent-gold); font-size: 15px; margin-bottom: 10px;">
+                <i class="fa-solid fa-calculator"></i> Gestione Voti e Ricalcolo
+            </h3>
+            <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">
+                Forza il ricalcolo immediato dei punteggi di tutte le squadre registrate per una specifica giornata leggendo dal file Excel caricato.
+            </p>
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
+                <label style="font-size: 12px; color: #fff; font-weight: 700;">Giornata:</label>
+                <input type="number" id="admin-input-giornata" min="1" max="38" value="9" class="styled-input" style="width: 80px; text-align: center; padding: 6px;">
+            </div>
+            <button onclick="adminEseguiRicalcoloGiornata()" class="btn-action-primary" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); font-size: 12px;">
+                <i class="fa-solid fa-rotate"></i> Forza Ricalcolo Massivo
+            </button>
+        </div>
+
+        <div class="profilo-section-card" style="border: 1px solid rgba(56, 189, 248, 0.3);">
+            <h3 style="color: var(--accent-blue); font-size: 15px; margin-bottom: 10px;">
+                <i class="fa-solid fa-lock"></i> Override Stato Mercato
+            </h3>
+            <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">
+                Forza la chiusura o la riapertura straordinaria del mercato per la giornata in corso ignorando i timer automatici.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="adminForzaStatoMercato(false)" class="btn-action-danger" style="flex: 1; font-size: 11px; padding: 10px;">
+                    <i class="fa-solid fa-lock"></i> Chiudi Ora
+                </button>
+                <button onclick="adminForzaStatoMercato(true)" class="btn-action-primary" style="flex: 1; font-size: 11px; padding: 10px; background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fa-solid fa-lock-open"></i> Apri Ora
                 </button>
             </div>
         </div>
 
-        <div class="recap-right">
-            <div class="modulo-info-box">
-                <h4>Modulo Selezionato</h4>
-                <div class="modulo-val" id="recap-modulo-title">-</div>
-            </div>
-
-            <h3>Panchina (8 Riserve)</h3>
-            <div id="recap-panchina"></div>
-
-            <div class="deadline-box" style="margin-top: 20px;">
-                <div class="deadline-title"><i class="fa-solid fa-hourglass-half"></i> Chiusura Mercato</div>
-                <div class="countdown-timer">
-                    <div class="time-unit"><span class="time-val" id="recap-cd-days">00</span><span class="time-label">Giorni</span></div>
-                    <div class="time-unit"><span class="time-val" id="recap-cd-hours">00</span><span class="time-label">Ore</span></div>
-                    <div class="time-unit"><span class="time-val" id="recap-cd-mins">00</span><span class="time-label">Min</span></div>
-                    <div class="time-unit"><span class="time-val" id="recap-cd-secs">00</span><span class="time-label">Sec</span></div>
+        <div class="profilo-section-card" style="border: 1px solid rgba(167, 139, 250, 0.3);">
+            <h3 style="color: #a78bfa; font-size: 15px; margin-bottom: 10px;">
+                <i class="fa-solid fa-chart-line"></i> Panoramica Database
+            </h3>
+            <div style="font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Utenti Registrati Totali:</span>
+                    <strong id="admin-stat-utenti" style="color: #fff;">-</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Squadre Totali Salvate:</span>
+                    <strong id="admin-stat-squadre" style="color: var(--accent-neon-green);">-</strong>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="voti-box">
-        <h3><i class="fa-solid fa-clipboard-list"></i> Tabellino Voti &amp; Punteggio</h3>
-        <div id="tabellino-container">
-            <p style="text-align:center; color:var(--text-muted); font-size:12px;">I voti per questa squadra non sono ancora stati calcolati.</p>
-        </div>
-    </div>
 </div>
 
-<div id="classifica-screen" style="display: none;">
-    <div class="classifica-header-bar">
-        <h2 id="classifica-heading-text"><i class="fa-solid fa-trophy" style="color:var(--accent-gold);"></i> Classifica di Giornata</h2>
-        <button type="button" onclick="tornaAllaHome()" class="btn-secondary-outline">
-            <i class="fa-solid fa-arrow-left"></i> Torna alla Home
-        </button>
+<!-- PAGINA CLASSIFICA -->
+<div id="classifica-screen">
+    <div class="classifica-header">
+        <div class="classifica-title-main">
+            <i class="fa-solid fa-trophy"></i>
+            <span id="classifica-heading-text">Classifica della giornata</span>
+        </div>
+       
     </div>
 
-    <div class="matchdays-pills" id="matchdays-pills-container"></div>
-
-    <div class="podium-container" id="podium-area"></div>
-
-    <div id="regola-parita-box" class="regola-parita-box" style="display: none;">
-        <i class="fa-solid fa-scale-balanced"></i>
-        <span>In caso di parità di punteggio, prevale la squadra con il <strong>maggior budget residuo</strong>.</span>
+    <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
+        <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Residuo</strong> più alto.</span>
     </div>
 
-    <div class="classifica-table-wrapper">
-        <table class="classifica-table">
+    <div id="podium-area" class="podium-container"></div>
+
+    <h3>Tutti i Partecipanti</h3>
+    <div class="classifica-table-container">
+     <table class="classifica-table">
             <thead>
                 <tr>
-                    <th class="rank-cell">#</th>
-                    <th>Squadra</th>
-                    <th class="cell-pts">Punti</th>
-                    <th class="cell-cred">Crediti</th>
-                    <th>Allenatore</th>
-                    <th class="cell-eye"></th>
+                    <th class="col-pos" style="text-align:center;">Pos.</th>
+                    <th class="col-team">Squadra</th>
+                    <th class="col-pts" style="text-align:center;">Punti</th>
+                    <th class="col-cred" style="text-align:center;">Crediti</th>
+                    <th class="col-user">User</th>
+                    <th class="col-eye" style="text-align:right;" aria-label="Vedi squadra"></th>
                 </tr>
             </thead>
             <tbody id="classifica-table-body">
@@ -425,162 +473,346 @@
             </tbody>
         </table>
     </div>
+
+    <div class="matchday-selector-section">
+        <h4 style="color:#fff; font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-calendar-days"></i> Giornate di Campionato</h4>
+        <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Seleziona una giornata per visualizzare la classifica:</p>
+        <div id="matchdays-pills-container" class="matchday-grid"></div>
+    </div>
 </div>
 
-<div id="profilo-screen" style="display: none;">
-    <div class="classifica-header-bar">
-        <h2 id="profilo-username-title"><i class="fa-solid fa-user-circle" style="color:var(--accent-blue);"></i> Statistiche Utente</h2>
-        <button type="button" onclick="tornaAllaHome()" class="btn-secondary-outline">
-            <i class="fa-solid fa-arrow-left"></i> Torna alla Home
-        </button>
-    </div>
-
+<!-- PAGINA STATISTICHE UTENTE (Separata da Missioni) -->
+<div id="profilo-screen">
     <div class="profilo-header">
-        <label class="profilo-avatar-upload" for="avatar-file-input" title="Cambia foto profilo">
-            <img id="profilo-avatar-img" src="https://via.placeholder.com/60" alt="Avatar">
-            <div class="avatar-camera-overlay"><i class="fa-solid fa-camera"></i></div>
-        </label>
-        <input type="file" id="avatar-file-input" accept="image/jpeg, image/png, image/webp" style="display:none;" onchange="caricaNuovaFotoProfiloBase64(event)">
-        <div>
-            <p id="upload-foto-label" style="font-size:12px; color:var(--text-muted);">Tocca l'immagine per caricare una nuova foto profilo (JPG, PNG, WEBP)</p>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="position: relative; cursor: pointer;" onclick="document.getElementById('input-file-avatar').click()" title="Cambia foto profilo">
+                <img id="profilo-avatar-img" src="https://via.placeholder.com/60" alt="Avatar" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue);">
+                <div style="position: absolute; bottom: 0; right: 0; background: var(--accent-blue); color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px;">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+            </div>
+            <div>
+                <h2 id="profilo-username-title" style="margin:0; font-size:18px;">Statistiche Giocatore</h2>
+                <span id="upload-foto-label" style="font-size:11px; color:var(--text-muted);">Tocca la foto per caricarne una nuova</span>
+            </div>
+        </div>
+        <input type="file" id="input-file-avatar" accept="image/jpeg, image/png, image/webp" style="display: none;" onchange="caricaNuovaFotoProfiloBase64(event)">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button onclick="apriSchermataMissioni()" class="btn-action-primary" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); flex: none; padding: 10px 14px; font-size: 12px;">
+                <i class="fa-solid fa-rocket"></i> Missioni
+            </button>
+            
         </div>
     </div>
 
     <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-label">Squadre Create Totali</div>
-            <div class="stat-value" id="stat-squadre-create">0</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-shield-halved" style="color:var(--accent-neon-green);"></i>
+            <div class="stat-lbl">Squadre Create</div>
+            <div class="stat-val" id="stat-squadre-create">0</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Draft Tentati Totali</div>
-            <div class="stat-value" id="stat-draft-tentati">0</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-arrows-rotate" style="color:var(--accent-blue);"></i>
+            <div class="stat-lbl">Draft Totali Tentati</div>
+            <div class="stat-val" id="stat-draft-tentati">0</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Miglior Punteggio Giornata</div>
-            <div class="stat-value" id="stat-miglior-punteggio" style="color:var(--accent-gold);">0 pt</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-star" style="color:var(--accent-gold);"></i>
+            <div class="stat-lbl">Miglior Punteggio</div>
+            <div class="stat-val" id="stat-miglior-punteggio">0 pt</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Punti Totali Stagione</div>
-            <div class="stat-value" id="stat-punti-totali" style="color:var(--accent-neon-green);">0 pt</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-calculator" style="color:#a78bfa;"></i>
+            <div class="stat-lbl">Punti Totali Lega</div>
+            <div class="stat-val" id="stat-punti-totali">0 pt</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Budget Totale Speso</div>
-            <div class="stat-value" id="stat-budget-speso" style="color:var(--accent-blue);">0 cr</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-coins" style="color:var(--accent-gold);"></i>
+            <div class="stat-lbl">Budget Speso Totale</div>
+            <div class="stat-val" id="stat-budget-speso">0 cr</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Giocatore Preferito</div>
-            <div class="stat-value" id="stat-giocatore-preferito" style="font-size:15px; color:#fff;">Nessuno</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-person-running" style="color:var(--accent-gold);"></i>
+            <div class="stat-lbl">Giocatore Più Scelto</div>
+            <div class="stat-val" id="stat-giocatore-preferito" style="font-size: 16px;">-</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Squadra Serie A Preferita</div>
-            <div class="stat-value" id="stat-squadra-preferita" style="font-size:15px; color:#fff;">Nessuna</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-shirt" style="color:var(--accent-neon-green);"></i>
+            <div class="stat-lbl">Squadra Più Scelta</div>
+            <div class="stat-val" id="stat-squadra-preferita" style="font-size: 16px;">-</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Modulo Preferito</div>
-            <div class="stat-value" id="stat-modulo-preferito" style="font-size:15px; color:#fff;">Nessuno</div>
+        <div class="stat-box">
+            <i class="fa-solid fa-chess-board" style="color:var(--accent-gold);"></i>
+            <div class="stat-lbl">Modulo Preferito</div>
+            <div class="stat-val" id="stat-modulo-preferito" style="font-size: 16px;">-</div>
         </div>
     </div>
 
-    <div class="podi-stats-box">
-        <h3><i class="fa-solid fa-award" style="color:var(--accent-gold);"></i> Medagliere &amp; Podi Conquistati</h3>
-        <div class="podi-grid">
-            <div class="podi-card oro">
-                <div class="podi-icon"><img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto"></div>
-                <div class="podi-count" id="stat-podi-oro">0</div>
-                <div class="podi-label">1° Posto</div>
-            </div>
-            <div class="podi-card argento">
-                <div class="podi-icon"><img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto"></div>
-                <div class="podi-count" id="stat-podi-argento">0</div>
-                <div class="podi-label">2° Posto</div>
-            </div>
-            <div class="podi-card bronzo">
-                <div class="podi-icon"><img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto"></div>
-                <div class="podi-count" id="stat-podi-bronzo">0</div>
-                <div class="podi-label">3° Posto</div>
-            </div>
+    <h3 style="color:var(--accent-gold); font-size:16px; margin-bottom:15px;"><i class="fa-solid fa-trophy"></i> Bacheca Podi & Piazzamenti</h3>
+    <div class="stats-grid podi-grid">
+        <div class="stat-box" style="border: 2px solid #fbbf24;">
+            <img src="icone/coppa1.png" style="height:32px; margin-bottom:4px;" alt="1° Posto">
+            <div class="stat-lbl">1° Posto (Ori)</div>
+            <div class="stat-val" id="stat-podi-oro">0</div>
         </div>
-    </div>
+        <div class="stat-box" style="border: 2px solid #94a3b8;">
+            <img src="icone/coppa2.png" style="height:32px; margin-bottom:4px;" alt="2° Posto">
+            <div class="stat-lbl">2° Posto (Argenti)</div>
+            <div class="stat-val" id="stat-podi-argento">0</div>
+        </div>
+        <div class="stat-box" style="border: 2px solid #d97706;">
+            <img src="icone/coppa3.png" style="height:32px; margin-bottom:4px;" alt="3° Posto">
+            <div class="stat-lbl">3° Posto (Bronzi)</div>
+            <div class="stat-val" id="stat-podi-bronzo">0</div>
+        </div>
+   
+<div class="profilo-section-card" style="margin-top: 20px;">
+    <h3 style="color: var(--accent-neon-green); font-size: 16px; margin-bottom: 12px;">
+        <i class="fa-solid fa-medal"></i> Badge Missioni Riuscite
+    </h3>
+    <div id="profilo-badge-riuscite-grid" class="profilo-missioni-badges"></div>
 </div>
 
-<div id="missioni-screen" style="display: none;">
-    <div class="classifica-header-bar">
+ </div>
+</div>
+
+<!-- PAGINA MISSIONI DEDICATA -->
+<div id="missioni-screen">
+    <div class="profilo-header">
         <div>
-            <h2><i class="fa-solid fa-rocket" style="color:#a78bfa;"></i> Missioni &amp; Traguardi</h2>
-            <p id="missioni-sottotitolo" class="missioni-subtitle">Sblocca badge giocando, creando rose e scalando la classifica</p>
+            <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-rocket" style="color:#c4b5fd;"></i> Missioni & Traguardi
+            </h2>
+            <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo account</span>
         </div>
-        <button type="button" onclick="tornaAllaHome()" class="btn-secondary-outline">
-            <i class="fa-solid fa-arrow-left"></i> Torna alla Home
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div id="missioni-summary-pill" class="missioni-summary-pill">
+                <i class="fa-solid fa-trophy"></i> <span id="missioni-completate-count">0/0</span>
+            </div>
+            <button onclick="apriProfiloUtente(currentUser.uid)" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); flex:none; padding:10px 14px; font-size:12px;">
+                <i class="fa-solid fa-chart-column"></i> Statistiche
+            </button>
+        </div>
+    </div>
+
+    <!-- MENÙ FILTRI MISSIONI -->
+    <div class="missioni-filter-bar" role="tablist" aria-label="Filtra missioni">
+        <button type="button" class="mission-filter-btn active" data-filter="tutte" onclick="impostaFiltroMissioni('tutte')">
+            <i class="fa-solid fa-layer-group"></i> Tutte <span class="filter-count" id="count-filter-tutte">0</span>
+        </button>
+        <button type="button" class="mission-filter-btn" data-filter="da_completare" onclick="impostaFiltroMissioni('da_completare')">
+            <i class="fa-solid fa-hourglass-half"></i> Da completare <span class="filter-count" id="count-filter-da-completare">0</span>
+        </button>
+        <button type="button" class="mission-filter-btn" data-filter="completate" onclick="impostaFiltroMissioni('completate')">
+            <i class="fa-solid fa-circle-check"></i> Completate <span class="filter-count" id="count-filter-completate">0</span>
         </button>
     </div>
 
-    <div class="missioni-summary-bar">
-        <div class="missioni-filter-group" role="tablist" aria-label="Filtra missioni">
-            <button type="button" class="mission-filter-btn active" data-filter="tutte" onclick="impostaFiltroMissioni('tutte')">
-                Tutte <span class="mission-filter-count" id="count-filter-tutte">0</span>
-            </button>
-            <button type="button" class="mission-filter-btn" data-filter="da_completare" onclick="impostaFiltroMissioni('da_completare')">
-                Da completare <span class="mission-filter-count" id="count-filter-da-completare">0</span>
-            </button>
-            <button type="button" class="mission-filter-btn" data-filter="completate" onclick="impostaFiltroMissioni('completate')">
-                Completate <span class="mission-filter-count" id="count-filter-completate">0</span>
-            </button>
-        </div>
-        <div class="missioni-summary-badge" id="missioni-completate-count">0/7 Sbloccate</div>
-    </div>
-
-    <div class="badge-grid" id="badge-grid-container"></div>
+    <!-- GRIGLIA BOXINI MISSIONI -->
+    <div id="badge-grid-container" class="missioni-cards-grid"></div>
 </div>
 
-<div id="admin-screen" style="display: none;">
-    <div class="classifica-header-bar">
-        <h2><i class="fa-solid fa-shield-halved" style="color:var(--accent-red);"></i> Pannello Amministratore</h2>
-        <button type="button" onclick="tornaAllaHome()" class="btn-secondary-outline">
-            <i class="fa-solid fa-arrow-left"></i> Torna alla Home
+<!-- PAGINA PRINCIPALE DEL DRAFT / ALLENATI -->
+<div id="main-app">
+    <div class="desktop-layout-grid">
+        <div class="desktop-col-left">
+            <div class="dashboard-header">
+                <div class="dash-card-row budget high-credits" id="budget-card-row">
+                    <div class="dash-card-left">
+                        <i class="fa-solid fa-coins"></i>
+                        <div>
+                            <div class="title-text">Crediti Residui</div>
+                            <div class="sub-text">Budget disponibile per il tuo Draft</div>
+                        </div>
+                    </div>
+                    <div class="dash-card-badge" id="budget-display">800</div>
+                </div>
+
+                <div class="roles-grid-container">
+                    <div class="role-square-box role-por">
+                        <div class="role-name-txt">Portieri</div>
+                        <div class="role-count-txt" id="count-box-Portiere">0/3</div>
+                    </div>
+                    <div class="role-square-box role-dif">
+                        <div class="role-name-txt">Difensori</div>
+                        <div class="role-count-txt" id="count-box-Difensore">0/7</div>
+                    </div>
+                    <div class="role-square-box role-cen">
+                        <div class="role-name-txt">Centroc.</div>
+                        <div class="role-count-txt" id="count-box-Centrocampista">0/8</div>
+                    </div>
+                    <div class="role-square-box role-att">
+                        <div class="role-name-txt">Attaccanti</div>
+                        <div class="role-count-txt" id="count-box-Attaccante">0/6</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progress-bar"></div>
+            </div>
+
+            <div class="panel" id="draft-panel" style="display:block;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <div>
+                        <h2 id="draft-main-heading" style="margin:0;">Scegli il migliore tra i 5</h2>
+                        <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per metterlo in rosa</span>
+                    </div>
+                    <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+                </div>
+                <div id="players" class="players-container"></div>
+            </div>
+        </div>
+
+        <div class="desktop-col-right">
+            <div class="panel" id="campo-panel-container" style="display: none;">
+                <h2>Schieramento Titolari <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(Clicca sulle caselle)</span></h2>
+                <div id="campo" class="campo-style"></div>
+            </div>
+
+            <div class="panel section-panchina" id="panchina-panel-container" style="display: none;">
+                <h2><i class="fa-solid fa-couch" style="color: var(--accent-gold);"></i> Panchina <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(2 Riserve per Ruolo)</span></h2>
+                <div id="panchina-grafica" class="panchina-container"></div>
+            </div>
+        </div>
+
+        <div class="panel section-rosa">
+            <h2 id="current-draft-team-title">La Tua Rosa <span style="font-size:11px; color:var(--accent-blue); font-weight:normal;">(Clicca per schierare)</span></h2>
+
+            <div class="rosa-columns-container">
+                <div class="rosa-role-column Portiere">
+                    <div class="rosa-col-title"><i class="fa-solid fa-hand"></i> <span>Portieri (<span id="count-rosa-Portiere">0</span>/3)</span></div>
+                    <div class="rosa-col-items" id="slot-Portiere"></div>
+                </div>
+                <div class="rosa-role-column Difensore">
+                    <div class="rosa-col-title"><i class="fa-solid fa-shield-halved"></i> <span>Difensori (<span id="count-rosa-Difensore">0</span>/7)</span></div>
+                    <div class="rosa-col-items" id="slot-Difensore"></div>
+                </div>
+                <div class="rosa-role-column Centrocampista">
+                    <div class="rosa-col-title"><i class="fa-solid fa-person-running"></i> <span>Centroc. (<span id="count-rosa-Centrocampista">0</span>/8)</span></div>
+                    <div class="rosa-col-items" id="slot-Centrocampista"></div>
+                </div>
+                <div class="rosa-role-column Attaccante">
+                    <div class="rosa-col-title"><i class="fa-solid fa-futbol"></i> <span>Attaccanti (<span id="count-rosa-Attaccante">0</span>/6)</span></div>
+                    <div class="rosa-col-items" id="slot-Attaccante"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="conferma-container" class="bottom-actions-container" style="display: none;">
+            <button onclick="annullaERicominciaDraft()" class="btn-action-danger"><i class="fa-solid fa-trash-can"></i> Cancella tutto e ricomincia il draft</button>
+            <button id="btn-conferma-formazione" class="btn-action-primary" onclick="confermaFormazioneDefinitiva()"><i class="fa-solid fa-lock"></i> Conferma e salva la tua formazione</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA RECAP & MODIFICA SQUADRA -->
+<div id="recap-screen" style="display: none;">
+    <div class="deadline-banner" id="recap-deadline-banner" style="margin-bottom: 15px;">
+        <div class="deadline-info">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span id="recap-deadline-text">Tempo rimasto per modificare la formazione:</span>
+        </div>
+        <div class="countdown-timer">
+            <div class="countdown-box"><div class="countdown-number" id="recap-cd-days">00</div><div class="countdown-label">Giorni</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="recap-cd-hours">00</div><div class="countdown-label">Ore</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="recap-cd-mins">00</div><div class="countdown-label">Minuti</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="recap-cd-secs">00</div><div class="countdown-label">Secondi</div></div>
+        </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.6); padding:12px; border-radius:12px; border:1px solid var(--card-border); margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+        <div>
+            <span id="recap-badge-status" style="background:rgba(16, 185, 129, 0.2); border:1px solid var(--accent-neon-green); color:var(--accent-neon-green); padding:3px 10px; border-radius:16px; font-size:10px; font-weight:800;">🔒 SQUADRA SALVATA</span>
+            <h2 id="recap-nome-squadra" style="margin:4px 0 0 0; color:#fff;">-</h2>
+            <div id="recap-utente-owner" style="font-size:11px; color:var(--accent-blue); font-weight:700;">-</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap: wrap;">
+            <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px; flex:none;">
+                <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
+            </button>
+            <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
+                <i class="fa-solid fa-ranking-star"></i> Classifica
+            </button>
+           
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 15px;">
+        <p style="color: var(--text-muted); font-size:12px;">Modulo Tattico: <strong id="recap-modulo-title" style="color: #fff;">-</strong></p>
+    </div>
+
+    <div class="recap-content">
+        <div class="recap-left">
+            <h3>Titolari in Campo</h3>
+            <div id="recap-campo" class="campo-style"></div>
+        </div>
+        <div class="recap-right">
+            <h3>Panchina Ordinata</h3>
+            <div id="recap-panchina"></div>
+        </div>
+    </div>
+
+    <div class="voti-box">
+        <h2 style="text-align: center; font-size:16px; color:var(--accent-gold);">📊 Tabellino Voti di Giornata</h2>
+        <div id="tabellino-container">
+            <p style="text-align:center; color:var(--text-muted); font-size:12px;">I voti per questa squadra non sono ancora stati calcolati.</p>
+        </div>
+    </div>
+</div>
+
+<!-- MODALE DI SERVIZIO PERSONALIZZATA DRAFTXI -->
+<div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
+    <div id="custom-alert-box" class="custom-modal-card alert-type-info">
+        <div id="custom-alert-icon-wrapper" class="custom-alert-icon">
+            <i id="custom-alert-icon" class="fa-solid fa-circle-info"></i>
+        </div>
+        <h3 id="custom-alert-title" style="color: #fff; font-size: 18px; margin-bottom: 8px; text-transform: uppercase;">Avviso</h3>
+        <p id="custom-alert-message" style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 20px;">Messaggio di servizio</p>
+        <button onclick="chiudiNotificaPersonalizzata()" id="custom-alert-btn" class="btn-action-primary" style="width: 100%; justify-content: center;">
+            Ho Capito
         </button>
     </div>
+</div>
 
-    <div class="admin-panel-box">
-        <h3><i class="fa-solid fa-chart-pie"></i> Panoramica Sistema</h3>
-        <div class="admin-stats-grid">
-            <div class="admin-stat-item">
-                <div class="admin-stat-val" id="admin-stat-utenti">-</div>
-                <div class="admin-stat-label">Utenti Registrati</div>
-            </div>
-            <div class="admin-stat-item">
-                <div class="admin-stat-val" id="admin-stat-squadre">-</div>
-                <div class="admin-stat-label">Squadre Totali Create</div>
-            </div>
+<!-- MODALE DI CONFERMA SÌ / NO PERSONALIZZATA DRAFTXI -->
+<div id="custom-confirm-modal" class="custom-modal-overlay" style="display: none;">
+    <div id="custom-confirm-box" class="custom-modal-card alert-type-warning">
+        <div id="custom-confirm-icon-wrapper" class="custom-alert-icon">
+            <i id="custom-confirm-icon" class="fa-solid fa-circle-question"></i>
         </div>
-    </div>
-
-    <div class="admin-panel-box">
-        <h3><i class="fa-solid fa-rotate"></i> Forza Ricalcolo Voti Giornata</h3>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-            Ricalcola e sovrascrive i punteggi per <strong>tutte</strong> le squadre di una specifica giornata utilizzando il file <code>voti_ok[G].xlsx</code>.
-        </p>
-        <div class="admin-control-row">
-            <input type="number" id="admin-input-giornata" min="1" placeholder="Giornata (es. 8)" value="8">
-            <button type="button" onclick="adminEseguiRicalcoloGiornata()" class="btn-action-primary" style="flex:none; padding: 10px 18px;">
-                <i class="fa-solid fa-bolt"></i> Esegui Ricalcolo
+        <h3 id="custom-confirm-title" style="color: #fff; font-size: 18px; margin-bottom: 8px; text-transform: uppercase;">Conferma</h3>
+        <p id="custom-confirm-message" style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 20px;">Sei sicuro di voler procedere?</p>
+        <div style="display: flex; gap: 10px; width: 100%;">
+            <button onclick="rispondiConferma(false)" id="custom-confirm-no" class="btn-action-danger" style="flex: 1; padding: 11px 14px;">
+                <i class="fa-solid fa-xmark"></i> No
+            </button>
+            <button onclick="rispondiConferma(true)" id="custom-confirm-yes" class="btn-action-primary" style="flex: 1; padding: 11px 14px;">
+                <i class="fa-solid fa-check"></i> Sì
             </button>
         </div>
     </div>
 </div>
 
-<nav id="global-footer-bar" class="global-footer-nav" style="display: none;" aria-label="Navigazione principale">
-    <div class="footer-nav-grid">
-        <button type="button" id="nav-footer-home" onclick="tornaAllaHome()" class="footer-nav-tile tile-blue active-nav">
+<!-- FOOTER GLOBALE RIPETUTO SU OGNI SCHERMATA -->
+<nav id="global-footer-bar" class="global-footer-nav" style="display: none;" aria-label="Menu rapido">
+    <div class="global-footer-inner">
+       
+	 <button type="button" id="nav-footer-home" onclick="tornaAllaHome()" class="footer-nav-tile tile-sky">
             <i class="fa-solid fa-house"></i>
             <span class="footer-nav-label"><span class="marquee-text">Home</span></span>
         </button>
 
-        <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
-            <i class="fa-solid fa-trophy"></i>
-            <span class="footer-nav-label"><span class="marquee-text">Classifica</span></span>
+
+	 <button type="button" id="nav-footer-classifica" onclick="apriSchermataClassifica()" class="footer-nav-tile tile-gold">
+            <i class="fa-solid fa-ranking-star"></i>
+            <span class="footer-nav-label"><span class="marquee-text">Classifiche</span></span>
         </button>
 
-        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente(currentUser ? currentUser.uid : null)" class="footer-nav-tile tile-cyan">
+        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente(currentUser.uid)" class="footer-nav-tile tile-blue">
             <i class="fa-solid fa-chart-column"></i>
             <span class="footer-nav-label"><span class="marquee-text">Statistiche</span></span>
         </button>
@@ -608,6 +840,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
 <!-- Collegamento al file JavaScript esterno -->
-<script src="script_3.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
