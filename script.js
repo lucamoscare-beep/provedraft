@@ -1035,7 +1035,7 @@ async function apriProfiloUtente(targetUserId) {
         if (uData && uData.photoURL && uData.photoURL.trim() !== "") {
             if (profImg) profImg.src = uData.photoURL;
         } else {
-            if (profImg) profImg.src = "https://via.placeholder.com/60";
+            if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         }
 
         if (isViewingOwnProfile) {
@@ -2145,6 +2145,7 @@ function setModulo(nuovoModulo) {
     renderSlots();
     renderPanchinaGrafica();
     document.getElementById("conferma-container").style.display = "flex";
+    scrollToPitchOnMobile();
 }
 
 function ripristinaCampoTattico() {
@@ -2752,7 +2753,7 @@ function aggiornaAvatarGrafica(url) {
         }
         if (navIcon) navIcon.style.display = "none";
     } else {
-        if (profImg) profImg.src = "https://via.placeholder.com/60";
+        if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         if (navImg) navImg.style.display = "none";
         if (navIcon) navIcon.style.display = "inline-block";
     }
