@@ -1763,17 +1763,23 @@ h1, h2, h3, h4 {
     gap: 8px;
 }
 
-.my-ranking-team-card {
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-left: 3px solid var(--accent-neon-green);
-    border-radius: 10px;
-    padding: 9px 11px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
+.my-ranking-team-card .btn-classifica-eye,
+.my-ranking-team-card .btn-team-action {
+    padding: 5px 6px;
+    min-height: 28px;
+    min-width: 26px;
+    width: 26px;
+    height: 28px;
+    font-size: 10.5px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.my-ranking-team-card .my-ranking-team-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.2;
 }
 
 .my-ranking-team-pos {

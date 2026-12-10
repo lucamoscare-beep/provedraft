@@ -729,13 +729,13 @@ function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
             <div class="my-ranking-team-info">
                 <div class="my-ranking-team-top">
                     <div class="my-ranking-team-name">
-                        <div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div>
+                        <span class="my-ranking-team-name-text">${item.nomeSquadra}</span>
                     </div>
                     <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
                 </div>
                 <div class="my-ranking-team-meta">${scoreLabel}</div>
             </div>
-            <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
+            <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
                 <i class="fa-solid fa-eye"></i>
             </button>
         `;
