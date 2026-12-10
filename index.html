@@ -241,7 +241,7 @@
             <i class="fa-solid fa-crown"></i>
             <span>Bentornato Mister!</span>
         </div>
-        <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="apriSchermataRegolamento()">
+        <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="apriIstruzioniRapide()">
             <i class="fa-solid fa-book-open"></i> Istruzioni
         </button>
     </div>
@@ -624,6 +624,80 @@
 
     <!-- GRIGLIA BOXINI MISSIONI -->
     <div id="badge-grid-container" class="missioni-cards-grid"></div>
+</div>
+
+<!-- PAGINA REGOLAMENTO UFFICIALE DEDICATA -->
+<div id="regolamento-screen" style="display: none;">
+    <div class="profilo-header">
+        <div>
+            <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-scale-balanced" style="color:var(--accent-neon-green);"></i> Regolamento Ufficiale – DraftXI
+            </h2>
+            <span style="font-size:11px; color:var(--text-muted);">Meccaniche di gioco, calcolo voti, classifiche e note legali</span>
+        </div>
+        <button onclick="tornaAllaHome()" class="btn-action-primary" style="flex:none; padding:9px 14px; font-size:12px;">
+            <i class="fa-solid fa-house"></i> Torna alla Home
+        </button>
+    </div>
+
+    <div class="regolamento-sections-list">
+        <div class="profilo-section-card regolamento-card">
+            <h3 class="regolamento-card-title" style="color: var(--accent-blue);">
+                <i class="fa-solid fa-gamepad"></i> 1. Cos'è DraftXI e come funziona
+            </h3>
+            <p class="regolamento-intro-p">
+                <strong>DraftXI</strong> è un gioco fantasy calcistico basato su sfide secche per singola giornata di campionato. A differenza dei tornei tradizionali a rosa fissa, ogni turno rappresenta una competizione nuova in cui tutti ripartono alla pari.
+            </p>
+            <ul class="regolamento-list">
+                <li><strong>3 Gettoni a giornata:</strong> per ogni turno di campionato hai a disposizione <strong>3 gettoni</strong>, che ti permettono di creare e iscrivere fino a <strong>3 squadre diverse</strong>.</li>
+                <li><strong>Costruzione della rosa (24 giocatori):</strong> scegli un nome per il tuo club e avvia il Draft. Per ciascuno dei 24 slot dovrai selezionare 1 calciatore tra <strong>5 opzioni proposte casualmente</strong>, fino a completare la rosa composta obbligatoriamente da <strong>3 Portieri, 7 Difensori, 8 Centrocampisti e 6 Attaccanti</strong>.</li>
+                <li><strong>Budget di 800 Crediti:</strong> hai un tetto massimo di <strong>800 crediti</strong> per acquistare i 24 giocatori.</li>
+                <li><strong>Draft ripetibile prima della conferma:</strong> finché non confermi definitivamente la rosa, puoi annullare e ricominciare il Draft quante volte desideri senza consumare il gettone.</li>
+                <li><strong>Modulo, Titolari e Panchina:</strong> completata la rosa, seleziona il modulo tattico, schiera gli <strong>11 titolari</strong> e ordina le <strong>8 riserve in panchina</strong> (2 per ruolo: 2 Portieri, 2 Difensori, 2 Centrocampisti, 2 Attaccanti).</li>
+                <li><strong>Modifiche fino al calcio d'inizio:</strong> una volta salvata la squadra, puoi cambiare modulo, titolari e ordine delle riserve fino all'inizio della prima partita ufficiale della giornata. All'orario di scadenza, le formazioni vengono bloccate automaticamente.</li>
+            </ul>
+        </div>
+
+        <div class="profilo-section-card regolamento-card">
+            <h3 class="regolamento-card-title" style="color: var(--accent-neon-green);">
+                <i class="fa-solid fa-square-poll-vertical"></i> 2. Calcolo dei Voti e dei Punteggi
+            </h3>
+            <ul class="regolamento-list">
+                <li><strong>Fonte dei voti:</strong> i voti assegnati ai calciatori in ogni turno derivano dalla sintesi di <strong>4 valutazioni indipendenti</strong>, a cui vengono sommati o sottratti i relativi bonus e malus di giornata (gol, assist, rigori parati/sbagliati, ammonizioni, espulsioni, autogol, gol subiti) per determinare il Fantavoto finale.</li>
+                <li><strong>Sostituzioni dalla panchina:</strong> se uno o più titolari schierati risultano <em>Senza Voto (S.V.)</em>, subentrano automaticamente le riserve del medesimo ruolo secondo l'ordine impostato in panchina (fino al completamento degli 11 voti validi, ove disponibili).</li>
+                <li><strong>Punteggio di squadra:</strong> il punteggio totale della squadra corrisponde alla somma dei Fantavoti degli 11 calciatori andati a voto.</li>
+            </ul>
+        </div>
+
+        <div class="profilo-section-card regolamento-card">
+            <h3 class="regolamento-card-title" style="color: var(--accent-gold);">
+                <i class="fa-solid fa-trophy"></i> 3. Classifiche di Giornata e Regola di Parità
+            </h3>
+            <ul class="regolamento-list">
+                <li><strong>Classifica indipendente per ogni giornata:</strong> al termine di ciascun turno di campionato viene stilata una <strong>classifica dedicata esclusivamente a quella giornata</strong>. Ogni turno azzera i risultati precedenti e offre a tutti i partecipanti le stesse possibilità di vittoria e di piazzamento sul podio.</li>
+                <li><strong>Criterio di parità:</strong> in caso di <strong>parità di punteggio totale</strong> tra due o più squadre nella stessa giornata, prevale e ottiene il piazzamento migliore la squadra che ha conservato il <strong>Budget Credito Residuo più alto</strong> al termine del Draft.</li>
+            </ul>
+        </div>
+
+        <div class="profilo-section-card regolamento-card">
+            <h3 class="regolamento-card-title" style="color: #c4b5fd;">
+                <i class="fa-solid fa-dumbbell"></i> 4. Modalità Allenamento
+            </h3>
+            <ul class="regolamento-list">
+                <li>Nella sezione <strong>Allenati</strong> puoi simulare l'intera esperienza del Draft in qualsiasi momento, anche a mercato chiuso, senza consumare gettoni. Le squadre create in modalità allenamento non vengono salvate né inserite nelle classifiche ufficiali di giornata.</li>
+            </ul>
+        </div>
+
+        <div class="profilo-section-card regolamento-card regolamento-disclaimer-card">
+            <h3 class="regolamento-card-title" style="color: var(--accent-red);">
+                <i class="fa-solid fa-circle-exclamation"></i> 5. Note Legali e Dichiarazione di Indipendenza
+            </h3>
+            <ul class="regolamento-list">
+                <li><strong>Progetto indipendente:</strong> <strong>DraftXI</strong> è una piattaforma ludica e ricreativa del tutto indipendente e <strong>non è affiliata, associata, autorizzata, sponsorizzata né in alcun modo collegata ufficialmente alla Lega Nazionale Professionisti Serie A, alla FIGC, a club calcistici, a calciatori o a testate giornalistiche</strong>.</li>
+                <li><strong>Uso descrittivo dei riferimenti:</strong> i nomi di calciatori, squadre e competizioni eventualmente citati all'interno del sito sono utilizzati esclusivamente a scopo informativo e descrittivo per consentire lo svolgimento del gioco statistico.</li>
+            </ul>
+        </div>
+    </div>
 </div>
 
 <!-- PAGINA PRINCIPALE DEL DRAFT / ALLENATI -->

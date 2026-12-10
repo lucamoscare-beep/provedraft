@@ -109,6 +109,8 @@ function setActiveFooterNav(activeId) {
 function nascondiTutteLeSchermate() {
     const ids = [
         "welcome-screen",
+        "istruzioni-screen",
+        "regolamento-screen",
         "main-app",
         "recap-screen",
         "classifica-screen",
@@ -563,20 +565,24 @@ function updateHomeStatusBannerState() {
     }
 }
 
-function apriSchermataRegolamento() {
-    const welcomeEl = document.getElementById("welcome-screen");
-    const boxino = document.getElementById("istruzioni-4-passi-boxino");
-    if (!boxino) return;
-
-    if (!welcomeEl || welcomeEl.style.display === "none") {
-        tornaAllaHome();
+function apriSchermataIstruzioni() {
+    nascondiTutteLeSchermate();
+    setActiveFooterNav(null);
+    const screen = document.getElementById("istruzioni-screen");
+    if (screen) {
+        screen.style.display = "block";
+        screen.scrollTop = 0;
     }
+}
 
+function apriSchermataRegolamento() {
+    nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-regolamento");
-    boxino.style.display = "block";
-    setTimeout(() => {
-        boxino.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }, 60);
+    const screen = document.getElementById("regolamento-screen");
+    if (screen) {
+        screen.style.display = "block";
+        screen.scrollTop = 0;
+    }
 }
 
 function chiudiRegoleGuida() {
@@ -3044,7 +3050,7 @@ async function salvaModificaFormazioneSuCloud() {
     const giornataSquadra = currentRecapSquadraObj.giornata !== undefined ? currentRecapSquadraObj.giornata : ACTIVE_MATCHDAY;
 
     if (!isMarketOpenForMatchday(giornataSquadra)) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il Draft ha chiuso durante le tue modifiche. Le modifiche non sono state salvate.", "warning");
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato ha chiuso durante le tue modifiche. Le modifiche non sono state salvate.", "warning");
         tornaAllaHome();
         return;
     }
