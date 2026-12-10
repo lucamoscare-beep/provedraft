@@ -290,6 +290,8 @@ h1, h2, h3, h4 {
 
 /* AREA CENTRALE UNICA A SCORRIMENTO SENZA BARRA VISIBILE */
 #welcome-screen,
+#istruzioni-screen,
+#regolamento-screen,
 #main-app,
 #recap-screen,
 #classifica-screen,
@@ -318,10 +320,13 @@ h1, h2, h3, h4 {
 #admin-screen::-webkit-scrollbar {
     display: none;
 }
+
 #istruzioni-screen,
 #regolamento-screen {
     display: none;
-    max-width: 1000px;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 16px;
