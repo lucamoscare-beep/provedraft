@@ -575,6 +575,18 @@ function apriSchermataIstruzioni() {
     }
 }
 
+function apriIstruzioniRapide() {
+    const boxino = document.getElementById("istruzioni-4-passi-boxino");
+    if (!boxino) return;
+
+    const isVisible = boxino.style.display === "block";
+    boxino.style.display = isVisible ? "none" : "block";
+
+    if (!isVisible) {
+        boxino.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+}
+
 function apriSchermataRegolamento() {
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-regolamento");
