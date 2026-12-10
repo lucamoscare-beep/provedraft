@@ -729,18 +729,24 @@ function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
             <div class="my-ranking-team-info">
                 <div class="my-ranking-team-top">
                     <div class="my-ranking-team-name">
-                        <span class="my-ranking-team-name-text">${item.nomeSquadra}</span>
+                        <div class="marquee-container">
+                            <span class="marquee-text">${item.nomeSquadra}</span>
+                        </div>
                     </div>
-                    <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
+                    <div class="my-ranking-team-right">
+                        <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
+                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="my-ranking-team-meta">${scoreLabel}</div>
             </div>
-            <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
-                <i class="fa-solid fa-eye"></i>
-            </button>
         `;
         list.appendChild(card);
     });
+
+    refreshAllMarquees();
 }
 
 function renderPaginaClassifica(page = 1) {
