@@ -309,7 +309,6 @@ h1, h2, h3, h4 {
 }
 
 #welcome-screen::-webkit-scrollbar,
-#regolamento-screen::-webkit-scrollbar,
 #main-app::-webkit-scrollbar,
 #recap-screen::-webkit-scrollbar,
 #classifica-screen::-webkit-scrollbar,
@@ -317,6 +316,11 @@ h1, h2, h3, h4 {
 #missioni-screen::-webkit-scrollbar,
 #admin-screen::-webkit-scrollbar {
     display: none;
+}
+
+#welcome-screen {
+    max-width: 1100px;
+    animation: fadeInUp 0.35s ease-out;
 }
 
 /* Stile contenitore pagina regolamento */
