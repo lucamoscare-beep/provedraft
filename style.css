@@ -1744,7 +1744,6 @@ h1, h2, h3, h4 {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-width: 0;
 }
 
 .my-ranking-box-badge {
@@ -1756,24 +1755,19 @@ h1, h2, h3, h4 {
     padding: 2px 8px;
     border-radius: 999px;
     flex-shrink: 0;
-    white-space: nowrap;
 }
 
 .my-ranking-teams-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 10px;
-}
-
-.my-ranking-team-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
 }
 
 .my-ranking-team-card .btn-classifica-eye,
 .my-ranking-team-card .btn-team-action {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    white-space: nowrap;
     padding: 5px 6px;
     min-height: 28px;
     min-width: 26px;
@@ -1782,6 +1776,13 @@ h1, h2, h3, h4 {
     font-size: 10.5px;
     border-radius: 6px;
     flex-shrink: 0;
+}
+
+.my-ranking-team-card .my-ranking-team-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.2;
 }
 
 .my-ranking-team-pos {
@@ -1797,13 +1798,15 @@ h1, h2, h3, h4 {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    white-space: nowrap;
 }
 
 .my-ranking-team-info {
-    min-width: 0;
     flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
+
 
 .my-ranking-team-top {
     display: flex;
@@ -1811,36 +1814,26 @@ h1, h2, h3, h4 {
     justify-content: space-between;
     gap: 6px;
     min-width: 0;
+    width: 100%;
 }
 
-.my-ranking-team-name {
+flex: 1 1 auto;
+    min-width: 0;
     font-size: 12.5px;
     font-weight: 800;
     color: #fff;
-    min-width: 0;
-    flex: 1 1 auto;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.2;
-}
-
-.my-ranking-team-name-text {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: block;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.25;
 }
 
 .my-ranking-tier-pill {
-    font-size: 9.5px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 999px;
-    white-space: nowrap;
+    flex: 0 0 auto;
     flex-shrink: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.25px;
+    white-space: nowrap;
 }
 
 .my-ranking-tier-pill.tier-podium {
@@ -1884,22 +1877,152 @@ h1, h2, h3, h4 {
     color: var(--text-muted);
     margin-top: 2px;
     font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .my-ranking-team-meta strong {
     color: var(--accent-neon-green);
 }
 
-@media (max-width: 767px) {
-    .my-ranking-teams-grid {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
+.classifica-list-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
+.classifica-page-info {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.classifica-table-container {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(11, 17, 30, 0.85);
+    overflow-x: hidden;
+}
+
+.classifica-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.classifica-table th,
+.classifica-table td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 11px;
+    vertical-align: middle;
+    min-width: 0;
+}
+
+.classifica-table th {
+    background: rgba(22, 32, 51, 0.95);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.classifica-table th.col-cred {
+    white-space: normal;
+    text-align: center;
+    font-size: 8px;
+}
+
+.classifica-table th.col-pos,
+.classifica-table td.rank-cell {
+    width: 34px;
+    padding-left: 3px;
+    padding-right: 3px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 12px;
+}
+
+.classifica-table th.col-pts,
+.classifica-table td.cell-pts {
+    width: 44px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.classifica-table th.col-cred,
+.classifica-table td.cell-cred {
+    width: 46px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.classifica-table th.col-eye,
+.classifica-table td.cell-eye {
+    width: 32px;
+    padding-left: 2px;
+    padding-right: 4px;
+    text-align: right;
+}
+
+.classifica-table .marquee-container {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.classifica-table .fanta-trophy-img {
+    height: 18px;
+    width: auto;
+}
+
+.btn-classifica-eye {
+    padding: 5px 6px !important;
+    min-height: 28px !important;
+    min-width: 26px !important;
+    font-size: 10.5px !important;
+    border-radius: 6px !important;
+}
+
+@media (min-width: 768px) {
+    .classifica-table th,
+    .classifica-table td {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+    .classifica-table th {
+        font-size: 10px;
+    }
+    .classifica-table th.col-cred {
+        font-size: 9.5px;
+    }
+    .classifica-table th.col-pos,
+    .classifica-table td.rank-cell {
+        width: 54px;
+        font-size: 14px;
+    }
+    .classifica-table th.col-pts,
+    .classifica-table td.cell-pts {
+        width: 74px;
+    }
+    .classifica-table th.col-cred,
+    .classifica-table td.cell-cred {
+        width: 84px;
+    }
+    .classifica-table th.col-eye,
+    .classifica-table td.cell-eye {
+        width: 48px;
+    }
+    .classifica-table .fanta-trophy-img {
+        height: 24px;
+    }
+}
 
 /* PAGINAZIONE CLASSIFICA */
 .classifica-pagination {
