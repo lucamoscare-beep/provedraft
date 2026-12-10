@@ -235,7 +235,7 @@ function initCountdown() {
                 el.innerHTML = `<span style='color:var(--accent-red); font-size:14px; font-weight:900;'>🔒 G${ACTIVE_MATCHDAY} IN CORSO (BLOCCATO)</span>`;
             });
             const textEl = document.getElementById("welcome-deadline-text");
-            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Il mercato riaprirà al termine dell'ultimo match.`;
+            if (textEl) textEl.innerText = `Le partite della giornata ${ACTIVE_MATCHDAY} sono in corso. Il Draft riaprirà al termine dell'ultimo match. Allenati nella sezione dedicata`;
             return;
         }
 
@@ -597,7 +597,7 @@ function renderWelcomeScreen() {
     if (!isMarketOpen()) {
         document.getElementById("new-team-creation-area").style.display = "none";
         document.getElementById("tokens-exhausted-msg").style.display = "block";
-        document.getElementById("tokens-exhausted-msg").innerText = "🔒 Il mercato è chiuso. Non è più possibile creare o modificare rose per questo turno.";
+        document.getElementById("tokens-exhausted-msg").innerText = "🔒 Il Draft è chiuso. Non è più possibile creare o modificare rose per questo turno.";
     } else if (gettoniRimasti <= 0) {
         document.getElementById("new-team-creation-area").style.display = "none";
         document.getElementById("tokens-exhausted-msg").style.display = "block";
@@ -671,9 +671,9 @@ function getFasciaClassifica(rank, totalCount, esistonoVoti) {
         return { label: "Zona Alta", cssClass: "tier-upper" };
     }
     if (totalCount > 10 && rank <= Math.ceil(totalCount * 0.8)) {
-        return { label: "Centro", cssClass: "tier-mid" };
+        return { label: "Metà Classifica", cssClass: "tier-mid" };
     }
-    return { label: "Da Risalire", cssClass: "tier-low" };
+    return { label: "Zona Bassa", cssClass: "tier-low" };
 }
 
 function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
@@ -1603,8 +1603,8 @@ function avviaTestDraft() {
     document.getElementById("draft-panel").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <div>
-                <h2>Allenati • Scegli il giocatore</h2>
-                <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: nessun salvataggio su Firebase</span>
+                <h2>Allenati • Scegli i giocatori</h2>
+                <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: la squadra non gareggia alla classifica</span>
             </div>
             <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
         </div>
@@ -1627,7 +1627,7 @@ function avviaTestDraft() {
 
 async function preparaEAvviaDraft() {
     if (!isMarketOpen()) {
-        mostraNotifica("Mercato Chiuso", `⚠️ Il mercato è chiuso per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>.`, "warning");
+        mostraNotifica("Mercato Chiuso", `⚠️ Il Draft è chiuso per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>.`, "warning");
         return;
     }
 
@@ -1722,7 +1722,7 @@ async function annullaERicominciaDraft() {
         incrementaDraftTentatiCloud();
         const titleHtml = isTestMode ? '<h2>Allenati • Scegli il giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
         const subHtml = isTestMode
-            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: nessun salvataggio su Firebase</span>'
+            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: la squadra non partecipa alla classifica di gioranata</span>'
             : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>';
         const btnText = isTestMode ? 'Ricomincia' : 'Ricomincia Draft';
 
@@ -1900,7 +1900,7 @@ function renderPlayers() {
 
 function draft(nome) {
     if (!isTestMode && !isMarketOpen()) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato è chiuso per questa giornata.", "warning");
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il Draft è chiuso per questa giornata.", "warning");
         return;
     }
 
@@ -1984,7 +1984,7 @@ function renderSlots() {
 function schieraGiocatoreDaLista(playerObj, ruolo) {
     if (!isTestMode && !isMarketOpen()) return;
     if (!moduloSelezionato) {
-        mostraNotifica("Modulo Mancante", "Scegli prima il modulo tattico prima di schierare i giocatori!", "warning");
+        mostraNotifica("Modulo Mancante", "Scegli il modulo tattico prima di schierare i giocatori!", "warning");
         return;
     }
 
@@ -2017,13 +2017,13 @@ function schieraGiocatoreDaLista(playerObj, ruolo) {
 function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
     if (!isTestMode && !isMarketOpen()) return;
     if (!moduloSelezionato) {
-        mostraNotifica("Modulo Mancante", "Scegli prima il modulo tattico prima di schierare i giocatori!", "warning");
+        mostraNotifica("Modulo Mancante", "Scegli il modulo tattico prima di schierare i giocatori!", "warning");
         return;
     }
 
     const giocatoriRuolo = rosa[ruolo];
     if (giocatoriRuolo.length === 0) {
-        mostraNotifica("Nessun Giocatore", `Non hai acquistato alcun giocatore nel ruolo: <strong>${ruolo}</strong>`, "warning");
+        mostraNotifica("Nessun Giocatore", `Non hai alcun giocatore nel ruolo: <strong>${ruolo}</strong>`, "warning");
         return;
     }
 
@@ -2994,7 +2994,7 @@ function avviaModificaFormazioneSalvata() {
     }
 
     if (!isMarketOpenForMatchday(giornataSquadra)) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato è chiuso e le formazioni sono bloccate per questo turno.", "warning");
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il Draft è chiuso e le formazioni sono bloccate per questo turno.", "warning");
         return;
     }
 
@@ -3044,7 +3044,7 @@ async function salvaModificaFormazioneSuCloud() {
     const giornataSquadra = currentRecapSquadraObj.giornata !== undefined ? currentRecapSquadraObj.giornata : ACTIVE_MATCHDAY;
 
     if (!isMarketOpenForMatchday(giornataSquadra)) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato ha chiuso durante le tue modifiche. Le modifiche non sono state salvate.", "warning");
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il Draft ha chiuso durante le tue modifiche. Le modifiche non sono state salvate.", "warning");
         tornaAllaHome();
         return;
     }

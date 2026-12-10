@@ -249,24 +249,24 @@
     <!-- BOX ISTRUZIONI / REGOLAMENTO (Aperto su richiesta) -->
     <div id="istruzioni-4-passi-boxino" class="istruzioni-boxino" style="display: none;">
         <div class="istruzioni-boxino-header">
-            <span><i class="fa-solid fa-book-open"></i> Regolamento in 4 passi</span>
+            <span><i class="fa-solid fa-book-open"></i> Istruzioni di gioco in 4 passi</span>
             <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         <p style="font-size: 12px; color: #cbd5e1; margin: 0 0 12px 0; line-height: 1.5;">
-            Scegli un nome e avvia il Draft (24 scelte da 5 opzioni per formare una rosa di 3P, 7D, 8C, 6A), poi imposta modulo, 11 titolari e 8 riserve prima dell'inizio della giornata.
+            Scegli un nome alla tua squadra e avvia il Draft: crea una rosa di 24 giocatori, tramite draft dei giocatori. Per ogni giocatore in rosa, scegli tra 5 opzioni casuali. La rosa sarà così composta: 3P, 7D, 8C, 6A. Scegli poi il modulo di gioco, gli 11 titolari e le 8 riserve prima dell'inizio della giornata.
         </p>
         <div class="rules-grid">
             <div class="rule-box">
                 <i class="fa-solid fa-coins"></i>
-                <h4>1. Ogni giornata 3 Gettoni </h4>
-                <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre.</p>
+                <h4>1. Ogni giornata hai 3 possibilità </h4>
+                <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre diverse.</p>
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-rotate"></i>
                 <h4>2. Draft Ripetibili e Modifiche</h4>
-                <p>Prima di conferma la tua squadra puoi rifare il Draft; una volta salvata, puoi cambiare modulo e formazione fino all'inizio della prima partita di campionato.</p>
+                <p>Puoi rifare il Draft quante volte vuoi, prima della conferma della rosa. Una volta salvata, puoi cambiare modulo e lo schieramento in campo fino all'inizio della prima partita di campionato.</p>
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-sack-dollar"></i>
@@ -276,7 +276,7 @@
             <div class="rule-box">
                 <i class="fa-solid fa-ranking-star"></i>
                 <h4>4. Classifica di Giornata</h4>
-                <p>Sfida secca ogni turno. Ogni giornata di ricomincia e tutti possono vincere.</p>
+                <p>Ogni turno sarà stilata la classifica di giornata. Ogni partita si ricomincia e tutti possono vincere.</p>
             </div>
         </div>
     </div>
@@ -448,7 +448,7 @@
 
     <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
         <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
-        <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Residuo</strong> più alto.</span>
+        <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Credito Residuo</strong> più alto.</span>
     </div>
 
     <div id="podium-area" class="podium-container"></div>
@@ -465,7 +465,7 @@
     </div>
 
     <div class="classifica-list-header">
-        <h3>Tutti i Partecipanti</h3>
+        <h3>Tutti le squadre iscritte</h3>
         <span id="classifica-page-info" class="classifica-page-info"></span>
     </div>
 
@@ -597,7 +597,7 @@
             <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-rocket" style="color:#c4b5fd;"></i> Missioni & Traguardi
             </h2>
-            <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo account</span>
+            <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo profilo</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <div id="missioni-summary-pill" class="missioni-summary-pill">
@@ -670,7 +670,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <div>
                         <h2 id="draft-main-heading" style="margin:0;">Scegli il migliore tra i 5</h2>
-                        <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per metterlo in rosa</span>
+                        <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per inserirlo in rosa</span>
                     </div>
                     <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
                 </div>
@@ -764,7 +764,7 @@
             <div id="recap-campo" class="campo-style"></div>
         </div>
         <div class="recap-right">
-            <h3>Panchina Ordinata</h3>
+            <h3>Panchina</h3>
             <div id="recap-panchina"></div>
         </div>
     </div>
