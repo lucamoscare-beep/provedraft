@@ -144,8 +144,8 @@
         <div class="auth-landing-form-side">
             <div class="auth-box">
                 <div id="auth-tabs-header" class="auth-tabs">
-                    <button id="tab-login-btn" class="active" onclick="switchAuthTab('login')">Accedi</button>
-                    <button id="tab-register-btn" onclick="switchAuthTab('register')">Crea Account</button>
+                    <button type="button" id="tab-login-btn" class="active" onclick="switchAuthTab('login')">Accedi</button>
+                    <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')">Crea Account</button>
                 </div>
 
                 <form id="login-form" onsubmit="handleLogin(event)" class="auth-form">
@@ -207,6 +207,18 @@
                         </div>
                     </div>
 
+                    <div class="privacy-consent-box">
+                        <label class="privacy-checkbox-label">
+                            <input type="checkbox" id="reg-accept-privacy" required>
+                            <span>
+                                Dichiaro di aver letto e compreso l'<a href="#" onclick="apriPopupPrivacy(event)">Informativa Privacy</a> e accetto il <a href="#" onclick="apriPopupRegolamento(event)">Regolamento di gioco</a> di DraftXI.
+                            </span>
+                        </label>
+                        <p class="privacy-mini-note">
+                            I tuoi dati (nome, cognome, email e username) sono trattati da <strong>DraftXI</strong> esclusivamente per la gestione dell'account e del gioco, ai sensi dell'art. 13 GDPR.
+                        </p>
+                    </div>
+
                     <button type="submit" class="btn-action-primary auth-submit-btn btn-glow-effect">
                         <span>Inizia il Tuo Draft</span> <i class="fa-solid fa-bolt"></i>
                     </button>
@@ -230,6 +242,45 @@
                 </form>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- POP-UP INFORMATIVA PRIVACY -->
+<div id="privacy-popup-modal" class="custom-modal-overlay" style="display: none;" onclick="chiudiPopupPrivacyBackdrop(event)">
+    <div class="custom-modal-card privacy-popup-card">
+        <div class="privacy-popup-header">
+            <div>
+                <h3 style="margin:0; font-size:16px; color:#fff; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-user-lock" style="color:var(--accent-blue);"></i> Informativa sulla Privacy
+                </h3>
+                <span style="font-size:11px; color:var(--text-muted);">Art. 13 Regolamento (UE) 2016/679 (GDPR)</span>
+            </div>
+            <button type="button" class="istruzioni-boxino-close" onclick="chiudiPopupPrivacy()" title="Chiudi">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="privacy-popup-body">
+            <p class="privacy-popup-p">
+                <strong>1. Titolare del trattamento:</strong> Il Titolare è <strong>[Nome e Cognome / Ragione Sociale]</strong>, con sede in <strong>[Città / Indirizzo]</strong>, contattabile a <strong>[tua-email-privacy@dominio.it]</strong>.
+            </p>
+            <p class="privacy-popup-p">
+                <strong>2. Dati raccolti:</strong> nome, cognome, indirizzo email, nome allenatore (username), identificativo tecnico account (UID), data di accettazione dell'informativa, dati di gioco (rose, formazioni, punteggi, classifiche) ed eventuale foto profilo.
+            </p>
+            <p class="privacy-popup-p">
+                <strong>3. Finalità e base giuridica:</strong> i dati vengono trattati per creare e gestire l'account, consentire la partecipazione a DraftXI e calcolare le classifiche (<em>art. 6.1.b GDPR</em>), nonché per prevenire abusi e proteggere la piattaforma (<em>art. 6.1.f GDPR</em>). Nelle classifiche viene mostrato l'username e non l'indirizzo email.
+            </p>
+            <p class="privacy-popup-p">
+                <strong>4. Conservazione e fornitori:</strong> i dati sono conservati tramite <strong>Google Firebase</strong> per tutta la durata dell'iscrizione o fino a richiesta di cancellazione, e non vengono ceduti a terzi per scopi commerciali.
+            </p>
+            <p class="privacy-popup-p" style="margin-bottom:0;">
+                <strong>5. I tuoi diritti:</strong> ai sensi degli artt. 15–22 GDPR puoi chiedere accesso, rettifica, cancellazione, limitazione o opposizione scrivendo a <strong>[tua-email-privacy@dominio.it]</strong>, oppure presentare reclamo al Garante per la protezione dei dati personali.
+            </p>
+        </div>
+
+        <button type="button" onclick="chiudiPopupPrivacy()" class="btn-action-primary" style="width:100%; justify-content:center; margin-top:14px;">
+            Ho Capito
+        </button>
     </div>
 </div>
 
@@ -271,7 +322,7 @@
             <div class="rule-box">
                 <i class="fa-solid fa-sack-dollar"></i>
                 <h4>3. Budget per la rosa: 800 Crediti </h4>
-                <p>Hai<strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
+                <p>Hai <strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-ranking-star"></i>
@@ -695,9 +746,7 @@
             <ul class="regolamento-list">
                 <li><strong>Progetto indipendente:</strong> <strong>DraftXI</strong> è una piattaforma ludica e ricreativa del tutto indipendente e <strong>non è affiliata, associata, autorizzata, sponsorizzata né in alcun modo collegata ufficialmente alla Lega Nazionale Professionisti Serie A, alla FIGC, a club calcistici, a calciatori o a testate giornalistiche</strong>.</li>
                 <li><strong>Uso descrittivo dei riferimenti:</strong> i nomi di calciatori, squadre e competizioni eventualmente citati all'interno del sito sono utilizzati esclusivamente a scopo informativo e descrittivo per consentire lo svolgimento del gioco statistico.</li>
-
- <li><strong>Accettazione del regolamento:</strong> Salvando e iscrivendo una squadra alla giornata si accetta tacitamente il regolamento di questa pagina. Allo stesso tempo si accettano, senza reclamo, i voti, i fantavoti e le classifiche pubblicate dopo il calcolo della giornata.</li>
-
+                <li><strong>Accettazione del regolamento:</strong> Salvando e iscrivendo una squadra alla giornata si accetta tacitamente il regolamento di questa pagina. Allo stesso tempo si accettano, senza reclamo, i voti, i fantavoti e le classifiche pubblicate dopo il calcolo della giornata.</li>
             </ul>
         </div>
     </div>
@@ -928,6 +977,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
 <!-- Collegamento al file JavaScript esterno -->
-<script src="script.js"></script>
+<script src="script_2.js"></script>
 </body>
 </html>

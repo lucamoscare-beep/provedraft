@@ -328,6 +328,32 @@ function switchAuthTab(tab) {
     }
 }
 
+function apriPopupPrivacy(event) {
+    if (event) event.preventDefault();
+    const popup = document.getElementById('privacy-popup-modal');
+    if (popup) popup.style.display = 'flex';
+}
+
+function chiudiPopupPrivacy() {
+    const popup = document.getElementById('privacy-popup-modal');
+    if (popup) popup.style.display = 'none';
+}
+
+function chiudiPopupPrivacyBackdrop(event) {
+    if (event && event.target && event.target.id === 'privacy-popup-modal') {
+        chiudiPopupPrivacy();
+    }
+}
+
+function apriPopupRegolamento(event) {
+    if (event) event.preventDefault();
+    mostraNotifica(
+        "Regolamento di Gioco – DraftXI",
+        "Ogni giornata hai <strong>3 gettoni</strong> per creare rose da <strong>24 giocatori</strong> (3P, 7D, 8C, 6A) con <strong>800 crediti</strong>. A parità di punteggio prevale il credito residuo. Puoi consultare il regolamento completo in qualsiasi momento dall'app.",
+        "info"
+    );
+}
+
 async function handleForgotPassword(e) {
     e.preventDefault();
     const email = document.getElementById('forgot-email').value.trim();
@@ -347,6 +373,12 @@ async function handleRegister(e) {
     const cognome = document.getElementById('reg-cognome').value.trim();
     const email = document.getElementById('reg-email').value.trim();
     const password = document.getElementById('reg-password').value;
+    const privacyCheckbox = document.getElementById('reg-accept-privacy');
+
+    if (privacyCheckbox && !privacyCheckbox.checked) {
+        mostraNotifica("Consenso Richiesto", "Devi accettare l'Informativa Privacy e il Regolamento di gioco per registrarti.", "warning");
+        return;
+    }
 
     try {
         const res = await auth.createUserWithEmailAndPassword(email, password);
@@ -362,6 +394,8 @@ async function handleRegister(e) {
                 nome: nome,
                 cognome: cognome,
                 email: email,
+                privacyAccepted: true,
+                privacyAcceptedAt: new Date(),
                 squadre: [],
                 draftTentati: 0,
                 creatoIl: new Date()
@@ -1199,7 +1233,7 @@ async function apriProfiloUtente(targetUserId) {
         if (uData && uData.photoURL && uData.photoURL.trim() !== "") {
             if (profImg) profImg.src = uData.photoURL;
         } else {
-            if (profImg) profImg.src = "https://via.placeholder.com/60";
+            if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         }
 
         if (isViewingOwnProfile) {
@@ -2917,7 +2951,7 @@ function aggiornaAvatarGrafica(url) {
         }
         if (navIcon) navIcon.style.display = "none";
     } else {
-        if (profImg) profImg.src = "https://via.placeholder.com/60";
+        if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         if (navImg) navImg.style.display = "none";
         if (navIcon) navIcon.style.display = "inline-block";
     }
