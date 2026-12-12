@@ -497,49 +497,117 @@
         </div>
     </div>
 
-    <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
-        <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
-        <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Credito Residuo</strong> più alto.</span>
+    <!-- SELETTORE CLASSIFICA SQUADRE vs CLASSIFICA MISTER -->
+    <div class="classifica-view-tabs" role="tablist" aria-label="Tipo di classifica">
+        <button type="button" id="tab-classifica-squadre" class="classifica-view-btn active" onclick="cambiaVistaClassifica('squadre')">
+            <i class="fa-solid fa-shirt"></i> Classifica Squadre
+        </button>
+        <button type="button" id="tab-classifica-mister" class="classifica-view-btn" onclick="cambiaVistaClassifica('mister')">
+            <i class="fa-solid fa-user-tie"></i> Classifica Mister
+        </button>
     </div>
 
-    <div id="podium-area" class="podium-container"></div>
-
-    <!-- BOX SQUADRE DELL'ALLENATORE LOGGATO -->
-    <div id="my-teams-ranking-box" class="my-ranking-box" style="display: none;">
-        <div class="my-ranking-box-header">
-            <span class="my-ranking-box-title">
-                <i class="fa-solid fa-user-shield"></i> Le tue squadre in questa giornata
-            </span>
-            <span id="my-ranking-box-badge" class="my-ranking-box-badge">0</span>
+    <!-- VISTA 1: CLASSIFICA SQUADRE -->
+    <div id="classifica-squadre-view">
+        <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
+            <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Credito Residuo</strong> più alto.</span>
         </div>
-        <div id="my-ranking-teams-list" class="my-ranking-teams-grid"></div>
+
+        <div id="podium-area" class="podium-container"></div>
+
+        <!-- BOX SQUADRE DELL'ALLENATORE LOGGATO -->
+        <div id="my-teams-ranking-box" class="my-ranking-box" style="display: none;">
+            <div class="my-ranking-box-header">
+                <span class="my-ranking-box-title">
+                    <i class="fa-solid fa-user-shield"></i> Le tue squadre in questa giornata
+                </span>
+                <span id="my-ranking-box-badge" class="my-ranking-box-badge">0</span>
+            </div>
+            <div id="my-ranking-teams-list" class="my-ranking-teams-grid"></div>
+        </div>
+
+        <div class="classifica-list-header">
+            <h3>Tutti le squadre iscritte</h3>
+            <span id="classifica-page-info" class="classifica-page-info"></span>
+        </div>
+
+        <div class="classifica-table-container">
+            <table class="classifica-table">
+                <thead>
+                    <tr>
+                        <th class="col-pos" style="text-align:center;">Pos.</th>
+                        <th class="col-team">Squadra</th>
+                        <th class="col-pts" style="text-align:center;">Punti</th>
+                        <th class="col-cred" style="text-align:center;">Crediti</th>
+                        <th class="col-user">User</th>
+                        <th class="col-eye" style="text-align:right;" aria-label="Vedi squadra"></th>
+                    </tr>
+                </thead>
+                <tbody id="classifica-table-body">
+                    <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento classifica...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINAZIONE DA 10 SQUADRE -->
+        <div id="classifica-pagination" class="classifica-pagination" style="display: none;"></div>
     </div>
 
-    <div class="classifica-list-header">
-        <h3>Tutti le squadre iscritte</h3>
-        <span id="classifica-page-info" class="classifica-page-info"></span>
-    </div>
+    <!-- VISTA 2: CLASSIFICA MISTER -->
+    <div id="classifica-mister-view" style="display: none;">
+        <div class="mister-subfilter-bar" role="tablist" aria-label="Ambito classifica mister">
+            <button type="button" id="btn-mister-mode-generale" class="mister-subfilter-btn active" onclick="cambiaModalitaMister('generale')">
+                <i class="fa-solid fa-globe"></i> Generale (Stagione)
+            </button>
+            <button type="button" id="btn-mister-mode-giornata" class="mister-subfilter-btn" onclick="cambiaModalitaMister('giornata')">
+                <i class="fa-solid fa-calendar-day"></i> <span id="btn-mister-giornata-label">Giornata</span>
+            </button>
+        </div>
 
-    <div class="classifica-table-container">
-        <table class="classifica-table">
-            <thead>
-                <tr>
-                    <th class="col-pos" style="text-align:center;">Pos.</th>
-                    <th class="col-team">Squadra</th>
-                    <th class="col-pts" style="text-align:center;">Punti</th>
-                    <th class="col-cred" style="text-align:center;">Crediti</th>
-                    <th class="col-user">User</th>
-                    <th class="col-eye" style="text-align:right;" aria-label="Vedi squadra"></th>
-                </tr>
-            </thead>
-            <tbody id="classifica-table-body">
-                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento classifica...</td></tr>
-            </tbody>
-        </table>
-    </div>
+        <div id="mister-regola-parita-box" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-blue); display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
+            <span id="mister-regola-text"><strong>Classifica Mister:</strong> Somma dei punti totalizzati da tutte le squadre schierate da ciascun allenatore. A parità di punteggio prevale il <strong>Credito Residuo Totale</strong> più alto.</span>
+        </div>
 
-    <!-- PAGINAZIONE DA 10 SQUADRE -->
-    <div id="classifica-pagination" class="classifica-pagination" style="display: none;"></div>
+        <div id="mister-podium-area" class="podium-container"></div>
+
+        <!-- BOX POSIZIONE MISTER LOGGATO -->
+        <div id="my-mister-ranking-box" class="my-ranking-box" style="display: none;">
+            <div class="my-ranking-box-header">
+                <span class="my-ranking-box-title">
+                    <i class="fa-solid fa-user-tie"></i> La tua posizione da Mister
+                </span>
+                <span id="my-mister-ranking-badge" class="my-ranking-box-badge">-</span>
+            </div>
+            <div id="my-mister-ranking-content" class="my-ranking-teams-grid"></div>
+        </div>
+
+        <div class="classifica-list-header">
+            <h3 id="mister-list-title">Graduatoria Mister</h3>
+            <span id="mister-page-info" class="classifica-page-info"></span>
+        </div>
+
+        <div class="classifica-table-container">
+            <table class="classifica-table mister-table">
+                <thead>
+                    <tr>
+                        <th class="col-pos" style="text-align:center;">Pos.</th>
+                        <th class="col-user">Mister</th>
+                        <th class="col-pts" style="text-align:center;">Punti</th>
+                        <th class="col-cred" style="text-align:center;">Crediti</th>
+                        <th class="col-squadre-cnt" style="text-align:center;">Sq.</th>
+                        <th class="col-eye" style="text-align:right;" aria-label="Profilo Mister"></th>
+                    </tr>
+                </thead>
+                <tbody id="mister-table-body">
+                    <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento classifica mister...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="mister-pagination" class="classifica-pagination" style="display: none;"></div>
+    </div>
 
     <div class="matchday-selector-section">
         <h4 style="color:#fff; font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-calendar-days"></i> Giornate di Campionato</h4>
