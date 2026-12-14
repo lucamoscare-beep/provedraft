@@ -942,9 +942,14 @@ function cambiaModalitaMister(mode) {
     calcolaERenderizzaClassificaMister(misterRankingMode, currentSelectedMatchday);
 }
 
-function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata = currentSelectedMatchday) {
+function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata = null) {
     misterRankingMode = mode;
     misterCurrentPage = 1;
+
+    if (giornata === undefined || giornata === null) {
+        giornata = misterSelectedMatchday || currentSelectedMatchday || getUltimaGiornataConVoti();
+    }
+    misterSelectedMatchday = giornata;
 
     const btnGioLabel = document.getElementById("btn-mister-giornata-label");
     if (btnGioLabel) btnGioLabel.innerText = `Giornata ${giornata}`;
@@ -956,12 +961,15 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
 
     const regolaTextEl = document.getElementById("mister-regola-text");
     const listTitleEl = document.getElementById("mister-list-title");
+    const misterScrollBox = document.getElementById("mister-matchday-scroll-box");
     if (mode === "generale") {
+        if (misterScrollBox) misterScrollBox.style.display = "none";
         if (regolaTextEl) {
             regolaTextEl.innerHTML = `<strong>Classifica Generale Mister:</strong> Somma totale dei punti ottenuti da tutte le squadre schierate in stagione. A parità di punteggio prevale il <strong>Credito Residuo Cumulativo</strong> più alto.`;
         }
         if (listTitleEl) listTitleEl.innerText = "Graduatoria Generale Mister";
     } else {
+        renderMisterMatchdayPills(giornata);
         if (regolaTextEl) {
             regolaTextEl.innerHTML = `<strong>Classifica Mister (Giornata ${giornata}):</strong> Somma dei punti delle squadre schierate dal mister nella Giornata ${giornata}. A parità di punteggio prevale il <strong>Credito Residuo</strong> più alto.`;
         }
@@ -1230,8 +1238,13 @@ function vaiAPaginaMister(page) {
     }
 }
 
+let misterSelectedMatchday = null;
+
 async function apriSchermataClassifica(giornata) {
-    if (giornata === undefined || giornata === null) giornata = ACTIVE_MATCHDAY;
+    if (giornata === undefined || giornata === null) {
+        giornata = getUltimaGiornataConVoti();
+    }
+    misterSelectedMatchday = giornata;
     currentSelectedMatchday = giornata;
     classificaCurrentPage = 1;
 
@@ -1799,15 +1812,142 @@ async function incrementaDraftTentatiCloud() {
 
 function renderMatchdayPills(selectedDay) {
     const container = document.getElementById("matchdays-pills-container");
+    if (!container) return;
     container.innerHTML = "";
+
+    const ultimaConVoti = getUltimaGiornataConVoti();
+    const labelBtn = document.getElementById("matchday-active-btn-label");
+    if (labelBtn) {
+        labelBtn.innerText = selectedDay === ultimaConVoti
+            ? `Giornata ${selectedDay} (Ultimi voti)`
+            : `Giornata ${selectedDay}`;
+    }
+
+    const wrapper = container.closest(".matchday-scroll-wrapper");
+    const arrows = wrapper ? wrapper.querySelectorAll(".matchday-arrow-btn") : [];
+    if (arrows.length >= 2) {
+        arrows[0].disabled = selectedDay <= 1;
+        arrows[1].disabled = selectedDay >= ACTIVE_MATCHDAY;
+    }
 
     for (let g = 1; g <= ACTIVE_MATCHDAY; g++) {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = `btn-matchday-pill ${g === selectedDay ? 'active' : ''}`;
-        btn.innerText = `Giornata ${g}`;
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", g === selectedDay ? "true" : "false");
+        btn.innerText = g === ultimaConVoti ? `Giornata ${g} ★` : `Giornata ${g}`;
         btn.onclick = () => apriSchermataClassifica(g);
         container.appendChild(btn);
     }
+
+    requestAnimationFrame(() => {
+        const activePill = container.querySelector(".btn-matchday-pill.active");
+        if (activePill) {
+            activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+    });
+}
+
+function scorriGiornata(delta) {
+    const prossima = currentSelectedMatchday + delta;
+    if (prossima >= 1 && prossima <= ACTIVE_MATCHDAY) {
+        apriSchermataClassifica(prossima);
+    }
+}
+
+function renderMisterMatchdayPills(selectedDay) {
+    const box = document.getElementById("mister-matchday-scroll-box");
+    const container = document.getElementById("mister-matchdays-pills-container");
+    if (!box || !container) return;
+
+    box.style.display = "flex";
+    container.innerHTML = "";
+
+    const ultimaConVoti = getUltimaGiornataConVoti();
+    const arrows = box.querySelectorAll(".matchday-arrow-btn");
+    if (arrows.length >= 2) {
+        arrows[0].disabled = selectedDay <= 1;
+        arrows[1].disabled = selectedDay >= ACTIVE_MATCHDAY;
+    }
+
+    for (let g = 1; g <= ACTIVE_MATCHDAY; g++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn-matchday-pill ${g === selectedDay ? 'active' : ''}`;
+        btn.innerText = g === ultimaConVoti ? `Giornata ${g} ★` : `Giornata ${g}`;
+        btn.onclick = () => {
+            misterSelectedMatchday = g;
+            calcolaERenderizzaClassificaMister("giornata", g);
+        };
+        container.appendChild(btn);
+    }
+
+    requestAnimationFrame(() => {
+        const activePill = container.querySelector(".btn-matchday-pill.active");
+        if (activePill) {
+            activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+    });
+}
+
+function scorriGiornataMister(delta) {
+    const base = misterSelectedMatchday || currentSelectedMatchday || getUltimaGiornataConVoti();
+    const prossima = base + delta;
+    if (prossima >= 1 && prossima <= ACTIVE_MATCHDAY) {
+        misterSelectedMatchday = prossima;
+        calcolaERenderizzaClassificaMister("giornata", prossima);
+    }
+}
+
+function apriSelezioneGiornataRapida() {
+    const ultimaConVoti = getUltimaGiornataConVoti();
+    const existing = document.getElementById("selection-modal");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.className = "custom-modal-overlay";
+    overlay.id = "selection-modal";
+    overlay.onclick = (e) => {
+        if (e.target === overlay) chiudiModale();
+    };
+
+    let itemsHtml = "";
+    for (let g = ACTIVE_MATCHDAY; g >= 1; g--) {
+        const isSelected = g === currentSelectedMatchday;
+        const isUltimaVoti = g === ultimaConVoti;
+        const badgeTxt = isUltimaVoti
+            ? `<span style="color:var(--accent-neon-green); font-size:10px; font-weight:700;">★ Ultimi voti</span>`
+            : (g > ultimaConVoti
+                ? `<span style="color:var(--accent-gold); font-size:10px; font-weight:700;">In corso / Futuro</span>`
+                : `<span style="color:var(--text-muted); font-size:10px;">Archivio</span>`);
+
+        itemsHtml += `
+            <div class="modal-player-item" style="${isSelected ? 'border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.12);' : ''}" onclick="chiudiModale(); apriSchermataClassifica(${g});">
+                <div style="font-weight:700; color:#fff; font-size:12px;">Giornata ${g}</div>
+                <div>${badgeTxt}</div>
+            </div>
+        `;
+    }
+
+    overlay.innerHTML = `
+        <div class="custom-modal-card" style="border: 1px solid var(--card-border); text-align:left;">
+            <h3 style="color:var(--accent-blue); font-size:14px; margin-bottom:6px; text-align:center;">
+                <i class="fa-solid fa-calendar-days"></i> Seleziona Giornata
+            </h3>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px; text-align:center;">
+                Scegli la giornata da visualizzare:
+            </p>
+            <div style="max-height: 260px; overflow-y: auto; margin-bottom: 12px;">
+                ${itemsHtml}
+            </div>
+            <button onclick="chiudiModale()" class="btn-action-primary" style="width:100%; padding:8px; font-size:11px;">
+                Chiudi
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
 }
 
 async function apriRecapSquadraUtenteCorrente(index) {

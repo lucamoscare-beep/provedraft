@@ -2019,8 +2019,141 @@ h1, h2, h3, h4 {
 
 .classifica-table tr.current-user-row { background: rgba(16, 185, 129, 0.12) !important; border-left: 3px solid var(--accent-neon-green); }
 
-.matchday-selector-section { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--card-border); }
+.matchday-selector-section {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-border);
+}
+
 .matchday-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+.matchday-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.matchday-picker-header h4 {
+    margin: 0 0 2px 0;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.matchday-picker-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.matchday-picker-btn {
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transition: all 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .matchday-picker-btn:hover {
+        border-color: var(--accent-blue);
+        background: rgba(56, 189, 248, 0.14);
+        color: var(--accent-blue);
+    }
+}
+
+.matchday-picker-btn-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.matchday-picker-chevrons {
+    font-size: 10px;
+    color: var(--accent-blue);
+}
+
+.matchday-scroll-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #090d16;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 6px;
+}
+
+.mister-matchday-wrapper {
+    margin-top: 10px;
+    margin-bottom: 12px;
+}
+
+.matchday-arrow-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: #0f172a;
+    color: var(--text-muted);
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .matchday-arrow-btn:hover:not(:disabled) {
+        border-color: var(--accent-blue);
+        color: var(--accent-blue);
+        background: rgba(56, 189, 248, 0.12);
+    }
+}
+
+.matchday-arrow-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.matchday-scroll-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.matchday-scroll-track::-webkit-scrollbar {
+    display: none;
+}
+
+.matchday-scroll-track .btn-matchday-pill {
+    flex-shrink: 0;
+    scroll-snap-align: center;
+    white-space: nowrap;
+}
 
 .btn-matchday-pill { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); color: var(--text-main); padding: 8px 14px; min-height: 36px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .btn-matchday-pill.active { background: var(--accent-blue); color: #090d16; border-color: var(--accent-blue); }

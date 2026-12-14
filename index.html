@@ -565,6 +565,18 @@
             </button>
         </div>
 
+        <div id="mister-matchday-scroll-box" class="matchday-scroll-wrapper mister-matchday-wrapper" style="display:none;">
+            <button type="button" class="matchday-arrow-btn" onclick="scorriGiornataMister(-1)" title="Giornata precedente" aria-label="Giornata precedente">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div id="mister-matchdays-pills-container" class="matchday-scroll-track" role="listbox" aria-label="Scelta giornata classifica mister"></div>
+
+            <button type="button" class="matchday-arrow-btn" onclick="scorriGiornataMister(1)" title="Giornata successiva" aria-label="Giornata successiva">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
         <div id="mister-regola-parita-box" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-blue); display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
             <span id="mister-regola-text"><strong>Classifica Mister:</strong> Somma dei punti totalizzati da tutte le squadre schierate da ciascun allenatore. A parità di punteggio prevale il <strong>Credito Residuo Totale</strong> più alto.</span>
@@ -610,9 +622,32 @@
     </div>
 
     <div class="matchday-selector-section">
-        <h4 style="color:#fff; font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-calendar-days"></i> Giornate di Campionato</h4>
-        <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Seleziona una giornata per visualizzare la classifica:</p>
-        <div id="matchdays-pills-container" class="matchday-grid"></div>
+        <div class="matchday-picker-header">
+            <div>
+                <h4><i class="fa-solid fa-calendar-days" style="color:var(--accent-blue);"></i> Giornate di Campionato</h4>
+                <p>Scorri o usa i pulsanti per cambiare giornata:</p>
+            </div>
+
+            <button type="button" id="matchday-scroll-trigger-btn" class="matchday-picker-btn" onclick="apriSelezioneGiornataRapida()" aria-haspopup="listbox" aria-expanded="false">
+                <span class="matchday-picker-btn-left">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span id="matchday-active-btn-label">Giornata —</span>
+                </span>
+                <i class="fa-solid fa-chevron-down matchday-picker-chevrons"></i>
+            </button>
+        </div>
+
+        <div class="matchday-scroll-wrapper">
+            <button type="button" class="matchday-arrow-btn" onclick="scorriGiornata(-1)" title="Giornata precedente" aria-label="Giornata precedente">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div id="matchdays-pills-container" class="matchday-scroll-track" role="listbox" aria-label="Scelta giornata a scorrimento"></div>
+
+            <button type="button" class="matchday-arrow-btn" onclick="scorriGiornata(1)" title="Giornata successiva" aria-label="Giornata successiva">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -942,7 +977,7 @@
             <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
-            <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
+            <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica(currentSelectedMatchday)" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
                 <i class="fa-solid fa-ranking-star"></i> Classifica
             </button>
         </div>
