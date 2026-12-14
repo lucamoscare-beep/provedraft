@@ -1919,7 +1919,7 @@ function apriSelezioneGiornataRapida() {
         const badgeTxt = isUltimaVoti
             ? `<span style="color:var(--accent-neon-green); font-size:10px; font-weight:700;">★ Ultimi voti</span>`
             : (g > ultimaConVoti
-                ? `<span style="color:var(--accent-gold); font-size:10px; font-weight:700;">In corso / Futuro</span>`
+                ? `<span style="color:var(--accent-gold); font-size:10px; font-weight:700;">In corso</span>`
                 : `<span style="color:var(--text-muted); font-size:10px;">Archivio</span>`);
 
         itemsHtml += `
