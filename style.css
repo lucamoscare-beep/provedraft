@@ -3332,251 +3332,148 @@ h1, h2, h3, h4 {
     text-align: center;
 }
 
-/* =========================================================
-   PODIO CLEAN, BADGE TABELLE & STATISTICHE
-   ========================================================= */
+/* 1. Podio: sempre visibile, con icone/badge ben in evidenza e 1° al centro */
 #podium-area,
 #mister-podium-area {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     align-items: end;
-    margin: 14px 0 18px;
+    margin: 16px 0 20px;
+    overflow: visible;
 }
 
-.podium-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 14px 10px 12px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.94) 0%, rgba(15, 23, 42, 0.98) 100%);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+#podium-area .podium-card.silver,
+#mister-podium-area .podium-card.silver {
+    grid-column: 1;
+    order: 0;
 }
 
-.podium-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
+#podium-area .podium-card.gold,
+#mister-podium-area .podium-card.gold {
+    grid-column: 2;
+    order: 0;
+    z-index: 2;
 }
 
-.podium-card.gold {
-    padding-top: 18px;
-    padding-bottom: 14px;
-    border-color: rgba(250, 204, 21, 0.48);
-    background: linear-gradient(180deg, rgba(250, 204, 21, 0.13) 0%, rgba(15, 23, 42, 0.98) 58%);
-    box-shadow: 0 10px 26px rgba(250, 204, 21, 0.14);
-}
-.podium-card.gold::before {
-    background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+#podium-area .podium-card.bronze,
+#mister-podium-area .podium-card.bronze {
+    grid-column: 3;
+    order: 0;
 }
 
-.podium-card.silver {
-    border-color: rgba(203, 213, 225, 0.36);
-    background: linear-gradient(180deg, rgba(203, 213, 225, 0.09) 0%, rgba(15, 23, 42, 0.98) 58%);
-}
-.podium-card.silver::before {
-    background: linear-gradient(90deg, #94a3b8, #e2e8f0, #94a3b8);
-}
-
-.podium-card.bronze {
-    border-color: rgba(251, 146, 60, 0.36);
-    background: linear-gradient(180deg, rgba(217, 119, 6, 0.1) 0%, rgba(15, 23, 42, 0.98) 58%);
-}
-.podium-card.bronze::before {
-    background: linear-gradient(90deg, #b45309, #fb923c, #b45309);
+#podium-area .podium-card,
+#mister-podium-area .podium-card {
+    overflow: visible;
+    width: auto;
+    max-width: none;
+    transform: none;
 }
 
-.podium-rank-badge {
+#podium-area .podium-card.gold,
+#mister-podium-area .podium-card.gold {
+    transform: translateY(-6px);
+}
+
+#podium-area .podium-rank-badge,
+#mister-podium-area .podium-rank-badge {
+    position: static;
+    transform: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    margin-bottom: 8px;
-}
-
-.podium-card.gold .podium-rank-badge {
-    background: rgba(250, 204, 21, 0.16);
-    color: #fde047;
-    border: 1px solid rgba(250, 204, 21, 0.42);
-}
-.podium-card.silver .podium-rank-badge {
-    background: rgba(203, 213, 225, 0.14);
-    color: #e2e8f0;
-    border: 1px solid rgba(203, 213, 225, 0.36);
-}
-.podium-card.bronze .podium-rank-badge {
-    background: rgba(251, 146, 60, 0.14);
-    color: #fdba74;
-    border: 1px solid rgba(251, 146, 60, 0.36);
-}
-
-.podium-team-name {
-    width: 100%;
-    font-size: 13px;
-    font-weight: 800;
-    color: #ffffff;
-    margin-bottom: 3px;
-}
-
-.podium-user-name {
-    font-size: 11px;
-    color: var(--accent-blue);
-    font-weight: 600;
-    margin-bottom: 4px;
-    cursor: pointer;
-}
-
-.podium-meta-pill {
-    font-size: 10px;
-    color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.04);
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-}
-
-.podium-score {
-    font-size: 15px;
-    font-weight: 900;
-    color: var(--accent-neon-green);
-    line-height: 1.1;
-}
-.podium-card.gold .podium-score {
-    font-size: 17px;
-    color: #fde047;
-}
-
-.podium-action-btn {
-    margin-top: 8px;
+    min-height: 26px;
     padding: 4px 10px;
-    font-size: 10px;
-    border-radius: 8px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    color: var(--accent-blue);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: 700;
-    transition: background 0.15s ease;
-}
-.podium-action-btn:hover {
-    background: rgba(56, 189, 248, 0.24);
-}
-
-/* Badge prime 3 righe nelle tabelle */
-.rank-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 3px 7px;
-    border-radius: 999px;
+    margin: 0 auto 8px auto;
     font-size: 11px;
     font-weight: 800;
     line-height: 1;
-}
-.rank-pill.gold {
-    background: rgba(250, 204, 21, 0.16);
-    color: #fde047;
-    border: 1px solid rgba(250, 204, 21, 0.4);
-}
-.rank-pill.silver {
-    background: rgba(203, 213, 225, 0.14);
-    color: #e2e8f0;
-    border: 1px solid rgba(203, 213, 225, 0.36);
-}
-.rank-pill.bronze {
-    background: rgba(251, 146, 60, 0.14);
-    color: #fdba74;
-    border: 1px solid rgba(251, 146, 60, 0.36);
+    opacity: 1;
+    visibility: visible;
 }
 
-/* Bacheca Podi & Piazzamenti (Pagina Statistiche) */
-.podi-grid .stat-box {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.98) 100%);
-    border-radius: 14px;
-    padding: 14px 10px;
-}
-.podi-grid .stat-box.podium-stat-gold {
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    box-shadow: 0 8px 20px rgba(250, 204, 21, 0.1);
-}
-.podi-grid .stat-box.podium-stat-silver {
-    border: 1px solid rgba(203, 213, 225, 0.35);
-}
-.podi-grid .stat-box.podium-stat-bronze {
-    border: 1px solid rgba(251, 146, 60, 0.35);
+#podium-area .podium-rank-badge i,
+#mister-podium-area .podium-rank-badge i {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1;
 }
 
-.stat-medal-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+/* 2. Colonna Posizione nelle tabelle: larghezza sufficiente per icona + numero senza sbordare */
+.classifica-table th.col-pos,
+.classifica-table td.rank-cell {
+    width: 56px;
+    min-width: 56px;
+    padding-left: 4px;
+    padding-right: 4px;
+    text-align: center;
+    overflow: visible;
+}
+
+.classifica-table .rank-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
-    margin-bottom: 6px;
+    gap: 3px;
+    padding: 3px 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    max-width: 100%;
 }
-.stat-medal-icon.gold {
-    background: rgba(250, 204, 21, 0.16);
-    color: #fde047;
-    border: 1px solid rgba(250, 204, 21, 0.45);
-}
-.stat-medal-icon.silver {
-    background: rgba(203, 213, 225, 0.14);
-    color: #e2e8f0;
-    border: 1px solid rgba(203, 213, 225, 0.38);
-}
-.stat-medal-icon.bronze {
-    background: rgba(251, 146, 60, 0.14);
-    color: #fdba74;
-    border: 1px solid rgba(251, 146, 60, 0.38);
+
+.classifica-table .rank-pill i {
+    font-size: 9px;
 }
 
 @media (max-width: 480px) {
-    #podium-area,
-    #mister-podium-area {
-        gap: 6px;
+    .classifica-table th.col-pos,
+    .classifica-table td.rank-cell {
+        width: 48px;
+        min-width: 48px;
+        padding-left: 2px;
+        padding-right: 2px;
     }
-    .podium-card {
-        padding: 10px 6px 9px;
-        border-radius: 12px;
+
+    .classifica-table .rank-pill {
+        padding: 3px 4px;
+        gap: 2px;
+        font-size: 8.5px;
     }
-    .podium-card.gold {
-        padding-top: 13px;
-        padding-bottom: 11px;
+
+    .classifica-table .rank-pill i {
+        font-size: 8px;
     }
-    .podium-rank-badge {
-        padding: 3px 8px;
+
+    #podium-area .podium-rank-badge,
+    #mister-podium-area .podium-rank-badge {
+        padding: 3px 7px;
+        font-size: 9.5px;
+        gap: 3px;
+    }
+
+    #podium-area .podium-rank-badge i,
+    #mister-podium-area .podium-rank-badge i {
         font-size: 10px;
-        margin-bottom: 6px;
     }
-    .podium-team-name {
-        font-size: 11.5px;
+}
+
+@media (min-width: 768px) {
+    .classifica-table th.col-pos,
+    .classifica-table td.rank-cell {
+        width: 72px;
+        min-width: 72px;
     }
-    .podium-score {
-        font-size: 13.5px;
+
+    .classifica-table .rank-pill {
+        padding: 4px 8px;
+        gap: 4px;
+        font-size: 11px;
     }
-    .podium-card.gold .podium-score {
-        font-size: 15px;
+
+    .classifica-table .rank-pill i {
+        font-size: 11px;
     }
 }
