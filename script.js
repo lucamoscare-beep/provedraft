@@ -145,9 +145,10 @@ function ciSonoNuoveMissioni(uData) {
 function updateHomeNewMissionButton(uData) {
     const container = document.getElementById("home-new-mission-container");
     if (!container) return;
-    container.style.display = ciSonoNuoveMissioni(uData) ? "block" : "none";
+    const hasNew = ciSonoNuoveMissioni(uData);
+    container.style.display = hasNew ? "block" : "none";
 
-if (hasNew) {
+    if (hasNew) {
         let iconEl = container.querySelector("i");
         if (!iconEl) {
             iconEl = document.createElement("i");
@@ -157,8 +158,8 @@ if (hasNew) {
         iconEl.className = "fa-solid fa-rocket";
         iconEl.style.color = "#FFFFFF";
     }
-
 }
+
 
 function segnaMissioniComeViste(uData) {
     salvaMissioniViste(getIdMissioniAttuali(uData));
@@ -718,6 +719,8 @@ function renderWelcomeScreen() {
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-home");
     document.getElementById("welcome-screen").style.display = "block";
+
+   
 
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
     let gettoniRimasti = 3 - squadreGiornataCorrente.length;
