@@ -146,6 +146,18 @@ function updateHomeNewMissionButton(uData) {
     const container = document.getElementById("home-new-mission-container");
     if (!container) return;
     container.style.display = ciSonoNuoveMissioni(uData) ? "block" : "none";
+
+if (hasNew) {
+        let iconEl = container.querySelector("i");
+        if (!iconEl) {
+            iconEl = document.createElement("i");
+            const target = container.querySelector("button") || container;
+            target.prepend(iconEl);
+        }
+        iconEl.className = "fa-solid fa-rocket";
+        iconEl.style.color = "#a78bfa";
+    }
+
 }
 
 function segnaMissioniComeViste(uData) {
