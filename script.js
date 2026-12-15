@@ -1054,7 +1054,7 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
         } else {
             podiumArea.style.display = "";
             const topTre = righeConRango.slice(0, 3);
-            const ordinePodio = [2, 1, 3];
+            const ordinePodio = window.innerWidth < 768 ? [1, 2, 3] : [2, 1, 3];
 
             ordinePodio.forEach(targetRank => {
                 const misterItem = topTre[targetRank - 1];
@@ -1338,7 +1338,9 @@ async function apriSchermataClassifica(giornata) {
                 if (gruppiPodio[item.rank]) gruppiPodio[item.rank].push(item);
             });
 
-            [2, 1, 3].forEach(targetRank => {
+            const isMobilePodium = window.innerWidth < 768;
+            const ordinePodio = isMobilePodium ? [1, 2, 3] : [2, 1, 3];
+            ordinePodio.forEach(targetRank => {
                 const listaGruppo = gruppiPodio[targetRank];
                 if (listaGruppo && listaGruppo.length > 0) {
                     const classes = { 1: "gold", 2: "silver", 3: "bronze" };
@@ -2131,6 +2133,10 @@ window.addEventListener("resize", () => {
     if (recapScreen && recapScreen.style.display !== "none" && currentRecapSquadraObj) {
         const hasVoti = !!(currentRecapSquadraObj.votiGiornata && Object.keys(currentRecapSquadraObj.votiGiornata).length > 0);
         aggiornaOrdineRecapMobile(hasVoti);
+    }
+    const classificaScreen = document.getElementById("classifica-screen");
+    if (classificaScreen && classificaScreen.style.display !== "none" && classificaDataCache.esistonoVoti) {
+        apriSchermataClassifica(currentSelectedMatchday);
     }
 });
 
@@ -3716,237 +3722,185 @@ async function adminEseguiRicalcoloGiornata() {
     await ricalcolaTuttaLaGiornata(gInput);
 }
 
-async function ricalcolaTuttaLaGiornata(giornata) {
+async function ricalcolaTuttaLaGiornata(giornataDaRicalcolare) {
+    if (!currentUser) return;
+
+    try {
+        const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
+        if (!uDoc.exists || uDoc.data().isAdmin !== true) {
+            mostraNotifica("Accesso Negato", "⛔ Solo l'amministratore può lanciare il ricalcolo massivo dei voti.", "error");
+            return;
+        }
+    } catch (e) {
+        mostraNotifica("Errore Permessi", "Errore di verifica autorizzazioni.", "error");
+        return;
+    }
+
     const ok = await mostraConferma(
-        "Forza Ricalcolo",
-        `Vuoi forzare il ricalcolo e la sovrascrittura dei punteggi per <strong>TUTTE</strong> le squadre della Giornata ${giornata}?`,
+        "Ricalcolo Massivo Voti",
+        `Stai per ricalcolare i punteggi di <strong>TUTTE</strong> le squadre della Giornata <strong>${giornataDaRicalcolare}</strong> leggendo dal file <strong>voti_ok${giornataDaRicalcolare}.xlsx</strong>. Procedere?`,
         "warning",
         "Sì, ricalcola",
         "No"
     );
     if (!ok) return;
 
-    const fileName = `voti_ok${giornata}.xlsx`;
-    mostraNotifica("Ricalcolo In Corso", `🔄 Avvio ricalcolo massivo per la <strong>Giornata ${giornata}</strong>...`, "info");
-
     try {
+        const fileName = `voti_ok${giornataDaRicalcolare}.xlsx`;
         const fileResponse = await fetch(fileName, { cache: "no-store" });
         if (!fileResponse.ok) {
-            throw new Error(`HTTP ${fileResponse.status} durante il caricamento di "${fileName}"`);
+            mostraNotifica("File Voti Mancante", `Impossibile trovare il file <strong>${fileName}</strong> sul server.`, "error");
+            return;
         }
 
         const arrayBuffer = await fileResponse.arrayBuffer();
-        const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
-        const nomeFoglioVoti =
-            workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0];
-
-        if (!nomeFoglioVoti) {
-            throw new Error(`Nessun foglio trovato in "${fileName}"`);
-        }
-
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[nomeFoglioVoti]);
-        if (!Array.isArray(rows) || rows.length === 0) {
-            throw new Error(`Il foglio "${nomeFoglioVoti}" in "${fileName}" è vuoto`);
-        }
+        const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+        const rows = typeof estraiVotiCalcolatiDaWorkbook === "function"
+            ? estraiVotiCalcolatiDaWorkbook(workbook)
+            : XLSX.utils.sheet_to_json(
+                workbook.Sheets[workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0]]
+            );
 
         const snapshot = await db.collection("utenti").get();
         let squadreAggiornateTotali = 0;
-        let utentiAggiornati = 0;
 
         for (const docUser of snapshot.docs) {
             const uData = docUser.data() || {};
             const squadreArr = Array.isArray(uData.squadre) ? [...uData.squadre] : [];
             let modificato = false;
 
-            for (let i = 0; i < squadreArr.length; i++) {
-                const sq = squadreArr[i];
-                if (!sq) continue;
-
+            squadreArr.forEach(sq => {
                 const giornataSquadra = sq.giornata !== undefined ? Number(sq.giornata) : 8;
-                if (giornataSquadra !== Number(giornata)) continue;
+                if (giornataSquadra === Number(giornataDaRicalcolare)) {
+                    const votiObj = {};
+                    let totaleSquadra = 0;
+                    const riserveGiaSubentrate = new Set();
 
-                const votiObj = {};
-                const riserveGiaSubentrate = new Set();
-                const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
-                const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
+                    const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
+                    const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
 
-                tuttiGiocatori.forEach(p => {
-                    const nomePulito = String(p.nome).trim().toLowerCase();
-
-                    const matchRow =
-                        rows.find(row => {
-                            const nomeInRow = String(
-                                row.nome || row.Nome || row.NOME ||
-                                row.calciatore || row.Calciatore || row.Giocatore || ""
-                            ).trim().toLowerCase();
-                            return nomeInRow === nomePulito;
-                        }) ||
-                        rows.find(row => {
-                            const nomeInRow = String(
-                                row.nome || row.Nome || row.NOME ||
-                                row.calciatore || row.Calciatore || row.Giocatore || ""
-                            ).trim().toLowerCase();
-                            return nomeInRow && (nomeInRow.includes(nomePulito) || nomePulito.includes(nomeInRow));
-                        });
-
-                    if (matchRow) {
-                        const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
-                        const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                        if (rawVotoPuro > 0) {
-                            votiObj[p.nome] = {
-                                voto: rawVotoPuro,
-                                fantavoto: rawFanta,
-                                sv: false,
-                                gf: parseColumnVal(matchRow, ["gf", "GF"]),
-                                gs: parseColumnVal(matchRow, ["gs", "GS"]),
-                                ass: parseColumnVal(matchRow, ["ass", "Ass"]),
-                                au: parseColumnVal(matchRow, ["au", "Aut"]),
-                                esp: parseColumnVal(matchRow, ["esp", "Esp"]),
-                                amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                                rp: parseColumnVal(matchRow, ["rp", "RigP"]),
-                                rs: parseColumnVal(matchRow, ["rs", "RigS"]),
-                                rf: parseColumnVal(matchRow, ["rf"])
-                            };
-                            return;
-                        }
-                    }
-
-                    votiObj[p.nome] = {
-                        voto: 0, fantavoto: 0, sv: true,
-                        gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
-                    };
-                });
-
-                let totaleSquadra = 0;
-                (sq.schierati || []).forEach(tit => {
-                    if (!tit || !tit.nome) return;
-                    const vInfo = votiObj[tit.nome];
-                    let eff = vInfo;
-                    const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
-
-                    if (isSenzaVoto) {
-                        const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
-                        let riservaValida = null;
-
-                        for (const ris of riserveRuolo) {
-                            if (ris && ris.nome && !riserveGiaSubentrate.has(ris.nome)) {
-                                const risInfo = votiObj[ris.nome];
-                                if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
-                                    riservaValida = { obj: ris, info: risInfo };
-                                    riserveGiaSubentrate.add(ris.nome);
-                                    break;
-                                }
+                    tuttiGiocatori.forEach(p => {
+                        const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
+                        if (matchRow) {
+                            const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
+                            const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
+                            if (rawVotoPuro > 0) {
+                                votiObj[p.nome] = {
+                                    voto: rawVotoPuro,
+                                    fantavoto: rawFanta,
+                                    sv: false,
+                                    gf: parseColumnVal(matchRow, ["gf", "GF"]),
+                                    gs: parseColumnVal(matchRow, ["gs", "GS"]),
+                                    ass: parseColumnVal(matchRow, ["ass", "Ass"]),
+                                    au: parseColumnVal(matchRow, ["au", "Aut", "aut"]),
+                                    esp: parseColumnVal(matchRow, ["esp", "Esp"]),
+                                    amm: parseColumnVal(matchRow, ["amm", "Amm"]),
+                                    rp: parseColumnVal(matchRow, ["rp", "RigP", "Rp"]),
+                                    rs: parseColumnVal(matchRow, ["rs", "RigS", "Rs"]),
+                                    rf: parseColumnVal(matchRow, ["rf"])
+                                };
+                                return;
                             }
                         }
-                        eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
-                    }
 
-                    totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
-                });
+                        votiObj[p.nome] = {
+                            voto: 0, fantavoto: 0, sv: true,
+                            gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
+                        };
+                    });
 
-                squadreArr[i] = {
-                    ...sq,
-                    votiGiornata: votiObj,
-                    punteggioTotale: totaleSquadra
-                };
-                modificato = true;
-                squadreAggiornateTotali++;
-            }
+                    (sq.schierati || []).forEach(tit => {
+                        const vInfo = votiObj[tit.nome];
+                        let eff = vInfo;
+                        const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
+
+                        if (isSenzaVoto) {
+                            const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
+                            let riservaValida = null;
+
+                            for (const ris of riserveRuolo) {
+                                if (!riserveGiaSubentrate.has(ris.nome)) {
+                                    const risInfo = votiObj[ris.nome];
+                                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
+                                        riservaValida = { obj: ris, info: risInfo };
+                                        riserveGiaSubentrate.add(ris.nome);
+                                        break;
+                                    }
+                                }
+                            }
+                            eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
+                        }
+                        totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
+                    });
+
+                    sq.votiGiornata = votiObj;
+                    sq.punteggioTotale = totaleSquadra;
+                    modificato = true;
+                    squadreAggiornateTotali++;
+                }
+            });
 
             if (modificato) {
                 await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
-                utentiAggiornati++;
             }
         }
 
+        mostraNotifica("Ricalcolo Completato", `✅ Ricalcolate con successo <strong>${squadreAggiornateTotali}</strong> squadre per la Giornata <strong>${giornataDaRicalcolare}</strong>!`, "success");
         if (currentUser) await caricaDatiUtenteCloud();
-        mostraNotifica(
-            "Ricalcolo Completato",
-            `✅ Ricalcolo completato! Aggiornate <strong>${squadreAggiornateTotali}</strong> squadre su <strong>${utentiAggiornati}</strong> utenti per la Giornata ${giornata}.`,
-            "success"
-        );
-        if (typeof caricaStatisticheAdmin === "function") caricaStatisticheAdmin();
     } catch (err) {
-        console.error("Errore ricalcolaTuttaLaGiornata:", err);
-        mostraNotifica("Errore Ricalcolo", `❌ Errore durante il ricalcolo massivo: <strong>${err.message}</strong>`, "error");
+        mostraNotifica("Errore Ricalcolo", "❌ Errore durante il ricalcolo massivo: " + err.message, "error");
     }
 }
 
-function normalizzaNomeGiocatore(nome) {
-    return String(nome || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/\./g, " ")
-        .replace(/[^a-z0-9'\s-]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-}
+async function adminForzaStatoMercato(openMarket) {
+    if (!currentUser) return;
 
-function getNomeDaRigaExcel(row) {
-    if (!row || typeof row !== "object") return "";
-    const exact =
-        row.nome || row.Nome || row.NOME ||
-        row.calciatore || row.Calciatore || row.CALCIATORE ||
-        row.giocatore || row.Giocatore || row.GIOCATORE ||
-        row.player || row.Player || row.PLAYER || "";
-    if (exact) return String(exact).trim();
-
-    for (const k of Object.keys(row)) {
-        const kl = k.trim().toLowerCase();
-        if (kl === "nome" || kl === "calciatore" || kl === "giocatore" || kl === "player") {
-            return String(row[k] || "").trim();
+    try {
+        const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
+        if (!uDoc.exists || uDoc.data().isAdmin !== true) {
+            mostraNotifica("Accesso Negato", "⛔ Solo l'amministratore può modificare lo stato del mercato.", "error");
+            return;
         }
-    }
-    return "";
-}
-
-function trovaRigaVotoGiocatore(nomeGiocatore, rows) {
-    const targetNorm = normalizzaNomeGiocatore(nomeGiocatore);
-    if (!targetNorm || !Array.isArray(rows)) return null;
-
-    let match = rows.find(r => normalizzaNomeGiocatore(getNomeDaRigaExcel(r)) === targetNorm);
-    if (match) return match;
-
-    const targetNoInitial = targetNorm.replace(/\b[a-z]\b/g, "").replace(/\s+/g, " ").trim();
-    match = rows.find(r => {
-        const rNorm = normalizzaNomeGiocatore(getNomeDaRigaExcel(r));
-        const rNoInitial = rNorm.replace(/\b[a-z]\b/g, "").replace(/\s+/g, " ").trim();
-        return rNoInitial && targetNoInitial && rNoInitial === targetNoInitial;
-    });
-    if (match) return match;
-
-    const targetTokens = targetNorm.split(" ").filter(t => t.length > 1);
-    if (targetTokens.length > 0) {
-        const lastToken = targetTokens[targetTokens.length - 1];
-        const partialMatches = rows.filter(r => {
-            const rTokens = normalizzaNomeGiocatore(getNomeDaRigaExcel(r)).split(" ").filter(t => t.length > 1);
-            return rTokens.includes(lastToken);
-        });
-        if (partialMatches.length === 1) return partialMatches[0];
+    } catch (e) {
+        mostraNotifica("Errore Permessi", "Errore di verifica autorizzazioni.", "error");
+        return;
     }
 
-    return null;
-}
+    const statoTxt = openMarket ? "APERTO" : "CHIUSO";
+    const ok = await mostraConferma(
+        "Override Stato Mercato",
+        `Vuoi forzare lo stato del mercato per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong> su <strong>${statoTxt}</strong>?`,
+        "warning",
+        "Sì, forza",
+        "No"
+    );
+    if (!ok) return;
 
-function adminForzaStatoMercato(apri) {
-    if (apri) {
-        CURRENT_MATCHDAY_START = new Date(Date.now() + 86400000);
-        CURRENT_MATCHDAY_END = new Date(Date.now() + 172800000);
-        mostraNotifica("Mercato Aperto", "🔓 Mercato forzato su APERTO!", "success");
-    } else {
-        CURRENT_MATCHDAY_START = new Date(Date.now() - 3600000);
-        CURRENT_MATCHDAY_END = new Date(Date.now() + 86400000);
-        mostraNotifica("Mercato Chiuso", "🔒 Mercato forzato su CHIUSO!", "warning");
+    try {
+        const now = new Date();
+        if (openMarket) {
+            CURRENT_MATCHDAY_START = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+            CURRENT_MATCHDAY_END = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+        } else {
+            CURRENT_MATCHDAY_START = new Date(now.getTime() - 60 * 60 * 1000);
+            CURRENT_MATCHDAY_END = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        }
+
+        mostraNotifica("Stato Mercato Aggiornato", `✅ Mercato per la Giornata ${ACTIVE_MATCHDAY} impostato su <strong>${statoTxt}</strong>.`, "success");
+        renderWelcomeScreen();
+    } catch (err) {
+        mostraNotifica("Errore Mercato", "❌ Errore nell'aggiornamento dello stato mercato: " + err.message, "error");
     }
-    if (document.getElementById("welcome-screen").style.display === "block") renderWelcomeScreen();
 }
 
 function haPanchinaCompleta() {
-    const ruoliRichiesti = ["Portiere", "Difensore", "Centrocampista", "Attaccante"];
-    return ruoliRichiesti.every(ruolo =>
-        Array.isArray(riserveSelezionate[ruolo]) && riserveSelezionate[ruolo].length === 2
-    );
+    const ruoli = ["Portiere", "Difensore", "Centrocampista", "Attaccante"];
+    for (let r of ruoli) {
+        if (!riserveSelezionate[r] || riserveSelezionate[r].length < 2) {
+            return false;
+        }
+    }
+    return true;
 }
 
 function mostraNotifica(titolo, messaggio, tipo = "info") {
@@ -3956,19 +3910,24 @@ function mostraNotifica(titolo, messaggio, tipo = "info") {
     const titleEl = document.getElementById("custom-alert-title");
     const msgEl = document.getElementById("custom-alert-message");
 
-    if (!modal || !box) {
-        alert(messaggio.replace(/<[^>]*>?/gm, ''));
+    if (!modal || !box || !titleEl || !msgEl) {
+        alert(`${titolo}: ${messaggio.replace(/<[^>]*>/g, "")}`);
         return;
     }
 
-    box.className = `custom-modal-card alert-type-${tipo}`;
-    if (tipo === "success") icon.className = "fa-solid fa-circle-check";
-    else if (tipo === "error") icon.className = "fa-solid fa-triangle-exclamation";
-    else if (tipo === "warning") icon.className = "fa-solid fa-circle-exclamation";
-    else icon.className = "fa-solid fa-circle-info";
-
-    titleEl.innerText = titolo;
+    titleEl.innerHTML = titolo;
     msgEl.innerHTML = messaggio;
+
+    box.classList.remove("alert-type-info", "alert-type-success", "alert-type-warning", "alert-type-error");
+    box.classList.add(`alert-type-${tipo}`);
+
+    if (icon) {
+        if (tipo === "success") icon.className = "fa-solid fa-circle-check";
+        else if (tipo === "warning") icon.className = "fa-solid fa-triangle-exclamation";
+        else if (tipo === "error") icon.className = "fa-solid fa-circle-xmark";
+        else icon.className = "fa-solid fa-circle-info";
+    }
+
     modal.style.display = "flex";
 }
 
@@ -3977,10 +3936,12 @@ function chiudiNotificaPersonalizzata() {
     if (modal) modal.style.display = "none";
 }
 
-let confirmCallbackResolve = null;
+let confermaResolver = null;
 
-function mostraConferma(titolo, messaggio, tipo = "warning", testoSi = "Sì", testoNo = "No") {
+function mostraConferma(titolo, messaggio, tipo = "warning", labelSi = "Sì", labelNo = "No") {
     return new Promise((resolve) => {
+        confermaResolver = resolve;
+
         const modal = document.getElementById("custom-confirm-modal");
         const box = document.getElementById("custom-confirm-box");
         const icon = document.getElementById("custom-confirm-icon");
@@ -3989,32 +3950,98 @@ function mostraConferma(titolo, messaggio, tipo = "warning", testoSi = "Sì", te
         const btnYes = document.getElementById("custom-confirm-yes");
         const btnNo = document.getElementById("custom-confirm-no");
 
-        if (!modal || !box) {
-            resolve(confirm(messaggio.replace(/<[^>]*>?/gm, '')));
+        if (!modal || !titleEl || !msgEl || !btnYes || !btnNo) {
+            resolve(confirm(messaggio.replace(/<[^>]*>/g, "")));
             return;
         }
 
-        box.className = `custom-modal-card alert-type-${tipo}`;
-        if (tipo === "error") icon.className = "fa-solid fa-triangle-exclamation";
-        else if (tipo === "info") icon.className = "fa-solid fa-circle-info";
-        else icon.className = "fa-solid fa-circle-question";
-
-        titleEl.innerText = titolo;
+        titleEl.innerHTML = titolo;
         msgEl.innerHTML = messaggio;
-        if (btnYes) btnYes.innerHTML = `<i class="fa-solid fa-check"></i> ${testoSi}`;
-        if (btnNo) btnNo.innerHTML = `<i class="fa-solid fa-xmark"></i> ${testoNo}`;
+        btnYes.innerHTML = `<i class="fa-solid fa-check"></i> ${labelSi}`;
+        btnNo.innerHTML = `<i class="fa-solid fa-xmark"></i> ${labelNo}`;
 
-        confirmCallbackResolve = resolve;
+        if (box) {
+            box.classList.remove("alert-type-info", "alert-type-success", "alert-type-warning", "alert-type-error");
+            box.classList.add(`alert-type-${tipo}`);
+        }
+
+        if (icon) {
+            if (tipo === "info") icon.className = "fa-solid fa-circle-info";
+            else if (tipo === "error") icon.className = "fa-solid fa-circle-xmark";
+            else icon.className = "fa-solid fa-circle-question";
+        }
+
         modal.style.display = "flex";
     });
 }
 
-function rispondiConferma(esito) {
+function rispondiConferma(valore) {
     const modal = document.getElementById("custom-confirm-modal");
     if (modal) modal.style.display = "none";
-    if (confirmCallbackResolve) {
-        const fn = confirmCallbackResolve;
-        confirmCallbackResolve = null;
-        fn(Boolean(esito));
+
+    if (typeof confermaResolver === "function") {
+        const res = confermaResolver;
+        confermaResolver = null;
+        res(valore);
     }
+}
+
+function normalizzaNomeGiocatore(nome) {
+    return String(nome || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function trovaRigaVotoGiocatore(nomeGiocatore, rows) {
+    if (!nomeGiocatore || !Array.isArray(rows) || rows.length === 0) return null;
+    const targetNorm = normalizzaNomeGiocatore(nomeGiocatore);
+    if (!targetNorm) return null;
+
+    const getNomeRiga = (r) => {
+        for (const k of Object.keys(r)) {
+            if (["nome", "giocatore", "calciatore", "player"].includes(k.trim().toLowerCase())) {
+                return String(r[k] || "").trim();
+            }
+        }
+        return "";
+    };
+
+    for (const r of rows) {
+        const nomeRiga = getNomeRiga(r);
+        if (nomeRiga && normalizzaNomeGiocatore(nomeRiga) === targetNorm) {
+            return r;
+        }
+    }
+
+    const targetParts = targetNorm.split(" ").filter(Boolean);
+    if (targetParts.length > 0) {
+        const cognomeTarget = targetParts[targetParts.length - 1];
+        for (const r of rows) {
+            const nomeRiga = getNomeRiga(r);
+            const rigaNorm = normalizzaNomeGiocatore(nomeRiga);
+            if (!rigaNorm) continue;
+            const rigaParts = rigaNorm.split(" ").filter(Boolean);
+            const cognomeRiga = rigaParts[rigaParts.length - 1];
+            if (cognomeRiga && cognomeRiga === cognomeTarget) {
+                if (targetParts.length === 1 || rigaParts.length === 1 || rigaNorm.includes(targetNorm) || targetNorm.includes(rigaNorm)) {
+                    return r;
+                }
+            }
+        }
+    }
+
+    return null;
+}
+
+function estraiVotiCalcolatiDaWorkbook(workbook) {
+    if (!workbook || !workbook.SheetNames) return [];
+    const targetSheetName = workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti");
+    if (targetSheetName) {
+        return XLSX.utils.sheet_to_json(workbook.Sheets[targetSheetName], { defval: "" });
+    }
+    return XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
 }
