@@ -104,6 +104,60 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
+const STORAGE_KEY_MISSIONI_VISTE = "draftxi_missioni_viste_ids";
+
+function getIdMissioniAttuali(uData) {
+    if (typeof ottieniListaTraguardi !== "function") return [];
+    const baseData = uData || (typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : {});
+    return ottieniListaTraguardi(baseData).map((m, idx) => String(m.id || m.titolo || idx));
+}
+
+function getMissioniVisteSalvati() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function salvaMissioniViste(ids) {
+    try {
+        localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify([...new Set(ids.map(String))]));
+    } catch (e) {}
+}
+
+function ciSonoNuoveMissioni(uData) {
+    const attuali = getIdMissioniAttuali(uData);
+    if (!attuali.length) return false;
+
+    const viste = getMissioniVisteSalvati();
+
+    if (localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE) === null) {
+        salvaMissioniViste(attuali);
+        return false;
+    }
+
+    return attuali.some(id => !viste.includes(id));
+}
+
+function updateHomeNewMissionButton(uData) {
+    const container = document.getElementById("home-new-mission-container");
+    if (!container) return;
+    container.style.display = ciSonoNuoveMissioni(uData) ? "block" : "none";
+}
+
+function segnaMissioniComeViste(uData) {
+    salvaMissioniViste(getIdMissioniAttuali(uData));
+    updateHomeNewMissionButton(uData);
+}
+
+function apriSchermataMissioniDaHome() {
+    segnaMissioniComeViste();
+    apriSchermataMissioni();
+}
+
 function refreshFooterMarquees() {
     document.querySelectorAll('#global-footer-bar .footer-nav-label').forEach(el => {
         initMarquee(el, false);
@@ -592,7 +646,7 @@ function updateHomeStatusBannerState() {
     const container = document.getElementById("home-status-banner-container");
     const banner = document.getElementById("home-status-banner");
     const icon = document.getElementById("home-status-icon");
-    const text = document.getElementById("home-status-text");	
+    const text = document.getElementById("home-status-text");
     const ultimaGiornataVoti = getUltimaGiornataConVoti();
 
     container.style.display = "block";
@@ -671,6 +725,7 @@ function renderWelcomeScreen() {
     }
 
     updateHomeStatusBannerState();
+    updateHomeNewMissionButton();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
     const container = document.getElementById("created-teams-container");
@@ -1400,8 +1455,8 @@ function ottieniListaTraguardi(uData) {
             attuale: haFoto ? 1 : 0,
             target: 1
         },
-{
-	    id: "cecchino",
+        {
+            id: "cecchino",
             titolo: "Cecchino",
             descrizione: "Crea e salva una rosa spendendo esattamente 800 crediti",
             icona: "fa-solid fa-crosshairs",
@@ -1409,8 +1464,7 @@ function ottieniListaTraguardi(uData) {
             sbloccato: haSpesoTutto,
             attuale: haSpesoTutto ? 1 : 0,
             target: 1
-},
-
+        },
         {
             id: "mago_dei_draft",
             titolo: "Mago dei Draft",
@@ -1799,12 +1853,14 @@ async function apriSchermataMissioni(targetUserId) {
         const userDoc = await db.collection("utenti").doc(uid).get();
         const uData = userDoc.exists ? userDoc.data() : {};
         ultimiDatiUtenteMissioni = uData;
+        segnaMissioniComeViste(uData);
         const username = getRealUsername(uData, currentUser);
         const subEl = document.getElementById("missioni-sottotitolo");
         if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
         renderizzaTraguardi(uData);
     } catch (e) {
         ultimiDatiUtenteMissioni = {};
+        segnaMissioniComeViste({});
         renderizzaTraguardi({});
     }
 }
