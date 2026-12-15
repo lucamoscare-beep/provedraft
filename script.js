@@ -592,7 +592,7 @@ function updateHomeStatusBannerState() {
     const container = document.getElementById("home-status-banner-container");
     const banner = document.getElementById("home-status-banner");
     const icon = document.getElementById("home-status-icon");
-    const text = document.getElementById("home-status-text");
+    const text = document.getElementById("home-status-text");	
     const ultimaGiornataVoti = getUltimaGiornataConVoti();
 
     container.style.display = "block";
