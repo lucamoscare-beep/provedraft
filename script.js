@@ -1387,6 +1387,7 @@ function ottieniListaTraguardi(uData) {
     const numSquadre = squadre.length;
     const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
+    const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
 
     return [
         {
@@ -1399,6 +1400,17 @@ function ottieniListaTraguardi(uData) {
             attuale: haFoto ? 1 : 0,
             target: 1
         },
+{
+	    id: "cecchino",
+            titolo: "Cecchino",
+            descrizione: "Crea e salva una rosa spendendo esattamente 800 crediti",
+            icona: "fa-solid fa-crosshairs",
+            colore: "var(--accent-neon-green)",
+            sbloccato: haSpesoTutto,
+            attuale: haSpesoTutto ? 1 : 0,
+            target: 1
+},
+
         {
             id: "mago_dei_draft",
             titolo: "Mago dei Draft",
