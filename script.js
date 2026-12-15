@@ -839,9 +839,9 @@ function renderPaginaClassifica(page = 1) {
             `;
         } else {
             let rankDisplay = item.rank;
-            if (item.rank === 1) rankDisplay = `<span class="rank-pill gold"><i class="fa-solid fa-crown"></i> 1°</span>`;
-            else if (item.rank === 2) rankDisplay = `<span class="rank-pill silver"><i class="fa-solid fa-medal"></i> 2°</span>`;
-            else if (item.rank === 3) rankDisplay = `<span class="rank-pill bronze"><i class="fa-solid fa-award"></i> 3°</span>`;
+            if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
+            else if (item.rank === 2) rankDisplay = `<img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto">`;
+            else if (item.rank === 3) rankDisplay = `<img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto">`;
 
             tr.innerHTML = `
                 <td class="rank-cell">${rankDisplay}</td>
@@ -1056,36 +1056,32 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
             const topTre = righeConRango.slice(0, 3);
             const ordinePodio = [2, 1, 3];
 
-            const classes = { 1: "gold", 2: "silver", 3: "bronze" };
-            const rankBadges = {
-                1: `<i class="fa-solid fa-crown"></i> 1°`,
-                2: `<i class="fa-solid fa-medal"></i> 2°`,
-                3: `<i class="fa-solid fa-award"></i> 3°`
-            };
-
             ordinePodio.forEach(targetRank => {
                 const misterItem = topTre[targetRank - 1];
                 if (!misterItem) return;
 
+                const classes = { 1: "gold", 2: "silver", 3: "bronze" };
+                const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
                 const altriPariPunti = righeConRango.filter(x => x.punteggio === misterItem.punteggio).length - 1;
                 const subtextHtml = altriPariPunti > 0
-                    ? `<div class="podium-tie-subtext">🤝 +${altriPariPunti} a ${misterItem.punteggio} pt</div>`
+                    ? `<div class="podium-tie-subtext">🤝 e altri ${altriPariPunti} mister a ${misterItem.punteggio} pt</div>`
                     : "";
 
                 const card = document.createElement("div");
                 card.className = `podium-card ${classes[targetRank]}`;
                 card.innerHTML = `
-                    <div class="podium-rank-badge">${rankBadges[targetRank]}</div>
+                    <div class="podium-rank-badge"><img src="${trophyImages[targetRank]}" class="fanta-trophy-img" alt="${targetRank}° Posto"></div>
                     <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">
                         <div class="marquee-container"><span class="marquee-text">${misterItem.username}</span></div>
                     </div>
-                    <div class="podium-meta-pill">
-                        ${misterItem.numeroSquadre} sq. • ${misterItem.budgetResiduo} cr
+                    <div style="font-size:11px; color:var(--accent-blue); font-weight:700; margin-bottom:4px;">
+                        <i class="fa-solid fa-shield-halved"></i> ${misterItem.numeroSquadre} ${misterItem.numeroSquadre === 1 ? "squadra" : "squadre"}
                     </div>
+                    <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Crediti residui: ${misterItem.budgetResiduo} cr</div>
                     <div class="podium-score">${misterItem.punteggio} pt</div>
                     ${subtextHtml}
-                    <button onclick="apriProfiloUtente('${misterItem.userId}')" class="podium-action-btn" title="Vedi Profilo Mister">
-                        <i class="fa-solid fa-user"></i> Profilo
+                    <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Profilo Mister">
+                        <i class="fa-solid fa-user"></i>
                     </button>
                 `;
                 podiumArea.appendChild(card);
@@ -1181,9 +1177,9 @@ function renderPaginaMister(page = 1) {
 
         let rankDisplay = "-";
         if (esistonoVoti && item.rank) {
-            if (item.rank === 1) rankDisplay = `<span class="rank-pill gold"><i class="fa-solid fa-crown"></i> 1°</span>`;
-            else if (item.rank === 2) rankDisplay = `<span class="rank-pill silver"><i class="fa-solid fa-medal"></i> 2°</span>`;
-            else if (item.rank === 3) rankDisplay = `<span class="rank-pill bronze"><i class="fa-solid fa-award"></i> 3°</span>`;
+            if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
+            else if (item.rank === 2) rankDisplay = `<img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto">`;
+            else if (item.rank === 3) rankDisplay = `<img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto">`;
             else rankDisplay = item.rank;
         }
 
@@ -1342,36 +1338,32 @@ async function apriSchermataClassifica(giornata) {
                 if (gruppiPodio[item.rank]) gruppiPodio[item.rank].push(item);
             });
 
-            const classes = { 1: "gold", 2: "silver", 3: "bronze" };
-            const rankBadges = {
-                1: `<i class="fa-solid fa-crown"></i> 1°`,
-                2: `<i class="fa-solid fa-medal"></i> 2°`,
-                3: `<i class="fa-solid fa-award"></i> 3°`
-            };
-
             [2, 1, 3].forEach(targetRank => {
                 const listaGruppo = gruppiPodio[targetRank];
                 if (listaGruppo && listaGruppo.length > 0) {
+                    const classes = { 1: "gold", 2: "silver", 3: "bronze" };
+                    const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
                     const leaderCard = listaGruppo[0];
                     const puntiLeader = leaderCard.punteggio;
                     const quantiConStessoPunteggio = tutteSquadreLega.filter(x => x.punteggio === puntiLeader).length;
                     const altriPariPunti = quantiConStessoPunteggio - 1;
 
-                    const subtextHtml = altriPariPunti > 0
-                        ? `<div class="podium-tie-subtext">🤝 +${altriPariPunti} a ${puntiLeader} pt</div>`
-                        : "";
+                    let subtextHtml = "";
+                    if (altriPariPunti > 0) {
+                        subtextHtml = `<div class="podium-tie-subtext">🤝 e altri ${altriPariPunti} fantallenator${altriPariPunti === 1 ? 'e' : 'i'} a ${puntiLeader} pt</div>`;
+                    }
 
                     const card = document.createElement("div");
                     card.className = `podium-card ${classes[targetRank]}`;
                     card.innerHTML = `
-                        <div class="podium-rank-badge">${rankBadges[targetRank]}</div>
+                        <div class="podium-rank-badge"><img src="${trophyImages[targetRank]}" class="fanta-trophy-img" alt="${targetRank}° Posto"></div>
                         <div class="podium-team-name"><div class="marquee-container"><span class="marquee-text">${leaderCard.nomeSquadra}</span></div></div>
-                        <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')"><span class="marquee-container" style="display:inline-block; max-width:120px; vertical-align:middle;"><span class="marquee-text">${leaderCard.username}</span></span></div>
-                        <div class="podium-meta-pill">${leaderCard.budgetResiduo} cr residui</div>
+                        <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')"><i class="fa-solid fa-user"></i> <span class="marquee-container" style="display:inline-block; max-width:140px; vertical-align:middle;"><span class="marquee-text">${leaderCard.username}</span></span></div>
+                        <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
                         <div class="podium-score">${leaderCard.punteggio} pt</div>
                         ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="podium-action-btn" title="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i> Rosa
+                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
+                            <i class="fa-solid fa-eye"></i>
                         </button>
                     `;
                     podiumArea.appendChild(card);
