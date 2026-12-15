@@ -1437,12 +1437,76 @@ async function apriSchermataClassifica(giornata) {
     }
 }
 
+function calcolaPodiUtenteDaSnapshot(targetUserId, allDocs) {
+    let ori = 0;
+    let argenti = 0;
+    let bronzi = 0;
+    const ultimaGiornataVoti = getUltimaGiornataConVoti();
+
+    if (!targetUserId || !Array.isArray(allDocs)) {
+        return { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
+    }
+
+    for (let g = 1; g <= ultimaGiornataVoti; g++) {
+        const listaGiornata = [];
+        allDocs.forEach(docU => {
+            const uid = docU.id || docU.userId;
+            const dU = typeof docU.data === "function" ? docU.data() : docU;
+            const sArr = (dU && dU.squadre) || [];
+            sArr.forEach(sq => {
+                const gSq = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+                const haVoti = sq.punteggioTotale !== null && sq.punteggioTotale !== undefined;
+                if (gSq === g && haVoti) {
+                    listaGiornata.push({
+                        userId: uid,
+                        punteggio: Number(sq.punteggioTotale) || 0,
+                        budgetResiduo: sq.budget !== undefined && sq.budget !== null ? Number(sq.budget) : 0
+                    });
+                }
+            });
+        });
+
+        if (listaGiornata.length === 0) continue;
+
+        listaGiornata.sort((a, b) =>
+            b.punteggio !== a.punteggio
+                ? b.punteggio - a.punteggio
+                : b.budgetResiduo - a.budgetResiduo
+        );
+
+        listaGiornata.forEach((item, index) => {
+            if (item.userId === targetUserId) {
+                if (index === 0) ori++;
+                else if (index === 1) argenti++;
+                else if (index === 2) bronzi++;
+            }
+        });
+    }
+
+    return {
+        ori,
+        argenti,
+        bronzi,
+        podiTotali: ori + argenti + bronzi
+    };
+}
+
 function ottieniListaTraguardi(uData) {
     const squadre = (uData && uData.squadre) ? uData.squadre : [];
     const numSquadre = squadre.length;
     const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
     const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
+
+    const podiStats = (uData && uData.podiStats) ? uData.podiStats : { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
+    const ori = Number(podiStats.ori) || 0;
+    const argenti = Number(podiStats.argenti) || 0;
+    const bronzi = Number(podiStats.bronzi) || 0;
+    const podiTotali = Number(podiStats.podiTotali) || (ori + argenti + bronzi);
+
+    const haPrimoPosto = ori >= 1;
+    const haAlmenoSecondoPosto = (ori + argenti) >= 1;
+    const haAlmenoTerzoPosto = (ori + argenti + bronzi) >= 1;
 
     return [
         {
@@ -1464,6 +1528,46 @@ function ottieniListaTraguardi(uData) {
             sbloccato: haSpesoTutto,
             attuale: haSpesoTutto ? 1 : 0,
             target: 1
+        },
+        {
+            id: "mister_d_oro",
+            titolo: "Mister d'Oro",
+            descrizione: "Una tua squadra si è classificata prima in almeno una giornata",
+            icona: "fa-solid fa-medal",
+            colore: "var(--accent-gold)",
+            sbloccato: haPrimoPosto,
+            attuale: haPrimoPosto ? 1 : 0,
+            target: 1
+        },
+        {
+            id: "mister_d_argento",
+            titolo: "Mister d'Argento",
+            descrizione: "Una tua squadra si è classificata almeno seconda in una giornata",
+            icona: "fa-solid fa-award",
+            colore: "#cbd5e1",
+            sbloccato: haAlmenoSecondoPosto,
+            attuale: haAlmenoSecondoPosto ? 1 : 0,
+            target: 1
+        },
+        {
+            id: "mister_bronzo",
+            titolo: "Mister Bronzo",
+            descrizione: "Una tua squadra si è classificata almeno terza in una giornata",
+            icona: "fa-solid fa-shield",
+            colore: "#d97706",
+            sbloccato: haAlmenoTerzoPosto,
+            attuale: haAlmenoTerzoPosto ? 1 : 0,
+            target: 1
+        },
+        {
+            id: "mister_podio",
+            titolo: "Mister Podio",
+            descrizione: "Colleziona almeno 15 podi con tutte le tue squadre",
+            icona: "fa-solid fa-trophy",
+            colore: "#facc15",
+            sbloccato: podiTotali >= 15,
+            attuale: podiTotali,
+            target: 15
         },
         {
             id: "mago_dei_draft",
@@ -1762,38 +1866,11 @@ async function apriProfiloUtente(targetUserId) {
             if (count > maxScelteModulo) { maxScelteModulo = count; moduloPreferito = mod; }
         }
 
-        let ori = 0, argenti = 0, bronzi = 0;
-        const ultimaGiornataVoti = getUltimaGiornataConVoti();
         const snapAll = await db.collection("utenti").get();
-
-        for (let g = 1; g <= ultimaGiornataVoti; g++) {
-            let listaGiornata = [];
-            snapAll.forEach(docU => {
-                const dU = docU.data();
-                const sArr = dU.squadre || [];
-                sArr.forEach(sq => {
-                    let gSq = sq.giornata !== undefined ? sq.giornata : 8;
-                    if (gSq === g) {
-                        listaGiornata.push({
-                            userId: docU.id,
-                            punteggio: sq.punteggioTotale !== null && sq.punteggioTotale !== undefined ? sq.punteggioTotale : 0,
-                            budgetResiduo: sq.budget !== undefined && sq.budget !== null ? sq.budget : 0
-                        });
-                    }
-                });
-            });
-
-            if (listaGiornata.length === 0) continue;
-            listaGiornata.sort((a, b) => b.punteggio !== a.punteggio ? b.punteggio - a.punteggio : b.budgetResiduo - a.budgetResiduo);
-
-            listaGiornata.forEach((item, index) => {
-                if (item.userId === targetUserId) {
-                    if (index === 0) ori++;
-                    else if (index === 1) argenti++;
-                    else if (index === 2) bronzi++;
-                }
-            });
-        }
+        const podiStats = calcolaPodiUtenteDaSnapshot(targetUserId, snapAll.docs);
+        const ori = podiStats.ori;
+        const argenti = podiStats.argenti;
+        const bronzi = podiStats.bronzi;
 
         document.getElementById("stat-squadre-create").innerText = squadreCreateCount;
         document.getElementById("stat-draft-tentati").innerText = draftTentati;
@@ -1817,7 +1894,7 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-podi-argento").innerText = argenti;
         document.getElementById("stat-podi-bronzo").innerText = bronzi;
 
-        renderizzaBadgeMissioniProfilo(uData);
+        renderizzaBadgeMissioniProfilo({ ...uData, podiStats });
     } catch (err) {
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
         tornaAllaHome();
@@ -1850,8 +1927,13 @@ async function apriSchermataMissioni(targetUserId) {
     document.getElementById("missioni-screen").scrollTop = 0;
 
     try {
-        const userDoc = await db.collection("utenti").doc(uid).get();
-        const uData = userDoc.exists ? userDoc.data() : {};
+        const [userDoc, allUsersSnap] = await Promise.all([
+            db.collection("utenti").doc(uid).get(),
+            db.collection("utenti").get()
+        ]);
+        const baseData = userDoc.exists ? userDoc.data() : {};
+        const podiStats = calcolaPodiUtenteDaSnapshot(uid, allUsersSnap.docs);
+        const uData = { ...baseData, podiStats };
         ultimiDatiUtenteMissioni = uData;
         segnaMissioniComeViste(uData);
         const username = getRealUsername(uData, currentUser);
@@ -3473,8 +3555,14 @@ async function caricaNuovaFotoProfiloBase64(event) {
                 await db.collection("utenti").doc(currentUser.uid).update({ photoURL: base64String });
                 aggiornaAvatarGrafica(base64String);
 
-                const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
-                if (uDoc.exists) renderizzaTraguardi(uDoc.data());
+                const [uDoc, allUsersSnap] = await Promise.all([
+                    db.collection("utenti").doc(currentUser.uid).get(),
+                    db.collection("utenti").get()
+                ]);
+                if (uDoc.exists) {
+                    const podiStats = calcolaPodiUtenteDaSnapshot(currentUser.uid, allUsersSnap.docs);
+                    renderizzaTraguardi({ ...uDoc.data(), podiStats });
+                }
 
                 mostraNotifica("Foto Aggiornata", "📸 Foto profilo aggiornata con successo!", "success");
             } catch (err) {
