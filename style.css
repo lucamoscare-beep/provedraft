@@ -898,21 +898,25 @@ h1, h2, h3, h4 {
 ========================================================= */
 #welcome-screen #home-status-banner.home-status-banner {
     position: relative;
-    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     padding: 13px 16px;
     border-radius: 14px;
     font-size: 13px;
     font-weight: 800;
     overflow: hidden;
+    text-align: center;
 }
 
 #welcome-screen #home-status-banner #home-status-text {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 6px;
-    flex: 1;
-    text-align: left;
+    text-align: center;
 }
 
 #welcome-screen #home-status-banner.waiting {
