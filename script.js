@@ -155,7 +155,7 @@ if (hasNew) {
             target.prepend(iconEl);
         }
         iconEl.className = "fa-solid fa-rocket";
-        iconEl.style.color = "#a78bfa";
+        iconEl.style.color = "#c4b5fd";
     }
 
 }
