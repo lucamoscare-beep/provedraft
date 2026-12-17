@@ -2444,7 +2444,7 @@ async function annullaERicominciaDraft() {
         incrementaDraftTentatiCloud();
         const titleHtml = isTestMode ? '<h2>Allenati • Scegli il giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
         const subHtml = isTestMode
-            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: la squadra non partecipa alla classifica di gioranata</span>'
+            ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: la squadra non partecipa alla classifica di giornata</span>'
             : '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>';
         const btnText = isTestMode ? 'Ricomincia' : 'Ricomincia Draft';
 
