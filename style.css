@@ -3480,10 +3480,17 @@ h1, h2, h3, h4 {
 }
 
 .auth-logo-img {
-    width: 110px;
+    width: 160px;          /* Più grande su mobile (prima era 110px) */
     height: auto;
     object-fit: contain;
-    border-radius: 12px;
     display: block;
+    margin: 0 auto 20px;   /* Centra orizzontalmente e aggiunge spazio sotto */
+    border-radius: 12px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 768px) {
+    .auth-logo-img {
+        width: 220px;      /* Ancora più grande su desktop */
+    }
 }
