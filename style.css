@@ -2336,10 +2336,10 @@ h1, h2, h3, h4 {
     justify-content: space-between;
 }
 
-.draftxi-logo-wrapper { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.brand-logo-wrapper { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .season-pill { display: inline-block; font-size: 10px; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); padding: 3px 10px; border-radius: 20px; margin-bottom: 4px; }
-.draftxi-title { font-size: 32px; font-weight: 900; color: #ffffff; margin: 0; line-height: 1; }
-.draftxi-title span { background: linear-gradient(90deg, #38bdf8, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-title { font-size: 32px; font-weight: 900; color: #ffffff; margin: 0; line-height: 1; }
+.brand-title span { background: linear-gradient(90deg, #38bdf8, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .landing-subtitle { font-size: 13px; color: #94a3b8; line-height: 1.5; margin: 0 0 24px 0; }
 .landing-features-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .landing-feature-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; }
@@ -2393,7 +2393,7 @@ h1, h2, h3, h4 {
     .auth-landing-container { flex-direction: column; max-width: 480px; margin: 8px auto; }
     .auth-landing-info, .auth-landing-form-side { padding: 24px 18px; }
     .auth-landing-info { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-    .draftxi-title { font-size: 26px; }
+    .brand-title { font-size: 26px; }
 }
 
 /* MODALE NOTIFICA & CONFERMA */
@@ -3469,4 +3469,21 @@ h1, h2, h3, h4 {
     #welcome-screen .home-new-mission-btn:hover .home-new-mission-arrow {
         transform: translateX(3px);
     }
+}
+/* LOGHI 1DI5 */
+.header-logo-img {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+}
+
+.auth-logo-img {
+    width: 110px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }

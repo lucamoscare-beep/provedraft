@@ -104,7 +104,7 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
-const STORAGE_KEY_MISSIONI_VISTE = "draftxi_missioni_viste_ids";
+const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
 
 function getIdMissioniAttuali(uData) {
     if (typeof ottieniListaTraguardi !== "function") return [];
@@ -426,7 +426,7 @@ function chiudiPopupPrivacyBackdrop(event) {
 function apriPopupRegolamento(event) {
     if (event) event.preventDefault();
     mostraNotifica(
-        "Regolamento di Gioco – DraftXI",
+        "Regolamento di Gioco – 1di5",
         "Ogni giornata hai <strong>3 gettoni</strong> per creare rose da <strong>24 giocatori</strong> (3P, 7D, 8C, 6A) con <strong>800 crediti</strong>. A parità di punteggio prevale il credito residuo. Puoi consultare il regolamento completo in qualsiasi momento dall'app.",
         "info"
     );

@@ -21,22 +21,10 @@
 
 <!-- HEADER GLOBALE -->
 <header id="global-header-bar" class="global-header" style="display: none;">
-    <!-- Logo DraftXI cliccabile per tornare alla Home -->
+    <!-- Logo 1di5 cliccabile per tornare alla Home -->
     <div class="logo-area" onclick="tornaAllaHome()" title="Torna alla Home">
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="16" fill="url(#header_logo_grad)" fill-opacity="0.18" stroke="url(#header_logo_grad)" stroke-width="3"/>
-            <path d="M20 18H30C37.732 18 44 24.268 44 32C44 39.732 37.732 46 30 46H20V18Z" stroke="#38BDF8" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M26 25L36 39M36 25L26 39" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="48" cy="20" r="3.5" fill="#FBBF24"/>
-            <defs>
-                <linearGradient id="header_logo_grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#38BDF8"/>
-                    <stop offset="1" stop-color="#10B981"/>
-                </linearGradient>
-            </defs>
-        </svg>
+        <img src="1di5logoHeader.jpg" alt="1di5 Logo" class="header-logo-img">
         <div class="header-brand-text">
-            <span class="brand-name">Draft<span>XI</span></span>
             <span class="brand-sub">SERIE A</span>
         </div>
     </div>
@@ -64,7 +52,7 @@
     </div>
 </header>
 
-<!-- SCHERMATA DI BENVENUTO E AUTENTICAZIONE - DRAFTXI -->
+<!-- SCHERMATA DI BENVENUTO E AUTENTICAZIONE - 1DI5 -->
 <div id="auth-modal" class="auth-landing-overlay">
     <div class="stadium-glow glow-left"></div>
     <div class="stadium-glow glow-right"></div>
@@ -73,22 +61,10 @@
         <!-- COLONNA SINISTRA: BRAND & MECCANICHE DI GIOCO -->
         <div class="auth-landing-info">
             <div class="landing-brand-header">
-                <div class="draftxi-logo-wrapper">
-                    <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="64" height="64" rx="16" fill="url(#logo_grad)" fill-opacity="0.15" stroke="url(#logo_grad)" stroke-width="2.5"/>
-                        <path d="M20 18H30C37.732 18 44 24.268 44 32C44 39.732 37.732 46 30 46H20V18Z" stroke="#38BDF8" stroke-width="3.5" stroke-linejoin="round"/>
-                        <path d="M26 25L36 39M36 25L26 39" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle cx="48" cy="20" r="3" fill="#FBBF24"/>
-                        <defs>
-                            <linearGradient id="logo_grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#38BDF8"/>
-                                <stop offset="1" stop-color="#10B981"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
+                <div class="brand-logo-wrapper">
+                    <img src="logoAccount.jpg" alt="1di5 - Uno di Cinque" class="auth-logo-img">
                     <div>
                         <span class="season-pill">STAGIONE 2026/27</span>
-                        <h1 class="draftxi-title">Draft<span>XI</span></h1>
                     </div>
                 </div>
                 <p class="landing-subtitle">Costruisci l'undici perfetto e lancia la tua sfida agli altri Mister ogni settimana.</p>
@@ -152,7 +128,7 @@
 
                     <div class="input-group">
                         <label><i class="fa-solid fa-envelope"></i> Email</label>
-                        <input type="email" id="login-email" required placeholder="mister@draftxi.it" class="styled-input">
+                        <input type="email" id="login-email" required placeholder="mister@1di5.it" class="styled-input">
                     </div>
 
                     <div class="input-group">
@@ -194,7 +170,7 @@
 
                     <div class="input-group">
                         <label><i class="fa-solid fa-envelope"></i> Email</label>
-                        <input type="email" id="reg-email" required placeholder="mister@draftxi.it" class="styled-input">
+                        <input type="email" id="reg-email" required placeholder="mister@1di5.it" class="styled-input">
                     </div>
 
                     <div class="input-group">
@@ -209,11 +185,11 @@
                         <label class="privacy-checkbox-label">
                             <input type="checkbox" id="reg-accept-privacy" required>
                             <span>
-                                Dichiaro di aver letto e compreso l'<a href="#" onclick="apriPopupPrivacy(event)">Informativa Privacy</a> e accetto il <a href="#" onclick="apriPopupRegolamento(event)">Regolamento di gioco</a> di DraftXI.
+                                Dichiaro di aver letto e compreso l'<a href="#" onclick="apriPopupPrivacy(event)">Informativa Privacy</a> e accetto il <a href="#" onclick="apriPopupRegolamento(event)">Regolamento di gioco</a> di 1di5.
                             </span>
                         </label>
                         <p class="privacy-mini-note">
-                            I tuoi dati (nome, cognome, email e username) sono trattati da <strong>DraftXI</strong> esclusivamente per la gestione dell'account e del gioco, ai sensi dell'art. 13 GDPR.
+                            I tuoi dati (nome, cognome, email e username) sono trattati da <strong>1di5</strong> esclusivamente per la gestione dell'account e del gioco, ai sensi dell'art. 13 GDPR.
                         </p>
                     </div>
 
@@ -228,7 +204,7 @@
 
                     <div class="input-group">
                         <label><i class="fa-solid fa-envelope"></i> Email registrata</label>
-                        <input type="email" id="forgot-email" required placeholder="mister@draftxi.it" class="styled-input">
+                        <input type="email" id="forgot-email" required placeholder="mister@1di5.it" class="styled-input">
                     </div>
 
                     <button type="submit" class="btn-action-primary auth-submit-btn">
@@ -266,7 +242,7 @@
                 <strong>2. Dati raccolti:</strong> nome, cognome, indirizzo email, nome allenatore (username), identificativo tecnico account (UID), data di accettazione dell'informativa, dati di gioco (rose, formazioni, punteggi, classifiche) ed eventuale foto profilo.
             </p>
             <p class="privacy-popup-p">
-                <strong>3. Finalità e base giuridica:</strong> i dati vengono trattati per creare e gestire l'account, consentire la partecipazione a DraftXI e calcolare le classifiche (<em>art. 6.1.b GDPR</em>), nonché per prevenire abusi e proteggere la piattaforma (<em>art. 6.1.f GDPR</em>). Nelle classifiche viene mostrato l'username e non l'indirizzo email.
+                <strong>3. Finalità e base giuridica:</strong> i dati vengono trattati per creare e gestire l'account, consentire la partecipazione a 1di5 e calcolare le classifiche (<em>art. 6.1.b GDPR</em>), nonché per prevenire abusi e proteggere la piattaforma (<em>art. 6.1.f GDPR</em>). Nelle classifiche viene mostrato l'username e non l'indirizzo email.
             </p>
             <p class="privacy-popup-p">
                 <strong>4. Conservazione e fornitori:</strong> i dati sono conservati tramite <strong>Google Firebase</strong> per tutta la durata dell'iscrizione o fino a richiesta di cancellazione, e non vengono ceduti a terzi per scopi commerciali.
@@ -798,7 +774,7 @@
     <div class="profilo-header">
         <div>
             <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-scale-balanced" style="color:var(--accent-neon-green);"></i> Regolamento Ufficiale – DraftXI
+                <i class="fa-solid fa-scale-balanced" style="color:var(--accent-neon-green);"></i> Regolamento Ufficiale – 1di5
             </h2>
             <span style="font-size:11px; color:var(--text-muted);">Meccaniche di gioco, calcolo voti, classifiche e note legali</span>
         </div>
@@ -810,10 +786,10 @@
     <div class="regolamento-sections-list">
         <div class="profilo-section-card regolamento-card">
             <h3 class="regolamento-card-title" style="color: var(--accent-blue);">
-                <i class="fa-solid fa-gamepad"></i> 1. Cos'è DraftXI e come funziona
+                <i class="fa-solid fa-gamepad"></i> 1. Cos'è 1di5 e come funziona
             </h3>
             <p class="regolamento-intro-p">
-                <strong>DraftXI</strong> è un gioco fantasy calcistico basato su sfide secche per singola giornata di campionato. A differenza dei tornei tradizionali a rosa fissa, ogni turno rappresenta una competizione nuova in cui tutti ripartono alla pari.
+                <strong>1di5</strong> è un gioco fantasy calcistico basato su sfide secche per singola giornata di campionato. A differenza dei tornei tradizionali a rosa fissa, ogni turno rappresenta una competizione nuova in cui tutti ripartono alla pari.
             </p>
             <ul class="regolamento-list">
                 <li><strong>3 Gettoni a giornata:</strong> per ogni turno di campionato hai a disposizione <strong>3 gettoni</strong>, che ti permettono di creare e iscrivere fino a <strong>3 squadre diverse</strong>.</li>
@@ -860,7 +836,7 @@
                 <i class="fa-solid fa-circle-exclamation"></i> 5. Note Legali 
             </h3>
             <ul class="regolamento-list">
-                <li><strong>Progetto indipendente:</strong> <strong>DraftXI</strong> è una piattaforma ludica e ricreativa del tutto indipendente e <strong>non è affiliata, associata, autorizzata, sponsorizzata né in alcun modo collegata ufficialmente alla Lega Nazionale Professionisti Serie A, alla FIGC, a club calcistici, a calciatori o a testate giornalistiche</strong>.</li>
+                <li><strong>Progetto indipendente:</strong> <strong>1di5</strong> è una piattaforma ludica e ricreativa del tutto indipendente e <strong>non è affiliata, associata, autorizzata, sponsorizzata né in alcun modo collegata ufficialmente alla Lega Nazionale Professionisti Serie A, alla FIGC, a club calcistici, a calciatori o a testate giornalistiche</strong>.</li>
                 <li><strong>Uso descrittivo dei riferimenti:</strong> i nomi di calciatori, squadre e competizioni eventualmente citati all'interno del sito sono utilizzati esclusivamente a scopo informativo e descrittivo per consentire lo svolgimento del gioco statistico.</li>
                 <li><strong>Accettazione del regolamento:</strong> Salvando e iscrivendo una squadra alla giornata si accetta tacitamente il regolamento di questa pagina. Allo stesso tempo si accettano, senza reclamo, i voti, i fantavoti e le classifiche pubblicate dopo il calcolo della giornata.</li>
             </ul>
@@ -1019,7 +995,7 @@
     </div>
 </div>
 
-<!-- MODALE DI SERVIZIO PERSONALIZZATA DRAFTXI -->
+<!-- MODALE DI SERVIZIO PERSONALIZZATA 1DI5 -->
 <div id="custom-alert-modal" class="custom-modal-overlay" style="display: none;">
     <div id="custom-alert-box" class="custom-modal-card alert-type-info">
         <div id="custom-alert-icon-wrapper" class="custom-alert-icon">
@@ -1033,7 +1009,7 @@
     </div>
 </div>
 
-<!-- MODALE DI CONFERMA SÌ / NO PERSONALIZZATA DRAFTXI -->
+<!-- MODALE DI CONFERMA SÌ / NO PERSONALIZZATA 1DI5 -->
 <div id="custom-confirm-modal" class="custom-modal-overlay" style="display: none;">
     <div id="custom-confirm-box" class="custom-modal-card alert-type-warning">
         <div id="custom-confirm-icon-wrapper" class="custom-alert-icon">
