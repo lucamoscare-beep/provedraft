@@ -2661,20 +2661,6 @@ function renderPlayers() {
         const isSuper = Number(p.valore) > 100;
         const letteraRuolo = getRoleLetter(p.ruolo);
         const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
-	const partitaHtml = partitaLabel
-    ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>`
-    : "";
-
-cardHtml += `
-    <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
-        <div>
-            <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
-            <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
-        </div>
-        <div>${statoLabel}</div>
-    </div>
-`;
-
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
         card.onclick = () => {
@@ -2853,7 +2839,11 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
     giocatoriRuolo.forEach(p => {
         const isTitolarissimo = schierati.some(s => s.nome === p.nome);
         const isRiserva = riserveSelezionate[ruolo].some(r => r.nome === p.nome);
+	const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
+        const partitaHtml = partitaLabel
 
+            ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>`
+            : "";
         let statoLabel = `<span style="color:var(--accent-blue); font-size:10px;">Disponibile</span>`;
         if (isTitolarissimo) statoLabel = `<span style="color:var(--accent-neon-green); font-size:10px;">👤 Già in Campo</span>`;
         else if (isRiserva) statoLabel = `<span style="color:var(--accent-gold); font-size:10px;">🛋️ In Panchina</span>`;
@@ -2895,7 +2885,11 @@ function apriModaleRimuoviGiocatore(ruolo) {
 
     const titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
     const riserveRuolo = riserveSelezionate[ruolo] || [];
-
+	const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
+        const partitaHtml = partitaLabel
+            
+? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>`
+            : "";
     let cardHtml = `
         <div class="custom-modal-card" style="border: 2px solid ${colorRuolo};">
             <h3 style="color:${colorRuolo}; font-size:16px; margin-bottom:4px;">Rimuovi Giocatore</h3>
@@ -2911,7 +2905,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
                 <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
-                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
+                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
                     </div>
                     <div><span style="color:var(--accent-neon-green); font-size:10px; font-weight:bold;">👤 In Campo</span></div>
                 </div>
@@ -2923,7 +2917,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
                 <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
-                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
+                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
                     </div>
                     <div><span style="color:var(--accent-gold); font-size:10px; font-weight:bold;">🛋️ Panchina R${idx + 1}</span></div>
                 </div>
