@@ -2966,61 +2966,72 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
     const idxGiocatoreInCampo = schierati.findIndex(s => s.nome === playerObj.nome);
     const idxGiocatoreInPanca = (riserveSelezionate[ruolo] || []).findIndex(r => r.nome === playerObj.nome);
 
-    if (idxGiocatoreInCampo !== -1) {
-        schierati.splice(idxGiocatoreInCampo, 1);
-    }
-    if (idxGiocatoreInPanca !== -1) {
-        riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
-    }
-
     if (targetType === "campo") {
+        if (idxGiocatoreInCampo !== -1) schierati.splice(idxGiocatoreInCampo, 1);
+        if (idxGiocatoreInPanca !== -1) riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
         schierati.push(playerObj);
     } else if (targetType.startsWith("campo_indice_")) {
         const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
 
-        let matchCount = 0;
-        let globalIdxTarget = -1;
-        for (let i = 0; i < schierati.length; i++) {
-            if (schierati[i].ruolo === ruolo) {
-                if (matchCount === indexTitolare) {
-                    globalIdxTarget = i;
-                    break;
-                }
-                matchCount++;
-            }
-        }
+        // Trova l'indice globale in `schierati` dello slot cliccato PRIMA di fare splice
+        const indiciRuolo = [];
+        schierati.forEach((s, idx) => {
+            if (s.ruolo === ruolo) indiciRuolo.push(idx);
+        });
+        const globalIdxTarget = indiciRuolo[indexTitolare];
 
-        if (globalIdxTarget !== -1) {
+        if (globalIdxTarget !== undefined) {
             const vecchioTitolare = schierati[globalIdxTarget];
-            schierati[globalIdxTarget] = playerObj;
 
-            if (vecchioTitolare && vecchioTitolare.nome !== playerObj.nome) {
-                const ancoraInCampo = schierati.some(s => s.nome === vecchioTitolare.nome);
-                const giaInPanca = (riserveSelezionate[ruolo] || []).some(r => r.nome === vecchioTitolare.nome);
-                if (!ancoraInCampo && !giaInPanca && riserveSelezionate[ruolo].length < 2) {
-                    if (idxGiocatoreInPanca !== -1 && idxGiocatoreInPanca <= riserveSelezionate[ruolo].length) {
-                        riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 0, vecchioTitolare);
-                    } else {
-                        riserveSelezionate[ruolo].push(vecchioTitolare);
-                    }
+            // Se hai cliccato sul giocatore già presente in questo slot, chiudi senza alterare l'ordine
+            if (vecchioTitolare && vecchioTitolare.nome === playerObj.nome) {
+                chiudiModale();
+                return;
+            }
+
+            // Rimuovi playerObj dalla sua posizione precedente (campo o panca)
+            if (idxGiocatoreInCampo !== -1) schierati.splice(idxGiocatoreInCampo, 1);
+            if (idxGiocatoreInPanca !== -1) riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
+
+            // Ricalcola lo slot target dopo l'eventuale rimozione di playerObj
+            const indiciAggiornati = [];
+            schierati.forEach((s, idx) => {
+                if (s.ruolo === ruolo) indiciAggiornati.push(idx);
+            });
+            const nuovoGlobalIdx = indiciAggiornati[indexTitolare] ?? schierati.length;
+
+            schierati.splice(nuovoGlobalIdx, 0, playerObj);
+
+            // Se il vecchio titolare non è più in campo, rimettilo in panca (se c'è spazio)
+            const ancoraInCampo = schierati.some(s => s.nome === vecchioTitolare.nome);
+            const giaInPanca = (riserveSelezionate[ruolo] || []).some(r => r.nome === vecchioTitolare.nome);
+            if (!ancoraInCampo && !giaInPanca && riserveSelezionate[ruolo].length < 2) {
+                if (idxGiocatoreInPanca !== -1 && idxGiocatoreInPanca <= riserveSelezionate[ruolo].length) {
+                    riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 0, vecchioTitolare);
+                } else {
+                    riserveSelezionate[ruolo].push(vecchioTitolare);
                 }
             }
         } else {
+            if (idxGiocatoreInCampo !== -1) schierati.splice(idxGiocatoreInCampo, 1);
+            if (idxGiocatoreInPanca !== -1) riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
             schierati.push(playerObj);
         }
     } else {
         const index = parseInt(targetType, 10);
         const vecchioInPanca = riserveSelezionate[ruolo][index];
 
-        if (vecchioInPanca && vecchioInPanca.nome !== playerObj.nome) {
-            riserveSelezionate[ruolo][index] = playerObj;
-            if (idxGiocatoreInCampo !== -1) {
-                schierati.splice(idxGiocatoreInCampo, 0, vecchioInPanca);
-            }
-        } else if (riserveSelezionate[ruolo].length > index) {
-            riserveSelezionate[ruolo][index] = playerObj;
-        } else {
-            riserveSelezionate[ruolo].push(playerObj);
+        if (vecchioInPanca && vecchioInPanca.nome === playerObj.nome) {
+            chiudiModale();
+            return;
+        }
+
+        if (idxGiocatoreInCampo !== -1) schierati.splice(idxGiocatoreInCampo, 1);
+        if (idxGiocatoreInPanca !== -1) riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
+
+        riserveSelezionate[ruolo][index] = playerObj;
+        if (vecchioInPanca && idxGiocatoreInCampo !== -1) {
+            schierati.splice(idxGiocatoreInCampo, 0, vecchioInPanca);
         }
     }
 
