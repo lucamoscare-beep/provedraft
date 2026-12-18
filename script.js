@@ -152,6 +152,64 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
+// STELLINE PER GLI SKIP NEL DRAFT
+const MAX_DRAFT_SKIPS = 3;
+let draftSkipsLeft = MAX_DRAFT_SKIPS;
+
+function getSkipButtonHtml() {
+    let starsHtml = "";
+    for (let i = 0; i < MAX_DRAFT_SKIPS; i++) {
+        starsHtml += i < draftSkipsLeft
+            ? `<i class="fa-solid fa-star"></i>`
+            : `<i class="fa-regular fa-star" style="opacity:0.35;"></i>`;
+    }
+    return `
+        <button type="button" id="btn-draft-skip" onclick="usaSkipDraft()" title="Usa una stellina per cambiare le 5 opzioni" ${draftSkipsLeft <= 0 ? "disabled" : ""} style="display:inline-flex; align-items:center; gap:6px; background:${draftSkipsLeft > 0 ? "rgba(251,191,36,0.12)" : "rgba(148,163,184,0.08)"}; border:1px solid ${draftSkipsLeft > 0 ? "rgba(251,191,36,0.45)" : "rgba(148,163,184,0.2)"}; color:${draftSkipsLeft > 0 ? "#fbbf24" : "#64748b"}; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:800; cursor:${draftSkipsLeft > 0 ? "pointer" : "not-allowed"}; white-space:nowrap;">
+            <span>Skip:</span>
+            <span id="draft-skip-stars" style="display:inline-flex; gap:3px; font-size:12px;">${starsHtml}</span>
+        </button>
+    `;
+}
+
+function renderSkipStars() {
+    const btn = document.getElementById("btn-draft-skip");
+    const starsContainer = document.getElementById("draft-skip-stars");
+    if (!starsContainer) return;
+
+    let starsHtml = "";
+    for (let i = 0; i < MAX_DRAFT_SKIPS; i++) {
+        starsHtml += i < draftSkipsLeft
+            ? `<i class="fa-solid fa-star"></i>`
+            : `<i class="fa-regular fa-star" style="opacity:0.35;"></i>`;
+    }
+    starsContainer.innerHTML = starsHtml;
+
+    if (btn) {
+        btn.disabled = draftSkipsLeft <= 0;
+        btn.style.background = draftSkipsLeft > 0 ? "rgba(251,191,36,0.12)" : "rgba(148,163,184,0.08)";
+        btn.style.borderColor = draftSkipsLeft > 0 ? "rgba(251,191,36,0.45)" : "rgba(148,163,184,0.2)";
+        btn.style.color = draftSkipsLeft > 0 ? "#fbbf24" : "#64748b";
+        btn.style.cursor = draftSkipsLeft > 0 ? "pointer" : "not-allowed";
+    }
+}
+
+function usaSkipDraft() {
+    if (!isTestMode && !isMarketOpen()) {
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il Draft è chiuso per questa giornata.", "warning");
+        return;
+    }
+    if (draftSkipsLeft <= 0) {
+        mostraNotifica("Skip Esauriti", "Hai già utilizzato tutte le stelline skip disponibili per questo draft.", "warning");
+        return;
+    }
+    const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
+    if (turno > 24 || totaleInRosa >= 24) return;
+
+    draftSkipsLeft--;
+    renderSkipStars();
+    renderPlayers();
+}
+
 const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
 
 function getIdMissioniAttuali(uData) {
@@ -1838,7 +1896,7 @@ async function apriProfiloUtente(targetUserId) {
         if (uData && uData.photoURL && uData.photoURL.trim() !== "") {
             if (profImg) profImg.src = uData.photoURL;
         } else {
-            if (profImg) profImg.src = "https://via.placeholder.com/60";
+            if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
         }
 
         if (isViewingOwnProfile) {
@@ -2370,20 +2428,24 @@ function avviaTestDraft() {
     isTestMode = true;
     tempNomeSquadra = "Allenamento Libero";
 
+    resetDraftState();
+
     document.getElementById("draft-panel").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
             <div>
                 <h2>Allenati • Scegli i giocatori</h2>
                 <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: la squadra non gareggia alla classifica</span>
             </div>
-            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+                ${getSkipButtonHtml()}
+                <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+            </div>
         </div>
         <div id="players" class="players-container"></div>
     `;
 
     document.getElementById("btn-conferma-formazione").innerHTML = `<i class="fa-solid fa-dumbbell"></i> Termina Allenamento e Vedi Recap`;
 
-    resetDraftState();
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-allenati");
 
@@ -2428,20 +2490,24 @@ async function preparaEAvviaDraft() {
     isTestMode = false;
     tempNomeSquadra = inputName;
 
+    resetDraftState();
+
     document.getElementById("draft-panel").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
             <div>
                 <h2>Scegli il tuo giocatore</h2>
                 <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per acquistarlo</span>
             </div>
-            <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia Draft</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+                ${getSkipButtonHtml()}
+                <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia Draft</button>
+            </div>
         </div>
         <div id="players" class="players-container"></div>
     `;
 
     document.getElementById("btn-conferma-formazione").innerHTML = `<i class="fa-solid fa-lock"></i> Conferma e salva la tua formazione`;
 
-    resetDraftState();
     nascondiTutteLeSchermate();
     setActiveFooterNav(null);
 
@@ -2456,6 +2522,7 @@ async function preparaEAvviaDraft() {
 function resetDraftState() {
     budget = 800;
     turno = 0;
+    draftSkipsLeft = MAX_DRAFT_SKIPS;
     moduloSelezionato = "";
     rosa = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
     schierati = [];
@@ -2474,6 +2541,7 @@ function resetDraftState() {
     document.getElementById("panchina-grafica").innerHTML = "";
     document.getElementById("conferma-container").style.display = "none";
 
+    renderSkipStars();
     renderSlots();
     updateDashboardCounters();
 }
@@ -2490,6 +2558,8 @@ async function annullaERicominciaDraft() {
     );
     if (ok) {
         incrementaDraftTentatiCloud();
+        resetDraftState();
+
         const titleHtml = isTestMode ? '<h2>Allenati • Scegli il giocatore</h2>' : '<h2>Scegli il tuo giocatore</h2>';
         const subHtml = isTestMode
             ? '<span style="font-size:11px; color:var(--accent-blue); font-weight:600;">Draft di allenamento: la squadra non partecipa alla classifica di giornata</span>'
@@ -2497,16 +2567,18 @@ async function annullaERicominciaDraft() {
         const btnText = isTestMode ? 'Ricomincia' : 'Ricomincia Draft';
 
         document.getElementById("draft-panel").innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
                 <div>
                     ${titleHtml}
                     ${subHtml}
                 </div>
-                <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> ${btnText}</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    ${getSkipButtonHtml()}
+                    <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> ${btnText}</button>
+                </div>
             </div>
             <div id="players" class="players-container"></div>
         `;
-        resetDraftState();
         document.getElementById("main-app").scrollTop = 0;
         nextPick();
     }
@@ -3564,20 +3636,6 @@ function mostraTabellinoVoti(sq) {
             } else {
                 note = "<span style='color:var(--accent-red)' title='Senza voto'>S.V.</span>";
                 eff = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
-
-                const riservaSv = riserveRuolo.find(ris => {
-                    const nomeRis = ris.nome || ris.calciatore || "";
-                    if (!nomeRis || riserveGiaSubentrate.has(nomeRis)) return false;
-                    const rInfo = getVotoGiocatore(sq.votiGiornata, nomeRis);
-                    const votoR = rInfo ? parseVotoNum(rInfo.voto) : 0;
-                    return !rInfo || rInfo.sv === true || votoR <= 0;
-                });
-
-                if (riservaSv) {
-                    const nomeRisSv = riservaSv.nome || riservaSv.calciatore;
-                    riserveGiaSubentrate.add(nomeRisSv);
-                    subentratoSenzaVoto = { ...riservaSv, nome: nomeRisSv };
-                }
             }
         } else {
             eff = {
@@ -3587,668 +3645,205 @@ function mostraTabellinoVoti(sq) {
             };
         }
 
-        const fvNum = parseVotoNum(eff.fantavoto);
-        totale += (fvNum > 0 ? fvNum : 0);
+        const fantaEff = eff.sv ? 0 : (eff.fantavoto > 0 ? eff.fantavoto : eff.voto);
+        totale += fantaEff;
         const iconeHtml = generaIconeBonusMalus(eff);
-        const votoPuroTxt = eff.sv ? "-" : (parseVotoNum(eff.voto) > 0 ? parseVotoNum(eff.voto) : "-");
+        const ruoloAbbr = (tit.ruolo || "?").charAt(0).toUpperCase();
 
         html += `<tr>
-            <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
-            <td><div class="marquee-container"><span class="marquee-text">${calciatoreLabel}</span></div></td>
+            <td class="voti-col-ruolo"><span class="voti-role-badge" title="${tit.ruolo}">${ruoloAbbr}</span></td>
+            <td class="voti-col-player"><div class="marquee-container"><span class="marquee-text">${calciatoreLabel}</span></div></td>
             <td class="voti-col-stato">${note}</td>
-            <td class="voti-col-voto"><strong style="color:#cbd5e1;">${votoPuroTxt}</strong></td>
+            <td class="voti-col-voto">${eff.sv ? 'S.V.' : eff.voto}</td>
             <td class="voti-col-bonus">${iconeHtml}</td>
-            <td class="voti-col-fanta"><strong style="color:var(--accent-blue);">${fvNum > 0 ? fvNum : 0}</strong></td>
+            <td class="voti-col-fanta" style="color:var(--accent-blue); font-weight:800;">${fantaEff}</td>
         </tr>`;
-
-        if (subentratoSenzaVoto) {
-            html += `<tr style="background: rgba(245, 158, 11, 0.06);">
-                <td class="voti-col-ruolo"><i class="${roleIcons[tit.ruolo]}"></i></td>
-                <td><div class="marquee-container"><span class="marquee-text"><strong>${subentratoSenzaVoto.nome}</strong></span></div></td>
-                <td class="voti-col-stato"><span style='color:var(--accent-gold)' title='Subentrato (S.V.)'>R</span></td>
-                <td class="voti-col-voto"><strong style="color:var(--accent-red);">S.V.</strong></td>
-                <td class="voti-col-bonus"><span style="color:var(--text-muted); font-size:10px;">-</span></td>
-                <td class="voti-col-fanta"><strong style="color:var(--accent-blue);">0</strong></td>
-            </tr>`;
-        }
     });
 
-    html += `</tbody></table>
-    <div class="totale-punteggio">🏆 Totale Squadra: ${sq.punteggioTotale !== null && sq.punteggioTotale !== undefined ? sq.punteggioTotale : totale} Punti</div>`;
-
+    const totaleArrotondato = Math.round(totale * 100) / 100;
+    html += `<tr class="voti-total-row">
+        <td colspan="5" style="text-align:right; color:var(--accent-gold); font-size:12px;">TOTALE:</td>
+        <td style="color:var(--accent-gold); font-size:14px; text-align:center;">${totaleArrotondato}</td>
+    </tr></tbody></table>`;
     container.innerHTML = html;
     refreshAllMarquees();
 }
 
-async function caricaNuovaFotoProfiloBase64(event) {
-    if (!isViewingOwnProfile) {
-        mostraNotifica("Azione Non Consentita", "⛔ Non puoi modificare la foto del profilo di un altro utente.", "error");
-        event.target.value = "";
-        return;
-    }
+let isEditingExistingTeam = false;
+let editingTeamIndex = -1;
 
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        mostraNotifica("Formato Non Valido", "Puoi caricare solo immagini <strong>JPG</strong>, <strong>PNG</strong> o <strong>WEBP</strong>.", "warning");
-        event.target.value = "";
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const img = new Image();
-        img.src = e.target.result;
-
-        img.onload = async function() {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const MAX_SIZE = 150;
-
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height) {
-                if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
-            } else {
-                if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const base64String = canvas.toDataURL('image/jpeg', 0.75);
-
-            try {
-                if (!currentUser) {
-                    mostraNotifica("Sessione Scaduta", "Errore: utente non autenticato.", "error");
-                    return;
-                }
-
-                await db.collection("utenti").doc(currentUser.uid).update({ photoURL: base64String });
-                aggiornaAvatarGrafica(base64String);
-
-                const [uDoc, allUsersSnap] = await Promise.all([
-                    db.collection("utenti").doc(currentUser.uid).get(),
-                    db.collection("utenti").get()
-                ]);
-                if (uDoc.exists) {
-                    const podiStats = calcolaPodiUtenteDaSnapshot(currentUser.uid, allUsersSnap.docs);
-                    renderizzaTraguardi({ ...uDoc.data(), podiStats });
-                }
-
-                mostraNotifica("Foto Aggiornata", "📸 Foto profilo aggiornata con successo!", "success");
-            } catch (err) {
-                mostraNotifica("Errore Salvataggio", "Errore nel salvataggio sul database: " + err.message, "error");
-            }
-        };
-    };
-    reader.readAsDataURL(file);
-}
-
-function aggiornaAvatarGrafica(url) {
-    const profImg = document.getElementById("profilo-avatar-img");
-    const navImg = document.getElementById("user-avatar-navbar");
-    const navIcon = document.getElementById("user-icon-fallback");
-    const userBadge = document.querySelector(".user-badge");
-
-    if (url && url.trim() !== "") {
-        if (profImg) profImg.src = url;
-        if (navImg) {
-            navImg.src = url;
-            navImg.style.display = "inline-block";
-        } else if (userBadge) {
-            let iconaBadge = userBadge.querySelector("i.fa-user");
-            if (iconaBadge) iconaBadge.style.display = "none";
-
-            let existingImg = userBadge.querySelector("img#user-avatar-navbar");
-            if (!existingImg) {
-                const newImg = document.createElement("img");
-                newImg.id = "user-avatar-navbar";
-                newImg.src = url;
-                newImg.alt = "Avatar";
-                newImg.style.width = "26px";
-                newImg.style.height = "26px";
-                newImg.style.borderRadius = "50%";
-                newImg.style.objectFit = "cover";
-                userBadge.insertBefore(newImg, userBadge.firstChild);
-            } else {
-                existingImg.src = url;
-                existingImg.style.display = "inline-block";
-            }
-        }
-        if (navIcon) navIcon.style.display = "none";
-    } else {
-        if (profImg) profImg.src = "https://via.placeholder.com/60";
-        if (navImg) navImg.style.display = "none";
-        if (navIcon) navIcon.style.display = "inline-block";
-    }
-}
-
-function renderizzaTraguardi(uData) {
-    ultimiDatiUtenteMissioni = uData || {};
-    const container = document.getElementById("badge-grid-container");
-    if (!container) return;
-    container.innerHTML = "";
-
-    const listaTraguardi = ottieniListaTraguardi(ultimiDatiUtenteMissioni);
-    const completate = listaTraguardi.filter(t => t.sbloccato);
-    const daCompletare = listaTraguardi.filter(t => !t.sbloccato);
-
-    const elTot = document.getElementById("count-filter-tutte");
-    const elTodo = document.getElementById("count-filter-da-completare");
-    const elDone = document.getElementById("count-filter-completate");
-    const elSummary = document.getElementById("missioni-completate-count");
-
-    if (elTot) elTot.innerText = listaTraguardi.length;
-    if (elTodo) elTodo.innerText = daCompletare.length;
-    if (elDone) elDone.innerText = completate.length;
-    if (elSummary) elSummary.innerText = `${completate.length}/${listaTraguardi.length} Sbloccate`;
-
-    let listaFiltrata = listaTraguardi;
-    if (filtroMissioniCorrente === "completate") {
-        listaFiltrata = completate;
-    } else if (filtroMissioniCorrente === "da_completare") {
-        listaFiltrata = daCompletare;
-    }
-
-    if (listaFiltrata.length === 0) {
-        const msgVuoto = filtroMissioniCorrente === "completate"
-            ? "Non hai ancora completato nessuna missione. Inizia a creare squadre per sbloccare i primi badge!"
-            : "Complimenti Mister! Hai completato tutte le missioni disponibili!";
-        container.innerHTML = `
-            <div class="missioni-empty-state">
-                <i class="fa-solid fa-medal" style="font-size:26px; color:var(--accent-gold); margin-bottom:8px; display:block;"></i>
-                ${msgVuoto}
-            </div>
-        `;
-        return;
-    }
-
-    listaFiltrata.forEach(t => {
-        const attualeCapped = Math.min(t.attuale, t.target);
-        const percentuale = t.target > 0 ? Math.min(100, Math.round((attualeCapped / t.target) * 100)) : 0;
-
-        const card = document.createElement("div");
-        card.className = `mission-card-box ${t.sbloccato ? "completed" : ""}`;
-        if (t.sbloccato && t.colore) {
-            card.style.borderColor = t.colore;
-        }
-
-        const statusBadge = t.sbloccato
-            ? `<span class="mission-status-pill done"><i class="fa-solid fa-check"></i> Completata</span>`
-            : `<span class="mission-status-pill pending">In corso</span>`;
-
-        card.innerHTML = `
-            <div class="mission-card-top">
-                <div class="mission-card-identity">
-                    <div class="mission-icon-badge" style="color: ${t.colore || 'var(--accent-blue)'}; border-color: ${t.sbloccato ? t.colore : 'rgba(255,255,255,0.1)'};">
-                        <i class="${t.icona}"></i>
-                    </div>
-                    <div>
-                        <div class="mission-card-title">${t.titolo}</div>
-                        <div class="mission-card-desc">${t.descrizione}</div>
-                    </div>
-                </div>
-                ${statusBadge}
-            </div>
-
-            <div class="mission-progress-wrapper">
-                <div class="mission-progress-meta">
-                    <span class="mission-progress-numbers">${attualeCapped} / ${t.target}</span>
-                    <span class="mission-progress-percent">${percentuale}%</span>
-                </div>
-                <div class="mission-progress-track">
-                    <div class="mission-progress-fill" style="width: ${percentuale}%;"></div>
-                </div>
-            </div>
-        `;
-
-        container.appendChild(card);
-    });
+function haPanchinaCompleta() {
+    return ["Portiere", "Difensore", "Centrocampista", "Attaccante"].every(
+        ruolo => Array.isArray(riserveSelezionate[ruolo]) && riserveSelezionate[ruolo].length === 2
+    );
 }
 
 function avviaModificaFormazioneSalvata() {
-    if (!currentRecapSquadraObj) return;
+    if (!currentRecapSquadraObj || currentRecapSquadraIndex === -1) return;
+
+    const giornataSquadra = currentRecapSquadraObj.giornata !== undefined ? currentRecapSquadraObj.giornata : ACTIVE_MATCHDAY;
+    if (!isMarketOpenForMatchday(giornataSquadra)) {
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Non è più possibile modificare la formazione per questa giornata.", "warning");
+        return;
+    }
+
+    isTestMode = false;
+    isEditingExistingTeam = true;
+    editingTeamIndex = currentRecapSquadraIndex;
 
     const sq = currentRecapSquadraObj;
-    const giornataSquadra = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
-
-    if (giornataSquadra < ACTIVE_MATCHDAY) {
-        mostraNotifica("Giornata Conclusa", "❌ Impossibile modificare le formazioni delle giornate precedenti o concluse.", "error");
-        return;
-    }
-
-    if (!isMarketOpenForMatchday(giornataSquadra)) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il Draft è chiuso e le formazioni sono bloccate per questo turno.", "warning");
-        return;
-    }
-
-    rosa = JSON.parse(JSON.stringify(sq.rosa || { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] }));
-    schierati = JSON.parse(JSON.stringify(sq.schierati || []));
-    riserveSelezionate = JSON.parse(JSON.stringify(sq.riserveSelezionate || { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] }));
-    moduloSelezionato = sq.moduloSelezionato;
-    budget = sq.budget !== undefined ? sq.budget : 800;
     tempNomeSquadra = sq.nomeSquadra;
-    isTestMode = false;
-
-    const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
-    if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "none";
+    budget = sq.budget;
+    moduloSelezionato = sq.moduloSelezionato;
+    rosa = JSON.parse(JSON.stringify(sq.rosa));
+    schierati = JSON.parse(JSON.stringify(sq.schierati));
+    riserveSelezionate = JSON.parse(JSON.stringify(sq.riserveSelezionate));
 
     nascondiTutteLeSchermate();
     setActiveFooterNav(null);
     document.getElementById("main-app").style.display = "flex";
     document.getElementById("main-app").scrollTop = 0;
-    document.getElementById("current-draft-team-title").innerText = `Modifica Formazione: ${sq.nomeSquadra} (G${giornataSquadra})`;
 
-    document.getElementById("campo-panel-container").style.display = "block";
-    document.getElementById("panchina-panel-container").style.display = "block";
-    document.getElementById("conferma-container").style.display = "flex";
+    document.getElementById("current-draft-team-title").innerText = `Modifica Rosa: ${tempNomeSquadra} (Giornata ${giornataSquadra})`;
 
-    scrollToPitchOnMobile();
+    const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
+    if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "none";
 
     const btnCancellaTutto = document.querySelector("#conferma-container button.btn-action-danger");
     if (btnCancellaTutto) btnCancellaTutto.style.display = "none";
 
-    const btnConferma = document.getElementById("btn-conferma-formazione");
-    btnConferma.onclick = salvaModificaFormazioneSuCloud;
-    btnConferma.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Salva Modifiche Formazione`;
+    document.getElementById("campo-panel-container").style.display = "block";
+    document.getElementById("panchina-panel-container").style.display = "block";
 
     ripristinaCampoTattico();
     renderSlots();
     renderPanchinaGrafica();
-}
 
-async function salvaModificaFormazioneSuCloud() {
-    const btnCancellaTutto = document.querySelector("#conferma-container button.btn-action-danger");
-    if (btnCancellaTutto) btnCancellaTutto.style.display = "inline-flex";
+    const btnConferma = document.getElementById("btn-conferma-formazione");
+    btnConferma.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Salva Nuove Modifiche Formazione`;
+    btnConferma.onclick = salvaModificheFormazioneCloud;
 
-    const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
-    if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "block";
-
-    if (!currentRecapSquadraObj) return;
-    const giornataSquadra = currentRecapSquadraObj.giornata !== undefined ? currentRecapSquadraObj.giornata : ACTIVE_MATCHDAY;
-
-    if (!isMarketOpenForMatchday(giornataSquadra)) {
-        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Il mercato ha chiuso durante le tue modifiche. Le modifiche non sono state salvate.", "warning");
-        tornaAllaHome();
-        return;
+    const campoPanel = document.getElementById("campo-panel-container");
+    let selettoreModuloEdit = document.getElementById("edit-modulo-container");
+    if (!selettoreModuloEdit) {
+        selettoreModuloEdit = document.createElement("div");
+        selettoreModuloEdit.id = "edit-modulo-container";
+        selettoreModuloEdit.style = "margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; background: rgba(15,23,42,0.7); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--card-border); flex-wrap: wrap; gap: 10px;";
+        campoPanel.insertBefore(selettoreModuloEdit, campoPanel.firstChild);
     }
 
+    const moduliLista = ["5-4-1", "5-3-2", "4-4-2", "4-3-3", "4-5-1", "3-5-2", "3-4-3"];
+    let optHtml = moduliLista.map(m => `<option value="${m}" ${m === moduloSelezionato ? 'selected' : ''}>${m}</option>`).join("");
+
+    selettoreModuloEdit.innerHTML = `
+        <span style="font-size:12px; color:#fff; font-weight:700;"><i class="fa-solid fa-chess-board" style="color:var(--accent-blue);"></i> Cambia Modulo Tattico:</span>
+        <select id="edit-modulo-select" class="styled-select" style="width: auto; padding: 6px 12px; font-size: 13px;" onchange="setModuloInModifica(this.value)">
+            ${optHtml}
+        </select>
+    `;
+
+    document.getElementById("conferma-container").style.display = "flex";
+    scrollToFormationsOnMobile();
+}
+
+function setModuloInModifica(nuovoModulo) {
+    if (!isMarketOpen()) {
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Impossibile cambiare modulo.", "warning");
+        return;
+    }
+    moduloSelezionato = nuovoModulo;
+    schierati = [];
+    riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Attaccante: [] };
+
+    ripristinaCampoTattico();
+    renderSlots();
+    renderPanchinaGrafica();
+    scrollToPitchOnMobile();
+}
+
+async function salvaModificheFormazioneCloud() {
     if (schierati.length < 11) {
-        mostraNotifica("Formazione Incompleta", "Devi schierare tutti gli <strong>11 titolari</strong>!", "warning");
+        mostraNotifica("Formazione Incompleta", "Devi schierare tutti gli <strong>11 titolari</strong> per salvare le modifiche!", "warning");
         return;
     }
 
     if (!haPanchinaCompleta()) {
-        mostraNotifica("Panchina Incompleta", "Devi schierare <strong>tutte le 8 riserve</strong> (2 per ruolo) prima di salvare le modifiche!", "warning");
+        mostraNotifica("Panchina Incompleta", "Devi schierare <strong>tutte le 8 riserve</strong> (2 Portieri, 2 Difensori, 2 Centrocampisti e 2 Attaccanti) per salvare le modifiche!", "warning");
         return;
     }
 
-    const ok = await mostraConferma(
-        "Salva Modifiche",
-        `Confermi le modifiche alla formazione di "<strong>${tempNomeSquadra}</strong>"?`,
-        "info",
-        "Sì, salva",
-        "No"
-    );
-    if (!ok) return;
+    const giornataSquadra = userSquadre[editingTeamIndex].giornata !== undefined ? userSquadre[editingTeamIndex].giornata : ACTIVE_MATCHDAY;
+    if (!isMarketOpenForMatchday(giornataSquadra)) {
+        mostraNotifica("Mercato Chiuso", "⚠️ Tempo scaduto! Impossibile salvare le modifiche.", "warning");
+        return;
+    }
 
     try {
+        userSquadre[editingTeamIndex].moduloSelezionato = moduloSelezionato;
+        userSquadre[editingTeamIndex].schierati = JSON.parse(JSON.stringify(schierati));
+        userSquadre[editingTeamIndex].riserveSelezionate = JSON.parse(JSON.stringify(riserveSelezionate));
+
         const userDocRef = db.collection("utenti").doc(currentUser.uid);
-        const docSnapshot = await userDocRef.get();
+        await userDocRef.set({ squadre: userSquadre }, { merge: true });
 
-        if (!docSnapshot.exists) {
-            mostraNotifica("Errore Utente", "Utente non trovato nel database.", "error");
-            return;
-        }
+        mostraNotifica("Modifiche Salvate!", `✅ La nuova formazione di "<strong>${tempNomeSquadra}</strong>" è stata salvata con successo!`, "success");
 
-        let squadreEsistenti = docSnapshot.data().squadre || [];
-        let indexTarget = currentRecapSquadraIndex;
-        if (indexTarget === -1 || indexTarget >= squadreEsistenti.length) {
-            indexTarget = squadreEsistenti.findIndex(s => s.nomeSquadra.toLowerCase() === tempNomeSquadra.toLowerCase() && (s.giornata !== undefined ? s.giornata : ACTIVE_MATCHDAY) === giornataSquadra);
-        }
+        const colonnaSinistraDraft = document.querySelector(".desktop-col-left");
+        if (colonnaSinistraDraft) colonnaSinistraDraft.style.display = "block";
 
-        if (indexTarget === -1) {
-            mostraNotifica("Squadra Non Trovata", "Errore: Squadra non trovata nel database.", "error");
-            return;
-        }
+        const btnCancellaTutto = document.querySelector("#conferma-container button.btn-action-danger");
+        if (btnCancellaTutto) btnCancellaTutto.style.display = "inline-flex";
 
-        squadreEsistenti[indexTarget].schierati = JSON.parse(JSON.stringify(schierati));
-        squadreEsistenti[indexTarget].riserveSelezionate = JSON.parse(JSON.stringify(riserveSelezionate));
-        squadreEsistenti[indexTarget].moduloSelezionato = moduloSelezionato;
-        squadreEsistenti[indexTarget].modificataIl = new Date();
+        const selettoreModuloEdit = document.getElementById("edit-modulo-container");
+        if (selettoreModuloEdit) selettoreModuloEdit.remove();
 
-        userSquadre = squadreEsistenti;
-        await userDocRef.update({ squadre: userSquadre });
+        const btnConferma = document.getElementById("btn-conferma-formazione");
+        btnConferma.innerHTML = `<i class="fa-solid fa-lock"></i> Conferma e salva la tua formazione`;
+        btnConferma.onclick = confermaFormazioneDefinitiva;
 
-        mostraNotifica("Modifiche Salvate", "✅ Formazione aggiornata con successo!", "success");
-        document.getElementById("btn-conferma-formazione").onclick = confermaFormazioneDefinitiva;
-        apriRecapSquadraUtenteCorrente(indexTarget);
+        isEditingExistingTeam = false;
+        editingTeamIndex = -1;
+
+        renderWelcomeScreen();
     } catch (err) {
-        mostraNotifica("Errore Aggiornamento", "❌ Errore durante l'aggiornamento: " + err.message, "error");
+        mostraNotifica("Errore Salvataggio", "Impossibile salvare le modifiche: " + err.message, "error");
     }
 }
 
-async function controllaRuoloAdmin(uData) {
-    const adminBtn = document.getElementById("admin-nav-button");
-    if (adminBtn) adminBtn.style.display = (uData && uData.isAdmin === true) ? "inline-flex" : "none";
-}
+let alertCallback = null;
 
-async function apriPannelloAdmin() {
-    if (!currentUser) return;
-
-    try {
-        const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
-        if (!uDoc.exists || uDoc.data().isAdmin !== true) {
-            mostraNotifica("Accesso Negato", "⛔ Non disponi dei privilegi di amministratore.", "error");
-            return;
-        }
-    } catch (e) {
-        mostraNotifica("Errore Permessi", "Errore di verifica permessi.", "error");
-        return;
-    }
-
-    nascondiTutteLeSchermate();
-    setActiveFooterNav(null);
-    document.getElementById("admin-screen").style.display = "block";
-    document.getElementById("admin-screen").scrollTop = 0;
-    caricaStatisticheAdmin();
-}
-
-async function caricaStatisticheAdmin() {
-    try {
-        const snap = await db.collection("utenti").get();
-        let totaleUtenti = snap.size;
-        let totaleSquadre = 0;
-
-        snap.forEach(doc => {
-            const squadre = doc.data().squadre || [];
-            totaleSquadre += squadre.length;
-        });
-
-        const elUtenti = document.getElementById("admin-stat-utenti");
-        const elSquadre = document.getElementById("admin-stat-squadre");
-        if (elUtenti) elUtenti.innerText = totaleUtenti;
-        if (elSquadre) elSquadre.innerText = totaleSquadre;
-    } catch (e) {
-        console.error("Errore caricamento statistiche admin:", e);
-    }
-}
-
-async function adminEseguiRicalcoloGiornata() {
-    const gInput = parseInt(document.getElementById("admin-input-giornata").value);
-    if (isNaN(gInput) || gInput < 1) {
-        mostraNotifica("Giornata Non Valida", "Inserisci un numero di giornata valido.", "warning");
-        return;
-    }
-    await ricalcolaTuttaLaGiornata(gInput);
-}
-
-async function ricalcolaTuttaLaGiornata(giornata) {
-    const ok = await mostraConferma(
-        "Forza Ricalcolo",
-        `Vuoi forzare il ricalcolo e la sovrascrittura dei punteggi per <strong>TUTTE</strong> le squadre della Giornata ${giornata}?`,
-        "warning",
-        "Sì, ricalcola",
-        "No"
-    );
-    if (!ok) return;
-
-    const fileName = `voti_ok${giornata}.xlsx`;
-    mostraNotifica("Ricalcolo In Corso", `🔄 Avvio ricalcolo massivo per la <strong>Giornata ${giornata}</strong>...`, "info");
-
-    try {
-        const fileResponse = await fetch(fileName, { cache: "no-store" });
-        if (!fileResponse.ok) {
-            throw new Error(`HTTP ${fileResponse.status} durante il caricamento di "${fileName}"`);
-        }
-
-        const arrayBuffer = await fileResponse.arrayBuffer();
-        const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
-        const nomeFoglioVoti =
-            workbook.SheetNames.find(s => s.trim().toLowerCase() === "voti") || workbook.SheetNames[0];
-
-        if (!nomeFoglioVoti) {
-            throw new Error(`Nessun foglio trovato in "${fileName}"`);
-        }
-
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[nomeFoglioVoti]);
-        if (!Array.isArray(rows) || rows.length === 0) {
-            throw new Error(`Il foglio "${nomeFoglioVoti}" in "${fileName}" è vuoto`);
-        }
-
-        const snapshot = await db.collection("utenti").get();
-        let squadreAggiornateTotali = 0;
-        let utentiAggiornati = 0;
-
-        for (const docUser of snapshot.docs) {
-            const uData = docUser.data() || {};
-            const squadreArr = Array.isArray(uData.squadre) ? [...uData.squadre] : [];
-            let modificato = false;
-
-            for (let i = 0; i < squadreArr.length; i++) {
-                const sq = squadreArr[i];
-                if (!sq) continue;
-
-                const giornataSquadra = sq.giornata !== undefined ? Number(sq.giornata) : 8;
-                if (giornataSquadra !== Number(giornata)) continue;
-
-                const votiObj = {};
-                const riserveGiaSubentrate = new Set();
-                const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
-                const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
-
-                tuttiGiocatori.forEach(p => {
-                    const nomePulito = String(p.nome).trim().toLowerCase();
-
-                    const matchRow =
-                        rows.find(row => {
-                            const nomeInRow = String(
-                                row.nome || row.Nome || row.NOME ||
-                                row.calciatore || row.Calciatore || row.Giocatore || ""
-                            ).trim().toLowerCase();
-                            return nomeInRow === nomePulito;
-                        }) ||
-                        rows.find(row => {
-                            const nomeInRow = String(
-                                row.nome || row.Nome || row.NOME ||
-                                row.calciatore || row.Calciatore || row.Giocatore || ""
-                            ).trim().toLowerCase();
-                            return nomeInRow && (nomeInRow.includes(nomePulito) || nomePulito.includes(nomeInRow));
-                        });
-
-                    if (matchRow) {
-                        const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
-                        const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                        if (rawVotoPuro > 0) {
-                            votiObj[p.nome] = {
-                                voto: rawVotoPuro,
-                                fantavoto: rawFanta,
-                                sv: false,
-                                gf: parseColumnVal(matchRow, ["gf", "GF"]),
-                                gs: parseColumnVal(matchRow, ["gs", "GS"]),
-                                ass: parseColumnVal(matchRow, ["ass", "Ass"]),
-                                au: parseColumnVal(matchRow, ["au", "Aut"]),
-                                esp: parseColumnVal(matchRow, ["esp", "Esp"]),
-                                amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                                rp: parseColumnVal(matchRow, ["rp", "RigP"]),
-                                rs: parseColumnVal(matchRow, ["rs", "RigS"]),
-                                rf: parseColumnVal(matchRow, ["rf"])
-                            };
-                            return;
-                        }
-                    }
-
-                    votiObj[p.nome] = {
-                        voto: 0, fantavoto: 0, sv: true,
-                        gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
-                    };
-                });
-
-                let totaleSquadra = 0;
-                (sq.schierati || []).forEach(tit => {
-                    if (!tit || !tit.nome) return;
-                    const vInfo = votiObj[tit.nome];
-                    let eff = vInfo;
-                    const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
-
-                    if (isSenzaVoto) {
-                        const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
-                        let riservaValida = null;
-
-                        for (const ris of riserveRuolo) {
-                            if (ris && ris.nome && !riserveGiaSubentrate.has(ris.nome)) {
-                                const risInfo = votiObj[ris.nome];
-                                if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
-                                    riservaValida = { obj: ris, info: risInfo };
-                                    riserveGiaSubentrate.add(ris.nome);
-                                    break;
-                                }
-                            }
-                        }
-                        eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
-                    }
-
-                    totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
-                });
-
-                squadreArr[i] = {
-                    ...sq,
-                    votiGiornata: votiObj,
-                    punteggioTotale: totaleSquadra
-                };
-                modificato = true;
-                squadreAggiornateTotali++;
-            }
-
-            if (modificato) {
-                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
-                utentiAggiornati++;
-            }
-        }
-
-        if (currentUser) await caricaDatiUtenteCloud();
-        mostraNotifica(
-            "Ricalcolo Completato",
-            `✅ Ricalcolo completato! Aggiornate <strong>${squadreAggiornateTotali}</strong> squadre su <strong>${utentiAggiornati}</strong> utenti per la Giornata ${giornata}.`,
-            "success"
-        );
-        if (typeof caricaStatisticheAdmin === "function") caricaStatisticheAdmin();
-    } catch (err) {
-        console.error("Errore ricalcolaTuttaLaGiornata:", err);
-        mostraNotifica("Errore Ricalcolo", `❌ Errore durante il ricalcolo massivo: <strong>${err.message}</strong>`, "error");
-    }
-}
-
-function normalizzaNomeGiocatore(nome) {
-    return String(nome || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/\./g, " ")
-        .replace(/[^a-z0-9'\s-]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
-function getNomeDaRigaExcel(row) {
-    if (!row || typeof row !== "object") return "";
-    const exact =
-        row.nome || row.Nome || row.NOME ||
-        row.calciatore || row.Calciatore || row.CALCIATORE ||
-        row.giocatore || row.Giocatore || row.GIOCATORE ||
-        row.player || row.Player || row.PLAYER || "";
-    if (exact) return String(exact).trim();
-
-    for (const k of Object.keys(row)) {
-        const kl = k.trim().toLowerCase();
-        if (kl === "nome" || kl === "calciatore" || kl === "giocatore" || kl === "player") {
-            return String(row[k] || "").trim();
-        }
-    }
-    return "";
-}
-
-function trovaRigaVotoGiocatore(nomeGiocatore, rows) {
-    const targetNorm = normalizzaNomeGiocatore(nomeGiocatore);
-    if (!targetNorm || !Array.isArray(rows)) return null;
-
-    let match = rows.find(r => normalizzaNomeGiocatore(getNomeDaRigaExcel(r)) === targetNorm);
-    if (match) return match;
-
-    const targetNoInitial = targetNorm.replace(/\b[a-z]\b/g, "").replace(/\s+/g, " ").trim();
-    match = rows.find(r => {
-        const rNorm = normalizzaNomeGiocatore(getNomeDaRigaExcel(r));
-        const rNoInitial = rNorm.replace(/\b[a-z]\b/g, "").replace(/\s+/g, " ").trim();
-        return rNoInitial && targetNoInitial && rNoInitial === targetNoInitial;
-    });
-    if (match) return match;
-
-    const targetTokens = targetNorm.split(" ").filter(t => t.length > 1);
-    if (targetTokens.length > 0) {
-        const lastToken = targetTokens[targetTokens.length - 1];
-        const partialMatches = rows.filter(r => {
-            const rTokens = normalizzaNomeGiocatore(getNomeDaRigaExcel(r)).split(" ").filter(t => t.length > 1);
-            return rTokens.includes(lastToken);
-        });
-        if (partialMatches.length === 1) return partialMatches[0];
-    }
-
-    return null;
-}
-
-function adminForzaStatoMercato(apri) {
-    if (apri) {
-        CURRENT_MATCHDAY_START = new Date(Date.now() + 86400000);
-        CURRENT_MATCHDAY_END = new Date(Date.now() + 172800000);
-        mostraNotifica("Mercato Aperto", "🔓 Mercato forzato su APERTO!", "success");
-    } else {
-        CURRENT_MATCHDAY_START = new Date(Date.now() - 3600000);
-        CURRENT_MATCHDAY_END = new Date(Date.now() + 86400000);
-        mostraNotifica("Mercato Chiuso", "🔒 Mercato forzato su CHIUSO!", "warning");
-    }
-    if (document.getElementById("welcome-screen").style.display === "block") renderWelcomeScreen();
-}
-
-function haPanchinaCompleta() {
-    const ruoliRichiesti = ["Portiere", "Difensore", "Centrocampista", "Attaccante"];
-    return ruoliRichiesti.every(ruolo =>
-        Array.isArray(riserveSelezionate[ruolo]) && riserveSelezionate[ruolo].length === 2
-    );
-}
-
-function mostraNotifica(titolo, messaggio, tipo = "info") {
+function mostraNotifica(titolo, messaggio, tipo = "info", callback = null) {
     const modal = document.getElementById("custom-alert-modal");
     const box = document.getElementById("custom-alert-box");
     const icon = document.getElementById("custom-alert-icon");
     const titleEl = document.getElementById("custom-alert-title");
     const msgEl = document.getElementById("custom-alert-message");
 
-    if (!modal || !box) {
-        alert(messaggio.replace(/<[^>]*>?/gm, ''));
-        return;
-    }
+    if (!modal) { alert(messaggio); if (callback) callback(); return; }
 
-    box.className = `custom-modal-card alert-type-${tipo}`;
-    if (tipo === "success") icon.className = "fa-solid fa-circle-check";
-    else if (tipo === "error") icon.className = "fa-solid fa-triangle-exclamation";
-    else if (tipo === "warning") icon.className = "fa-solid fa-circle-exclamation";
-    else icon.className = "fa-solid fa-circle-info";
+    box.className = "custom-modal-card";
+    if (tipo === "success") { box.classList.add("alert-type-success"); icon.className = "fa-solid fa-circle-check"; }
+    else if (tipo === "error") { box.classList.add("alert-type-error"); icon.className = "fa-solid fa-circle-xmark"; }
+    else if (tipo === "warning") { box.classList.add("alert-type-warning"); icon.className = "fa-solid fa-triangle-exclamation"; }
+    else { box.classList.add("alert-type-info"); icon.className = "fa-solid fa-circle-info"; }
 
     titleEl.innerText = titolo;
     msgEl.innerHTML = messaggio;
+    alertCallback = callback;
     modal.style.display = "flex";
 }
 
 function chiudiNotificaPersonalizzata() {
     const modal = document.getElementById("custom-alert-modal");
     if (modal) modal.style.display = "none";
+    if (typeof alertCallback === 'function') {
+        const cb = alertCallback;
+        alertCallback = null;
+        cb();
+    }
 }
 
-let confirmCallbackResolve = null;
+let confirmResolver = null;
 
 function mostraConferma(titolo, messaggio, tipo = "warning", testoSi = "Sì", testoNo = "No") {
     return new Promise((resolve) => {
@@ -4260,32 +3855,450 @@ function mostraConferma(titolo, messaggio, tipo = "warning", testoSi = "Sì", te
         const btnYes = document.getElementById("custom-confirm-yes");
         const btnNo = document.getElementById("custom-confirm-no");
 
-        if (!modal || !box) {
-            resolve(confirm(messaggio.replace(/<[^>]*>?/gm, '')));
-            return;
-        }
+        if (!modal) { resolve(window.confirm(messaggio.replace(/<[^>]+>/g, ""))); return; }
 
-        box.className = `custom-modal-card alert-type-${tipo}`;
-        if (tipo === "error") icon.className = "fa-solid fa-triangle-exclamation";
-        else if (tipo === "info") icon.className = "fa-solid fa-circle-info";
-        else icon.className = "fa-solid fa-circle-question";
+        box.className = "custom-modal-card";
+        if (tipo === "error") { box.classList.add("alert-type-error"); icon.className = "fa-solid fa-triangle-exclamation"; }
+        else if (tipo === "info") { box.classList.add("alert-type-info"); icon.className = "fa-solid fa-circle-question"; }
+        else if (tipo === "success") { box.classList.add("alert-type-success"); icon.className = "fa-solid fa-circle-check"; }
+        else { box.classList.add("alert-type-warning"); icon.className = "fa-solid fa-circle-question"; }
 
         titleEl.innerText = titolo;
         msgEl.innerHTML = messaggio;
         if (btnYes) btnYes.innerHTML = `<i class="fa-solid fa-check"></i> ${testoSi}`;
         if (btnNo) btnNo.innerHTML = `<i class="fa-solid fa-xmark"></i> ${testoNo}`;
 
-        confirmCallbackResolve = resolve;
+        confirmResolver = resolve;
         modal.style.display = "flex";
     });
 }
 
-function rispondiConferma(esito) {
+function rispondiConferma(scelta) {
     const modal = document.getElementById("custom-confirm-modal");
     if (modal) modal.style.display = "none";
-    if (confirmCallbackResolve) {
-        const fn = confirmCallbackResolve;
-        confirmCallbackResolve = null;
-        fn(Boolean(esito));
+    if (typeof confirmResolver === "function") {
+        const res = confirmResolver;
+        confirmResolver = null;
+        res(!!scelta);
+    }
+}
+
+async function caricaNuovaFotoProfiloBase64(event) {
+    const file = event.target.files[0];
+    if (!file || !currentUser) return;
+
+    const okTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!okTypes.includes(file.type)) {
+        mostraNotifica("Formato non valido", "Carica un'immagine JPEG, PNG o WebP.", "warning");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+            const canvas = document.createElement('canvas');
+            const MAX_SIZE = 200;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+                if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+            } else {
+                if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+            try {
+                await db.collection("utenti").doc(currentUser.uid).update({ photoURL: dataUrl });
+                aggiornaAvatarGrafica(dataUrl);
+                mostraNotifica("Foto Salvata!", "La tua foto profilo è stata aggiornata.", "success");
+            } catch (err) {
+                mostraNotifica("Errore", "Impossibile salvare la foto: " + err.message, "error");
+            }
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function aggiornaAvatarGrafica(url) {
+    const navAvatar = document.getElementById("user-avatar-navbar");
+    const navFallback = document.getElementById("user-icon-fallback");
+    const profImg = document.getElementById("profilo-avatar-img");
+
+    if (url && url.trim() !== "") {
+        if (navAvatar) { navAvatar.src = url; navAvatar.style.display = "block"; }
+        if (navFallback) { navFallback.style.display = "none"; }
+        if (profImg) { profImg.src = url; }
+    } else {
+        if (navAvatar) navAvatar.style.display = "none";
+        if (navFallback) navFallback.style.display = "flex";
+        if (profImg) profImg.src = "[https://via.placeholder.com/60](https://via.placeholder.com/60)";
+    }
+}
+
+function renderizzaTraguardi(uData) {
+    const grid = document.getElementById("badge-grid-container");
+    if (!grid) return;
+
+    const lista = ottieniListaTraguardi(uData);
+    const completate = lista.filter(t => t.sbloccato);
+    const daCompletare = lista.filter(t => !t.sbloccato);
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    setTxt("missioni-completate-count", `${completate.length}/${lista.length}`);
+    setTxt("count-filter-tutte", lista.length);
+    setTxt("count-filter-da-completare", daCompletare.length);
+    setTxt("count-filter-completate", completate.length);
+
+    let filtrate = lista;
+    if (filtroMissioniCorrente === "completate") filtrate = completate;
+    else if (filtroMissioniCorrente === "da_completare") filtrate = daCompletare;
+
+    grid.innerHTML = "";
+
+    if (filtrate.length === 0) {
+        const msg = filtroMissioniCorrente === "completate"
+            ? "Nessuna missione completata finora. Continua a giocare per sbloccare il tuo primo badge!"
+            : "Incredibile! Hai completato tutte le missioni disponibili!";
+        grid.innerHTML = `<div class="missioni-empty-state"><i class="fa-solid fa-flag-checkered"></i><p>${msg}</p></div>`;
+        return;
+    }
+
+    filtrate.forEach(t => {
+        const perc = Math.min(100, Math.round((t.attuale / t.target) * 100));
+        const box = document.createElement("div");
+        box.className = `missione-boxino ${t.sbloccato ? 'unlocked' : 'locked'}`;
+        box.style.setProperty("--mission-color", t.colore || "var(--accent-blue)");
+
+        const statoBadgeHtml = t.sbloccato
+            ? `<span class="missione-status-pill done"><i class="fa-solid fa-check"></i> Completata</span>`
+            : `<span class="missione-status-pill todo"><i class="fa-solid fa-lock"></i> In corso</span>`;
+
+        const progressLabel = t.sbloccato ? `Obiettivo raggiunto (${t.target}/${t.target})` : `${t.attuale} / ${t.target}`;
+
+        box.innerHTML = `
+            <div class="missione-boxino-top">
+                <div class="missione-icon-circle" style="color: ${t.sbloccato ? t.colore : '#64748b'}; border-color: ${t.sbloccato ? t.colore : 'rgba(148,163,184,0.25)'};">
+                    <i class="${t.icona}"></i>
+                </div>
+                <div class="missione-meta">
+                    <div class="missione-title">${t.titolo}</div>
+                    ${statoBadgeHtml}
+                </div>
+            </div>
+            <p class="missione-desc">${t.descrizione}</p>
+            <div class="missione-progress-wrap">
+                <div class="missione-progress-head">
+                    <span>${progressLabel}</span>
+                    <span>${perc}%</span>
+                </div>
+                <div class="missione-progress-track">
+                    <div class="missione-progress-fill" style="width: ${perc}%; background: ${t.sbloccato ? 'var(--accent-neon-green)' : t.colore};"></div>
+                </div>
+            </div>
+        `;
+        grid.appendChild(box);
+    });
+}
+
+let isAdmin = false;
+
+function controllaRuoloAdmin(uData) {
+    const adminBtn = document.getElementById("admin-nav-button");
+    if (uData && uData.role === "admin") {
+        isAdmin = true;
+        if (adminBtn) adminBtn.style.display = "inline-flex";
+    } else {
+        isAdmin = false;
+        if (adminBtn) adminBtn.style.display = "none";
+    }
+}
+
+async function apriPannelloAdmin() {
+    if (!isAdmin) {
+        mostraNotifica("Accesso Negato", "Non hai i permessi di amministratore per accedere a questa sezione.", "error");
+        return;
+    }
+
+    nascondiTutteLeSchermate();
+    setActiveFooterNav(null);
+    document.getElementById("admin-screen").style.display = "block";
+    document.getElementById("admin-screen").scrollTop = 0;
+
+    try {
+        const snap = await db.collection("utenti").get();
+        let totUtenti = snap.size;
+        let totSquadre = 0;
+        snap.forEach(doc => { const d = doc.data(); if (d.squadre) totSquadre += d.squadre.length; });
+        document.getElementById("admin-stat-utenti").innerText = totUtenti;
+        document.getElementById("admin-stat-squadre").innerText = totSquadre;
+    } catch (e) {}
+}
+
+async function adminForzaStatoMercato(apri) {
+    if (!isAdmin) return;
+    if (apri) {
+        CURRENT_MATCHDAY_START = new Date(Date.now() + 86400000 * 7);
+        CURRENT_MATCHDAY_END = new Date(Date.now() + 86400000 * 9);
+        mostraNotifica("Mercato Aperto", "Override eseguito: Il mercato è ora forzatamente <strong>APERTO</strong>.", "success");
+    } else {
+        CURRENT_MATCHDAY_START = new Date(Date.now() - 3600000);
+        CURRENT_MATCHDAY_END = new Date(Date.now() + 86400000);
+        mostraNotifica("Mercato Chiuso", "Override eseguito: Il mercato è ora forzatamente <strong>CHIUSO</strong>.", "warning");
+    }
+    renderWelcomeScreen();
+}
+
+function normalizzaNomeGiocatore(nome) {
+    return String(nome || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function trovaRigaVotoGiocatore(nomeGiocatore, rows) {
+    if (!nomeGiocatore || !Array.isArray(rows) || rows.length === 0) return null;
+
+    const targetNorm = normalizzaNomeGiocatore(nomeGiocatore);
+    const targetTokens = targetNorm.split(" ").filter(Boolean);
+
+    const getVal = (row, keys) => {
+        for (const k of Object.keys(row)) {
+            if (keys.includes(k.trim().toLowerCase())) return row[k];
+        }
+        return "";
+    };
+
+    const getRowName = (row) => String(
+        getVal(row, ["nome", "calciatore", "giocatore", "player"])
+    );
+
+    let match = rows.find(row => normalizzaNomeGiocatore(getRowName(row)) === targetNorm);
+    if (match) return match;
+
+    if (targetTokens.length >= 1) {
+        match = rows.find(row => {
+            const rowTokens = normalizzaNomeGiocatore(getRowName(row)).split(" ").filter(Boolean);
+            return targetTokens.every(t => rowTokens.includes(t));
+        });
+        if (match) return match;
+
+        const targetCompact = targetTokens.join("");
+        match = rows.find(row => normalizzaNomeGiocatore(getRowName(row)).replace(/\s+/g, "") === targetCompact);
+        if (match) return match;
+    }
+
+    return null;
+}
+
+function estraiVotiCalcolatiDaWorkbook(workbook) {
+    const normalizeKey = (s) => String(s || "").trim().toLowerCase();
+
+    const readSheet = (sheetName) => {
+        const found = workbook.SheetNames.find(n => normalizeKey(n) === normalizeKey(sheetName));
+        if (!found) return null;
+        return XLSX.utils.sheet_to_json(workbook.Sheets[found], { defval: "" });
+    };
+
+    const fogliVoti = ["voti", "voti1", "voti2", "voti3", "voti4"]
+        .map(name => readSheet(name))
+        .filter(Boolean);
+
+    if (fogliVoti.length === 0) {
+        return XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
+    }
+
+    const righeBase = fogliVoti[0];
+    const hasCalcolo = righeBase.some(r => parseColumnVal(r, ["fantavoto"]) > 0);
+    if (hasCalcolo && fogliVoti.length === 1) {
+        return righeBase;
+    }
+
+    const getField = (row, keys) => {
+        for (const k of Object.keys(row || {})) {
+            if (keys.includes(normalizeKey(k))) return row[k];
+        }
+        return "";
+    };
+
+    const bonusMap = {
+        gf: 3, rf: 3, gs: -1, ass: 1, rp: 3, rs: -3, au: -2, amm: -0.5, esp: -1
+    };
+
+    const parseNum = (val) => {
+        if (val === undefined || val === null) return 0;
+        const s = String(val).trim().toLowerCase().replace(",", ".");
+        if (!s || s === "-" || s === "sv" || s === "s.v." || s === "ng") return 0;
+        const n = parseFloat(s);
+        return Number.isNaN(n) ? 0 : n;
+    };
+
+    return righeBase.map(baseRow => {
+        const nome = String(getField(baseRow, ["nome", "calciatore", "giocatore", "player"])).trim();
+        if (!nome) return baseRow;
+
+        const votiValidi = [];
+        const eventi = { gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
+
+        fogliVoti.forEach(sheetRows => {
+            const r = trovaRigaVotoGiocatore(nome, sheetRows);
+            if (!r) return;
+
+            const v = parseNum(getField(r, ["voto"]));
+            if (v > 0) votiValidi.push(v);
+
+            Object.keys(eventi).forEach(ev => {
+                const valEv = parseNum(getField(r, [ev, ev === "au" ? "aut" : ev, ev === "rp" ? "rigp" : ev, ev === "rs" ? "rigs" : ev]));
+                if (valEv > eventi[ev]) eventi[ev] = valEv;
+            });
+        });
+
+        const votoMedio = votiValidi.length > 0
+            ? Math.round((votiValidi.reduce((a, b) => a + b, 0) / votiValidi.length) * 100) / 100
+            : 0;
+
+        let fantavoto = votoMedio;
+        if (votoMedio > 0) {
+            Object.keys(bonusMap).forEach(ev => {
+                fantavoto += (eventi[ev] || 0) * bonusMap[ev];
+            });
+            fantavoto = Math.round(fantavoto * 100) / 100;
+        }
+
+        return {
+            ...baseRow,
+            nome,
+            voto: votoMedio,
+            fantavoto,
+            ...eventi
+        };
+    });
+}
+
+async function adminEseguiRicalcoloGiornata() {
+    if (!isAdmin) return;
+    const giornata = parseInt(document.getElementById("admin-input-giornata").value, 10);
+    if (isNaN(giornata) || giornata < 1 || giornata > 38) {
+        mostraNotifica("Giornata Non Valida", "Inserisci un numero di giornata compreso tra 1 e 38.", "warning");
+        return;
+    }
+
+    const ok = await mostraConferma(
+        "Conferma Ricalcolo Massivo",
+        `Sei sicuro di voler forzare il ricalcolo massivo di tutte le squadre per la Giornata ${giornata}?`,
+        "warning",
+        "Sì, ricalcola",
+        "No"
+    );
+    if (!ok) return;
+
+    const fileName = `voti_ok${giornata}.xlsx`;
+    try {
+        const fileResponse = await fetch(fileName);
+        if (!fileResponse.ok) throw new Error(`File ${fileName} non trovato sul server!`);
+
+        const arrayBuffer = await fileResponse.arrayBuffer();
+        const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+        const rows = estraiVotiCalcolatiDaWorkbook(workbook);
+
+        const snapshot = await db.collection("utenti").get();
+        let utentiAggiornati = 0;
+
+        for (const docUser of snapshot.docs) {
+            const uData = docUser.data();
+            const squadreArr = uData.squadre || [];
+            let modificato = false;
+
+            squadreArr.forEach(sq => {
+                const g = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+                if (g === giornata) {
+                    const votiObj = {};
+                    let totaleSquadra = 0;
+                    const riserveGiaSubentrate = new Set();
+
+                    const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
+                    const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
+
+                    tuttiGiocatori.forEach(p => {
+                        const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
+                        if (matchRow) {
+                            const rawVotoPuro = parseColumnVal(matchRow, ["voto"]);
+                            const rawFanta = parseColumnVal(matchRow, ["fantavoto"]);
+                            if (rawVotoPuro > 0) {
+                                votiObj[p.nome] = {
+                                    voto: rawVotoPuro,
+                                    fantavoto: rawFanta,
+                                    sv: false,
+                                    gf: parseColumnVal(matchRow, ["gf"]),
+                                    gs: parseColumnVal(matchRow, ["gs"]),
+                                    ass: parseColumnVal(matchRow, ["ass"]),
+                                    au: parseColumnVal(matchRow, ["au"]),
+                                    esp: parseColumnVal(matchRow, ["esp"]),
+                                    amm: parseColumnVal(matchRow, ["amm"]),
+                                    rp: parseColumnVal(matchRow, ["rp"]),
+                                    rs: parseColumnVal(matchRow, ["rs"]),
+                                    rf: parseColumnVal(matchRow, ["rf"])
+                                };
+                                return;
+                            }
+                        }
+
+                        votiObj[p.nome] = {
+                            voto: 0, fantavoto: 0, sv: true,
+                            gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
+                        };
+                    });
+
+                    (sq.schierati || []).forEach(tit => {
+                        const vInfo = votiObj[tit.nome];
+                        let eff = vInfo;
+                        const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
+
+                        if (isSenzaVoto) {
+                            const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
+                            let riservaValida = null;
+
+                            for (const ris of riserveRuolo) {
+                                if (!riserveGiaSubentrate.has(ris.nome)) {
+                                    const risInfo = votiObj[ris.nome];
+                                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
+                                        riservaValida = { obj: ris, info: risInfo };
+                                        riserveGiaSubentrate.add(ris.nome);
+                                        break;
+                                    }
+                                }
+                            }
+                            eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
+                        }
+                        totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
+                    });
+
+                    sq.votiGiornata = votiObj;
+                    sq.punteggioTotale = Math.round(totaleSquadra * 100) / 100;
+                    modificato = true;
+                }
+            });
+
+            if (modificato) {
+                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
+                utentiAggiornati++;
+            }
+        }
+
+        mostraNotifica("Ricalcolo Completato!", `Ricalcolo forzato concluso con successo per <strong>${utentiAggiornati} utenti</strong> nella Giornata ${giornata}.`, "success");
+        await caricaDatiUtenteCloud();
+    } catch (err) {
+        mostraNotifica("Errore Ricalcolo", err.message, "error");
     }
 }

@@ -37,7 +37,7 @@
         </button>
 
         <!-- Badge Profilo Utente -->
-        <div class="user-badge" onclick="apriProfiloUtente(currentUser.uid)" title="Il tuo Profilo e Statistiche">
+        <div class="user-badge" onclick="apriProfiloUtente()" title="Il tuo Profilo e Statistiche">
             <img id="user-avatar-navbar" src="" alt="Avatar" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: none;">
             <div class="user-icon-circle" id="user-icon-fallback">
                 <i class="fa-solid fa-user"></i>
@@ -63,7 +63,6 @@
             <div class="landing-brand-header">
                 <div class="brand-logo-wrapper">
                     <img src="logoAccount.jpg" alt="1di5 - Uno di Cinque" class="auth-logo-img">
-                    
                 </div>
                 <p class="landing-subtitle">Costruisci l'undici perfetto, scegliendo il miglior giocatore tra 5 casuali ad ogni draft. Lancia la tua sfida agli altri Mister ogni settimana.</p>
             </div>
@@ -91,7 +90,7 @@
                             <h3>Nuove sfide ogni giornata</h3>
                             <span class="feature-tag">OGNI GIORNATA UNA SFIDA</span>
                         </div>
-                        <p>Partecipa con squadre sempre diverse...e se la rosa non ti soddisfa puoi rifare il draft</p>
+                        <p>Partecipa con squadre sempre diverse... e se la rosa non ti soddisfa puoi rifare il draft.</p>
                     </div>
                 </div>
 
@@ -104,12 +103,10 @@
                             <h3>3 Gettoni per Turno</h3>
                             <span class="feature-tag">TRIPLA STRATEGIA</span>
                         </div>
-                        <p>800 crediti e 3 gettoni per ogni giornata: ogni gettone = una squdra da schierare. Prepara formazioni diverse per moltiplicare le tue chance di vittoria.</p>
+                        <p>800 crediti e 3 gettoni per ogni giornata: ogni gettone = una squadra da schierare. Prepara formazioni diverse per moltiplicare le tue chance di vittoria.</p>
                     </div>
                 </div>
             </div>
-
-         
         </div>
 
         <!-- COLONNA DESTRA: PORTALE ACCESSO / REGISTRAZIONE -->
@@ -283,7 +280,7 @@
         <div class="rules-grid">
             <div class="rule-box">
                 <i class="fa-solid fa-coins"></i>
-                <h4>1. Ogni giornata hai 3 possibilità </h4>
+                <h4>1. Ogni giornata hai 3 possibilità</h4>
                 <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre diverse.</p>
             </div>
             <div class="rule-box">
@@ -293,7 +290,7 @@
             </div>
             <div class="rule-box">
                 <i class="fa-solid fa-sack-dollar"></i>
-                <h4>3. Budget per la rosa: 800 Crediti </h4>
+                <h4>3. Budget per la rosa: 800 Crediti</h4>
                 <p>Hai <strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
             </div>
             <div class="rule-box">
@@ -373,8 +370,7 @@
     </div>
 
     <!-- 5. BANNER STATO VOTI -->
-
-   <div id="home-status-banner-container" style="display:none; margin-bottom: 12px;">
+    <div id="home-status-banner-container" style="display:none; margin-bottom: 12px;">
         <div id="home-status-banner" class="home-status-banner" onclick="apriSchermataClassifica()">
             <i id="home-status-icon" class="fa-solid fa-hourglass-half"></i>
             <span id="home-status-text">In attesa dei voti della giornata</span>
@@ -382,7 +378,7 @@
         </div>
     </div>
 
-<!-- 5b. PULSANTE NUOVA MISSIONE -->
+    <!-- 5b. PULSANTE NUOVA MISSIONE -->
     <div id="home-new-mission-container" style="display:none; margin-bottom: 12px;">
         <button id="home-new-mission-btn" class="home-new-mission-btn" type="button" onclick="apriSchermataMissioniDaHome()">
             <span class="home-new-mission-icon">
@@ -543,7 +539,7 @@
         </div>
 
         <div class="classifica-list-header">
-            <h3>Tutti le squadre iscritte</h3>
+            <h3>Tutte le squadre iscritte</h3>
             <span id="classifica-page-info" class="classifica-page-info"></span>
         </div>
 
@@ -635,7 +631,6 @@
 
         <div id="mister-pagination" class="classifica-pagination" style="display: none;"></div>
     </div>
-
 </div>
 
 <!-- PAGINA STATISTICHE UTENTE (Separata da Missioni) -->
@@ -721,13 +716,6 @@
             <div class="stat-lbl">3° Posto (Bronzi)</div>
             <div class="stat-val" id="stat-podi-bronzo">0</div>
         </div>
-
-        <div class="profilo-section-card" style="margin-top: 20px;">
-            <h3 style="color: var(--accent-neon-green); font-size: 16px; margin-bottom: 12px;">
-                <i class="fa-solid fa-medal"></i> Badge Missioni Riuscite
-            </h3>
-            <div id="profilo-badge-riuscite-grid" class="profilo-missioni-badges"></div>
-        </div>
     </div>
 </div>
 
@@ -744,7 +732,7 @@
             <div id="missioni-summary-pill" class="missioni-summary-pill">
                 <i class="fa-solid fa-trophy"></i> <span id="missioni-completate-count">0/0</span>
             </div>
-            <button onclick="apriProfiloUtente(currentUser.uid)" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); flex:none; padding:10px 14px; font-size:12px;">
+            <button onclick="apriProfiloUtente()" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); flex:none; padding:10px 14px; font-size:12px;">
                 <i class="fa-solid fa-chart-column"></i> Statistiche
             </button>
         </div>
@@ -831,7 +819,7 @@
 
         <div class="profilo-section-card regolamento-card regolamento-disclaimer-card">
             <h3 class="regolamento-card-title" style="color: var(--accent-red);">
-                <i class="fa-solid fa-circle-exclamation"></i> 5. Note Legali 
+                <i class="fa-solid fa-circle-exclamation"></i> 5. Note Legali
             </h3>
             <ul class="regolamento-list">
                 <li><strong>Progetto indipendente:</strong> <strong>1di5</strong> è una piattaforma ludica e ricreativa del tutto indipendente e <strong>non è affiliata, associata, autorizzata, sponsorizzata né in alcun modo collegata ufficialmente alla Lega Nazionale Professionisti Serie A, alla FIGC, a club calcistici, a calciatori o a testate giornalistiche</strong>.</li>
@@ -883,12 +871,15 @@
             </div>
 
             <div class="panel" id="draft-panel" style="display:block;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
                     <div>
                         <h2 id="draft-main-heading" style="margin:0;">Scegli il migliore tra i 5</h2>
                         <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per inserirlo in rosa</span>
                     </div>
-                    <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span id="draft-skip-header-slot"></span>
+                        <button onclick="annullaERicominciaDraft()" class="btn-action-danger" style="padding:6px 12px; font-size:11px; flex:none;"><i class="fa-solid fa-arrow-rotate-left"></i> Ricomincia</button>
+                    </div>
                 </div>
                 <div id="players" class="players-container"></div>
             </div>
@@ -1039,7 +1030,7 @@
             <span class="footer-nav-label"><span class="marquee-text">Classifiche</span></span>
         </button>
 
-        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente(currentUser.uid)" class="footer-nav-tile tile-blue">
+        <button type="button" id="nav-footer-statistiche" onclick="apriProfiloUtente()" class="footer-nav-tile tile-blue">
             <i class="fa-solid fa-chart-column"></i>
             <span class="footer-nav-label"><span class="marquee-text">Statistiche</span></span>
         </button>
