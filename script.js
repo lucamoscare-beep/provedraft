@@ -1,5 +1,5 @@
 const firebaseConfig = {
-    apiKey: "AIconst partitaLabelconst partitaLabelzaSyAURiTLIXNg6fFkL1fnHkiHafMytsDHW8I",
+    apiKey: "AIzaSyAURiTLIXNg6fFkL1fnHkiHafMytsDHW8I",
     authDomain: "draft-serie-a-4aadd.firebaseapp.com",
     projectId: "draft-serie-a-4aadd",
     storageBucket: "draft-serie-a-4aadd.firebasestorage.app",
@@ -2854,7 +2854,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
             <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
                 <div>
                     <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
-                    <span style="font-size:10px; color:var(--text-muted);">${p.squadra}</span>
+                    <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
                 </div>
                 <div>${statoLabel}</div>
             </div>
@@ -2897,15 +2897,19 @@ function apriModaleRimuoviGiocatore(ruolo) {
             <div style="max-height: 250px; overflow-y: auto; text-align: left; margin-bottom: 12px;">
     `;
 
-    if (titolariRuolo.length + riserveRuolo.length === 0) {
+if (titolariRuolo.length + riserveRuolo.length === 0) {
         cardHtml += `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:15px;">Nessun giocatore schierato in questo ruolo.</div>`;
     } else {
         titolariRuolo.forEach(p => {
+            const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
+            const partitaHtml = partitaLabel
+                ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>`
+                : "";
             cardHtml += `
                 <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
-                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
+                        <span style="font-size:10px; color:var(--text-muted); white-space:nowrap;">${p.squadra}${partitaHtml}</span>
                     </div>
                     <div><span style="color:var(--accent-neon-green); font-size:10px; font-weight:bold;">👤 In Campo</span></div>
                 </div>
@@ -2913,11 +2917,15 @@ function apriModaleRimuoviGiocatore(ruolo) {
         });
 
         riserveRuolo.forEach((p, idx) => {
+            const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
+            const partitaHtml = partitaLabel
+                ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>`
+                : "";
             cardHtml += `
                 <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
-                        <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
+                        <span style="font-size:10px; color:var(--text-muted); white-space:nowrap;">${p.squadra}${partitaHtml}</span>
                     </div>
                     <div><span style="color:var(--accent-gold); font-size:10px; font-weight:bold;">🛋️ Panchina R${idx + 1}</span></div>
                 </div>
