@@ -3739,43 +3739,53 @@ function renderizzaTraguardi(uData) {
             ? "Non hai ancora completato nessuna missione. Continua a giocare!"
             : "Tutte le missioni disponibili sono state completate. Complimenti!";
         grid.innerHTML = `
-            <div class="missioni-empty-box">
-                <i class="fa-solid fa-flag-checkered"></i>
-                <p>${vuotoMsg}</p>
+            <div class="mission-card-box pending missioni-empty-box">
+                <div class="mission-card-body">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <p>${vuotoMsg}</p>
+                </div>
             </div>
         `;
         return;
     }
 
     listaFiltrata.forEach(t => {
-        const percent = Math.min(100, Math.round((t.attuale / t.target) * 100));
-        const card = document.createElement("div");
-        card.className = `mission-card ${t.sbloccato ? "unlocked" : "locked"}`;
+        const target = Math.max(Number(t.target) || 1, 1);
+        const attuale = Math.max(Number(t.attuale) || 0, 0);
+        const percent = Math.min(100, Math.round((attuale / target) * 100));
+        const statoClasse = t.sbloccato ? "completed" : "pending";
+
+        const card = document.createElement("article");
+        card.className = `mission-card-box ${statoClasse}`;
         card.style.setProperty("--mission-color", t.colore || "var(--accent-blue)");
 
         card.innerHTML = `
             <div class="mission-card-top">
-                <div class="mission-icon-wrap">
+                <div class="mission-icon-badge" aria-hidden="true">
                     <i class="${t.icona}"></i>
                 </div>
-                <span class="mission-status-pill ${t.sbloccato ? "completed" : "pending"}">
+                <span class="mission-status-pill ${statoClasse}">
                     ${t.sbloccato ? `<i class="fa-solid fa-check"></i> Completata` : `${percent}%`}
                 </span>
             </div>
             <div class="mission-card-body">
                 <div class="mission-title">${t.titolo}</div>
                 <div class="mission-desc">${t.descrizione}</div>
+                <div class="mission-progress-wrapper">
+                    <div class="mission-progress-track">
+                        <div class="mission-progress-fill" style="width:${percent}%;"></div>
+                    </div>
+                </div>
             </div>
             <div class="mission-card-footer">
-                <div class="mission-progress-bar">
-                    <div class="mission-progress-fill" style="width:${percent}%;"></div>
-                </div>
-                <span class="mission-progress-text">${t.attuale} / ${t.target}</span>
+                <span class="mission-progress-text">${attuale} / ${target}</span>
+                <span class="mission-percent">${percent}%</span>
             </div>
         `;
         grid.appendChild(card);
     });
 }
+
 
 let alertCallback = null;
 let confirmResolveCallback = null;
