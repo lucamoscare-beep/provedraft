@@ -1,5 +1,5 @@
 const firebaseConfig = {
-    apiKey: "AIzaSyAURiTLIXNg6fFkL1fnHkiHafMytsDHW8I",
+    apiKey: "AIconst partitaLabelconst partitaLabelzaSyAURiTLIXNg6fFkL1fnHkiHafMytsDHW8I",
     authDomain: "draft-serie-a-4aadd.firebaseapp.com",
     projectId: "draft-serie-a-4aadd",
     storageBucket: "draft-serie-a-4aadd.firebasestorage.app",
@@ -2661,6 +2661,20 @@ function renderPlayers() {
         const isSuper = Number(p.valore) > 100;
         const letteraRuolo = getRoleLetter(p.ruolo);
         const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
+	const partitaHtml = partitaLabel
+    ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>`
+    : "";
+
+cardHtml += `
+    <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
+        <div>
+            <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
+            <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
+        </div>
+        <div>${statoLabel}</div>
+    </div>
+`;
+
 
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
