@@ -36,6 +36,54 @@ let ACTIVE_MATCHDAY = 13;
 let CURRENT_MATCHDAY_START = null;
 let CURRENT_MATCHDAY_END = null;
 
+let calendarioPartite = [];
+
+const TEAM_ABBR = {
+    atalanta: "ATA",
+    bologna: "BOL",
+    cagliari: "CAG",
+    como: "COM",
+    fiorentina: "FIO",
+    frosinone: "FRO",
+    genoa: "GEN",
+    inter: "INT",
+    juventus: "JUV",
+    lazio: "LAZ",
+    lecce: "LEC",
+    milan: "MIL",
+    monza: "MON",
+    napoli: "NAP",
+    parma: "PAR",
+    roma: "ROM",
+    sassuolo: "SAS",
+    torino: "TOR",
+    udinese: "UDI",
+    venezia: "VEN"
+};
+
+function getTeamAbbr(teamName) {
+    if (!teamName) return "N/D";
+    const clean = String(teamName).trim();
+    const key = clean.toLowerCase();
+    if (TEAM_ABBR[key]) return TEAM_ABBR[key];
+    return clean.slice(0, 3).toUpperCase();
+}
+
+function getPartitaLabel(squadra, giornata = ACTIVE_MATCHDAY) {
+    if (!squadra || !Array.isArray(calendarioPartite) || calendarioPartite.length === 0) {
+        return "";
+    }
+    const targetTeam = String(squadra).trim().toLowerCase();
+    const targetDay = Number(giornata);
+
+    const match = calendarioPartite.find(m =>
+        Number(m.giornata) === targetDay &&
+        (String(m.casa).trim().toLowerCase() === targetTeam || String(m.trasferta).trim().toLowerCase() === targetTeam)
+    );
+    if (!match) return "";
+    return `${getTeamAbbr(match.casa)} - ${getTeamAbbr(match.trasferta)}`;
+}
+
 let currentUser = null;
 let customPlayersList = [];
 let availablePlayers = [];
@@ -359,7 +407,7 @@ function initCountdown() {
 document.addEventListener("DOMContentLoaded", async () => {
     await inizializzaGiornataEDeadlineDinamica();
     initCountdown();
-    await caricaGiocatoriDaExcel();
+    await Promise.all([caricaGiocatoriDaExcel(), caricaCalendarioDaExcel()]);
     await verificaDisponibilitaVotiOk();
     if (auth.currentUser) {
         await verificaECalcolaVotiAutomaticamente();
@@ -2464,6 +2512,30 @@ async function annullaERicominciaDraft() {
     }
 }
 
+async function caricaCalendarioDaExcel() {
+    try {
+        const response = await fetch("calendario.xlsx");
+        if (!response.ok) throw new Error("File calendario.xlsx non trovato!");
+
+        const arrayBuffer = await response.arrayBuffer();
+        const data = new Uint8Array(arrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+        calendarioPartite = jsonData
+            .map(row => ({
+                giornata: Number(row.giornata || row.Giornata || row.GIORNATA),
+                casa: String(row.casa || row.Casa || row.CASA || "").trim(),
+                trasferta: String(row.trasferta || row.Trasferta || row.TRASFERTA || "").trim()
+            }))
+            .filter(m => !Number.isNaN(m.giornata) && m.casa && m.trasferta);
+    } catch (error) {
+        console.warn("Errore caricamento calendario.xlsx:", error);
+        calendarioPartite = [];
+    }
+}
+
 async function caricaGiocatoriDaExcel() {
     try {
         const response = await fetch("giocatori.xlsx");
@@ -2588,6 +2660,7 @@ function renderPlayers() {
     five.forEach(p => {
         const isSuper = Number(p.valore) > 100;
         const letteraRuolo = getRoleLetter(p.ruolo);
+        const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
 
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
@@ -2611,8 +2684,9 @@ function renderPlayers() {
                 </div>
                 <div class="player-team">${p.squadra}</div>
                 <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
+                <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}">${partitaLabel || "-"}</div>
             </div>
-            <div class="valore-badge-draft">💰 ${p.valore}</div>
+            <div class="valore-badge-draft">Cr. ${p.valore}</div>
         `;
         container.appendChild(card);
     });
