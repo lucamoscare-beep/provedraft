@@ -2675,7 +2675,6 @@ cardHtml += `
     </div>
 `;
 
-
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
         card.onclick = () => {
