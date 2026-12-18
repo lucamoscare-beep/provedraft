@@ -3748,3 +3748,32 @@ h1, h2, h3, h4 {
     color: var(--text-muted);
     font-size: 13px;
 }
+
+/* Fix definitivo visibilità icone missioni su mobile */
+#missioni-screen .scudetto-missione-wrap,
+#missioni-screen .scudetto-missione-inner,
+#missioni-screen .scudetto-missione-inner i {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+/* Niente opacity sul wrapper con clip-path: usa solo colori/bordi */
+#missioni-screen .scudetto-missione-wrap.is-locked {
+    opacity: 1;
+    background: linear-gradient(145deg, rgba(71, 85, 105, 0.55), rgba(15, 23, 42, 0.96));
+    border-color: rgba(148, 163, 184, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+#missioni-screen .scudetto-missione-wrap.is-locked .scudetto-missione-inner {
+    filter: none;
+    -webkit-filter: none;
+    color: rgba(226, 232, 240, 0.72);
+}
+
+/* Evita che il ::before causi mancati repaint al primo render su mobile */
+#missioni-screen .mission-card-box {
+    isolation: isolate;
+}
