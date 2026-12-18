@@ -3754,23 +3754,37 @@ function renderizzaTraguardi(uData) {
         const attuale = Math.max(Number(t.attuale) || 0, 0);
         const percent = Math.min(100, Math.round((attuale / target) * 100));
         const statoClasse = t.sbloccato ? "completed" : "pending";
+        const colore = t.colore || "var(--accent-blue)";
 
         const card = document.createElement("article");
         card.className = `mission-card-box ${statoClasse}`;
-        card.style.setProperty("--mission-color", t.colore || "var(--accent-blue)");
+        card.style.setProperty("--mission-color", colore);
+
+        const coccardaHtml = t.sbloccato
+            ? `<span class="scudetto-coccarda-check" title="Missione completata"><i class="fa-solid fa-check"></i></span>`
+            : "";
 
         card.innerHTML = `
             <div class="mission-card-top">
-                <div class="mission-icon-badge" aria-hidden="true">
-                    <i class="${t.icona}"></i>
+                <div class="mission-card-identity">
+                    <div class="scudetto-missione-item">
+                        <div class="scudetto-missione-wrap ${t.sbloccato ? "active" : "is-locked"}" style="--mission-color:${colore};" aria-hidden="true">
+                            <span class="scudetto-missione-inner">
+                                <i class="${t.icona}"></i>
+                            </span>
+                        </div>
+                        ${coccardaHtml}
+                    </div>
+                    <div class="mission-card-copy">
+                        <div class="mission-title">${t.titolo}</div>
+                        <div class="mission-desc">${t.descrizione}</div>
+                    </div>
                 </div>
                 <span class="mission-status-pill ${statoClasse}">
                     ${t.sbloccato ? `<i class="fa-solid fa-check"></i> Completata` : `${percent}%`}
                 </span>
             </div>
             <div class="mission-card-body">
-                <div class="mission-title">${t.titolo}</div>
-                <div class="mission-desc">${t.descrizione}</div>
                 <div class="mission-progress-wrapper">
                     <div class="mission-progress-track">
                         <div class="mission-progress-fill" style="width:${percent}%;"></div>

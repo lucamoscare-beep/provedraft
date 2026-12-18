@@ -3592,3 +3592,159 @@ h1, h2, h3, h4 {
         min-height: 20px;
     }
 }
+
+
+/* =========================================================
+   MISSIONI: ICONE IDENTICHE A STATISTICHE + EFFETTI GRAFICI
+========================================================= */
+#missioni-screen .mission-card-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+#missioni-screen .mission-card-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+#missioni-screen .mission-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+    margin-bottom: 3px;
+}
+
+#missioni-screen .mission-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+#missioni-screen .mission-card-body {
+    width: 100%;
+}
+
+#missioni-screen .mission-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#missioni-screen .mission-progress-text {
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+}
+
+#missioni-screen .mission-percent {
+    color: var(--mission-color, var(--accent-blue));
+}
+
+#missioni-screen .mission-status-pill.completed {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.5);
+    color: var(--accent-neon-green);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+}
+
+/* Scudetto in stato da completare coerente con quello sbloccato */
+#missioni-screen .scudetto-missione-wrap.is-locked {
+    background: linear-gradient(145deg, rgba(148, 163, 184, 0.28), rgba(15, 23, 42, 0.92));
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    opacity: 0.72;
+}
+
+#missioni-screen .scudetto-missione-wrap.is-locked .scudetto-missione-inner {
+    color: var(--mission-color, #94a3b8);
+    filter: saturate(0.55);
+}
+
+/* Effetti grafici sui box delle missioni */
+#missioni-screen .mission-card-box {
+    background:
+        radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--mission-color, #38bdf8) 24%, transparent), transparent 60%),
+        linear-gradient(155deg, rgba(22, 32, 51, 0.92) 0%, rgba(11, 17, 30, 0.96) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+}
+
+#missioni-screen .mission-card-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.07) 48%,
+        transparent 72%
+    );
+    transform: translateX(-130%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+#missioni-screen .mission-card-box.completed {
+    background:
+        radial-gradient(circle at 88% 12%, rgba(74, 222, 128, 0.24), transparent 62%),
+        linear-gradient(155deg, rgba(16, 42, 38, 0.92) 0%, rgba(11, 17, 30, 0.96) 100%) !important;
+    border-color: rgba(74, 222, 128, 0.52) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(16, 185, 129, 0.16) !important;
+}
+
+#missioni-screen .mission-card-box.completed .mission-progress-fill {
+    background: linear-gradient(90deg, #10b981, #4ade80);
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
+}
+
+#missioni-screen .mission-card-box.completed .mission-percent {
+    color: var(--accent-neon-green);
+}
+
+#missioni-screen .mission-card-box:active::before {
+    transform: translateX(130%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #missioni-screen .mission-card-box:hover::before {
+        transform: translateX(130%);
+    }
+
+    #missioni-screen .mission-card-box:hover {
+        transform: translateY(-3px);
+        border-color: color-mix(in srgb, var(--mission-color, #38bdf8) 65%, transparent) !important;
+        box-shadow:
+            0 14px 30px rgba(0, 0, 0, 0.55),
+            0 0 18px color-mix(in srgb, var(--mission-color, #38bdf8) 28%, transparent) !important;
+    }
+
+    #missioni-screen .mission-card-box:hover .scudetto-missione-wrap {
+        transform: scale(1.06);
+    }
+}
+
+#missioni-screen .missioni-empty-box {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px 16px;
+}
+
+#missioni-screen .missioni-empty-box i {
+    font-size: 24px;
+    color: var(--accent-blue);
+    margin-bottom: 8px;
+}
+
+#missioni-screen .missioni-empty-box p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
