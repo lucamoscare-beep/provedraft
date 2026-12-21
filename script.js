@@ -237,63 +237,48 @@ function usaSkipDraft() {
     renderPlayers();
 }
 
-const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
+let newMissionPopupDismissedInSession = false;
 
-function getIdMissioniAttuali(uData) {
-    if (typeof ottieniListaTraguardi !== "function") return [];
-    const baseData = uData || (typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : {});
-    return ottieniListaTraguardi(baseData).map((m, idx) => String(m.id || m.titolo || idx));
+function mostraPopupNuovaMissione() {
+    const modal = document.getElementById("new-mission-popup-modal");
+    if (modal) modal.style.display = "flex";
 }
 
-function getMissioniVisteSalvati() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.map(String) : [];
-    } catch (e) {
-        return [];
+function chiudiPopupNuovaMissione() {
+    const modal = document.getElementById("new-mission-popup-modal");
+    if (modal) modal.style.display = "none";
+}
+
+function chiudiPopupNuovaMissioneBackdrop(event) {
+    if (event && event.target && event.target.id === "new-mission-popup-modal") {
+        rimandaNuovaMissione();
     }
 }
 
-function salvaMissioniViste(ids) {
-    try {
-        localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify([...new Set(ids.map(String))]));
-    } catch (e) {}
-}
-
-function ciSonoNuoveMissioni(uData) {
-    const attuali = getIdMissioniAttuali(uData);
-    if (!attuali.length) return false;
-
-    const viste = getMissioniVisteSalvati();
-
-    if (localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE) === null) {
-        salvaMissioniViste(attuali);
-        return false;
-    }
-
-    return attuali.some(id => !viste.includes(id));
+function rimandaNuovaMissione() {
+    newMissionPopupDismissedInSession = true;
+    chiudiPopupNuovaMissione();
+    // NON chiama salvaMissioniViste: la notifica resta attiva finché l'utente non va in Missioni
 }
 
 function updateHomeNewMissionButton(uData) {
     const container = document.getElementById("home-new-mission-container");
-    if (!container) return;
-    const hasNew = ciSonoNuoveMissioni(uData);
-    container.style.display = hasNew ? "block" : "none";
+    if (container) container.style.display = "none";
 
-    if (hasNew) {
-        let iconEl = container.querySelector("i");
-        if (!iconEl) {
-            iconEl = document.createElement("i");
-            const target = container.querySelector("button") || container;
-            target.prepend(iconEl);
-        }
-        iconEl.className = "fa-solid fa-rocket";
-        iconEl.style.color = "#FFFFFF";
+    const welcomeEl = document.getElementById("welcome-screen");
+    const isHomeVisible = welcomeEl && welcomeEl.style.display !== "none";
+    const hasNew = ciSonoNuoveMissioni(uData);
+
+    if (hasNew && isHomeVisible && !newMissionPopupDismissedInSession) {
+        mostraPopupNuovaMissione();
+    } else if (!hasNew) {
+        chiudiPopupNuovaMissione();
     }
 }
 
 function segnaMissioniComeViste(uData) {
+    newMissionPopupDismissedInSession = false;
+    chiudiPopupNuovaMissione();
     salvaMissioniViste(getIdMissioniAttuali(uData));
     updateHomeNewMissionButton(uData);
 }
