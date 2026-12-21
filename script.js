@@ -1651,6 +1651,15 @@ function ottieniListaTraguardi(uData) {
         return !Number.isNaN(residuo) && residuo >= 150;
     });
 
+    // Somma punti di tutte le squadre (con fallback su campo aggregato se disponibile)
+    const puntiDaSquadre = squadre.reduce((acc, sq) => {
+        const val = Number(sq && (sq.punti ?? sq.punteggio ?? sq.score ?? 0));
+        return acc + (Number.isNaN(val) ? 0 : val);
+    }, 0);
+    const puntiTotali = (uData && uData.puntiTotali !== undefined)
+        ? (Number(uData.puntiTotali) || 0)
+        : puntiDaSquadre;
+
     const podiStats = (uData && uData.podiStats) ? uData.podiStats : { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
     const ori = Number(podiStats.ori) || 0;
     const argenti = Number(podiStats.argenti) || 0;
@@ -1665,6 +1674,9 @@ function ottieniListaTraguardi(uData) {
         { id: "primo_scatto", titolo: "Primo Scatto", descrizione: "Carica la tua foto profilo personalizzata", icona: "fa-solid fa-camera", colore: "var(--accent-blue)", sbloccato: haFoto, attuale: haFoto ? 1 : 0, target: 1 },
         { id: "cecchino", titolo: "Cecchino", descrizione: "Crea e salva una rosa spendendo esattamente 800 crediti", icona: "fa-solid fa-crosshairs", colore: "var(--accent-neon-green)", sbloccato: haSpesoTutto, attuale: haSpesoTutto ? 1 : 0, target: 1 },
         { id: "principe_del_risparmio", titolo: "Principe del risparmio", descrizione: "Crea una squadra spendendo meno di 650 crediti", icona: "fa-solid fa-piggy-bank", colore: "#34d399", sbloccato: haRisparmiatoAlmeno150, attuale: haRisparmiatoAlmeno150 ? 1 : 0, target: 1 },
+        { id: "punti_1000", titolo: "Mano Calda Bronzo", descrizione: "Hai ottenuto 1.000 punti con tutte le tue squadre", icona: "fa-solid fa-thumbs-up", colore: "#d97706", sbloccato: puntiTotali >= 1000, attuale: Math.min(puntiTotali, 1000), target: 1000 },
+        { id: "punti_2500", titolo: "Mano Calda Argento", descrizione: "Hai ottenuto 2.500 punti con tutte le tue squadre", icona: "fa-solid fa-thumbs-up", colore: "#cbd5e1", sbloccato: puntiTotali >= 2500, attuale: Math.min(puntiTotali, 2500), target: 2500 },
+        { id: "punti_5000", titolo: "Mano Calda Oro", descrizione: "Hai ottenuto 5.000 punti con tutte le tue squadre", icona: "fa-solid fa-thumbs-up", colore: "var(--accent-gold)", sbloccato: puntiTotali >= 5000, attuale: Math.min(puntiTotali, 5000), target: 5000 },
         { id: "mister_d_oro", titolo: "Mister d'Oro", descrizione: "Una tua squadra si è classificata prima in almeno una giornata", icona: "fa-solid fa-medal", colore: "var(--accent-gold)", sbloccato: haPrimoPosto, attuale: haPrimoPosto ? 1 : 0, target: 1 },
         { id: "mister_d_argento", titolo: "Mister d'Argento", descrizione: "Una tua squadra si è classificata almeno seconda in una giornata", icona: "fa-solid fa-award", colore: "#cbd5e1", sbloccato: haAlmenoSecondoPosto, attuale: haAlmenoSecondoPosto ? 1 : 0, target: 1 },
         { id: "mister_bronzo", titolo: "Mister Bronzo", descrizione: "Una tua squadra si è classificata almeno terza in una giornata", icona: "fa-solid fa-shield", colore: "#d97706", sbloccato: haAlmenoTerzoPosto, attuale: haAlmenoTerzoPosto ? 1 : 0, target: 1 },
@@ -1677,7 +1689,6 @@ function ottieniListaTraguardi(uData) {
         { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 }
     ];
 }
-
 function nascondiBoxinoMissioneProfilo() {
     const box = document.getElementById("profilo-missione-boxino");
     if (box) {
