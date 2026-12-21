@@ -1660,6 +1660,11 @@ function ottieniListaTraguardi(uData) {
     const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
     const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
+    const puntiTotaliSquadre = Math.round(
+        squadre
+            .filter(sq => !sq.isTest && sq.punteggioTotale !== null && sq.punteggioTotale !== undefined)
+            .reduce((acc, sq) => acc + (Number(sq.punteggioTotale) || 0), 0) * 100
+    ) / 100;
 
     const podiStats = (uData && uData.podiStats) ? uData.podiStats : { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
     const ori = Number(podiStats.ori) || 0;
@@ -1683,7 +1688,37 @@ function ottieniListaTraguardi(uData) {
         { id: "squadre_50", titolo: "Mister Esperto", descrizione: "Crea e salva 50 squadre", icona: "fa-solid fa-shield-halved", colore: "#38bdf8", sbloccato: numSquadre >= 50, attuale: numSquadre, target: 50 },
         { id: "squadre_100", titolo: "Centurione", descrizione: "Crea e salva 100 squadre", icona: "fa-solid fa-trophy", colore: "var(--accent-gold)", sbloccato: numSquadre >= 100, attuale: numSquadre, target: 100 },
         { id: "squadre_500", titolo: "Leggenda della Panchina", descrizione: "Crea e salva 500 squadre", icona: "fa-solid fa-crown", colore: "#a78bfa", sbloccato: numSquadre >= 500, attuale: numSquadre, target: 500 },
-        { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 }
+        { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 },
+	{
+            id: "punti_bronzo",
+            titolo: "Punti Totali • Bronzo",
+            descrizione: "Raggiungi 2000 punti totali con le tue squadre salvate",
+            icona: "fa-solid fa-shield",
+            colore: "#d97706",
+            sbloccato: puntiTotaliSquadre >= 2000,
+            attuale: Math.min(puntiTotaliSquadre, 2000),
+            target: 2000
+        },
+        {
+            id: "punti_argento",
+            titolo: "Punti Totali • Argento",
+            descrizione: "Raggiungi 4000 punti totali con le tue squadre salvate",
+            icona: "fa-solid fa-award",
+            colore: "#cbd5e1",
+            sbloccato: puntiTotaliSquadre >= 4000,
+            attuale: Math.min(puntiTotaliSquadre, 4000),
+            target: 4000
+        },
+        {
+            id: "punti_oro",
+            titolo: "Punti Totali • Oro",
+            descrizione: "Raggiungi 5000 punti totali con le tue squadre salvate",
+            icona: "fa-solid fa-trophy",
+            colore: "var(--accent-gold)",
+            sbloccato: puntiTotaliSquadre >= 5000,
+            attuale: Math.min(puntiTotaliSquadre, 5000),
+            target: 5000
+        },
     ];
 }
 
