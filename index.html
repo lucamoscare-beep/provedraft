@@ -378,6 +378,17 @@
         </div>
     </div>
 
+    <!-- 5b. PULSANTE NUOVA MISSIONE -->
+    <div id="home-new-mission-container" style="display:none; margin-bottom: 12px;">
+        <button id="home-new-mission-btn" class="home-new-mission-btn" type="button" onclick="apriSchermataMissioniDaHome()">
+            <span class="home-new-mission-icon">
+                <i class="fa-solid fa-rocket" style="color: #FFFFFF;"></i>
+            </span>
+            <span class="home-new-mission-text">Una nuova missione ti aspetta</span>
+            <span class="home-new-mission-badge">Nuova</span>
+            <i class="fa-solid fa-chevron-right home-new-mission-arrow"></i>
+        </button>
+    </div>
 
     <!-- 6. LE TUE SQUADRE DEL TURNO -->
     <div class="welcome-card my-teams-section-card">
@@ -388,22 +399,6 @@
             <p style="color:var(--text-muted); font-size:12px;">Nessuna squadra ancora creata per questo turno.</p>
         </div>
     </div>
-</div>
-
-<div id="new-mission-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-mission-modal-title" hidden>
-  <div class="modal-card">
-    <p id="new-mission-modal-title" class="modal-text">
-      Nuova missione disponibile. Completala per ottenere un badge
-    </p>
-    <div class="modal-actions">
-      <button type="button" id="new-mission-go-btn" class="btn-primary">
-        Ok, andiamo!
-      </button>
-      <button type="button" id="new-mission-later-btn" class="btn-secondary">
-        Magari dopo. Chiudi.
-      </button>
-    </div>
-  </div>
 </div>
 
 <!-- SCHERMATA BACKOFFICE ADMIN -->

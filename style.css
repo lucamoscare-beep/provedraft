@@ -3777,38 +3777,3 @@ h1, h2, h3, h4 {
 #missioni-screen .mission-card-box {
     isolation: isolate;
 }
-
-
-.modal-backdrop[hidden] {
-  display: none;
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.55);
-}
-
-.modal-card {
-  width: min(100%, 400px);
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--surface-color, #ffffff);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
-}
-
-.modal-text {
-  margin: 0 0 16px;
-  font-size: 1rem;
-  line-height: 1.45;
-}
-
-.modal-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
