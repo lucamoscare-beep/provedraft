@@ -275,86 +275,26 @@ function ciSonoNuoveMissioni(uData) {
     return attuali.some(id => !viste.includes(id));
 }
 
-const STORAGE_KEY_MISSIONE_MODAL_RIMANDATA = "1di5_missione_modal_rimandata_session";
-let newMissionModalEventsBound = false;
-
-function isNewMissionModalDismissedInSession() {
-    try {
-        return sessionStorage.getItem(STORAGE_KEY_MISSIONE_MODAL_RIMANDATA) === "1";
-    } catch (e) {
-        return false;
-    }
-}
-
-function setNewMissionModalDismissedInSession(dismissed) {
-    try {
-        if (dismissed) {
-            sessionStorage.setItem(STORAGE_KEY_MISSIONE_MODAL_RIMANDATA, "1");
-        } else {
-            sessionStorage.removeItem(STORAGE_KEY_MISSIONE_MODAL_RIMANDATA);
-        }
-    } catch (e) {}
-}
-
-function chiudiModaleNuovaMissione(rimandaInSessione = false) {
-    if (rimandaInSessione) {
-        setNewMissionModalDismissedInSession(true);
-    }
-    const modal = document.getElementById("new-mission-modal");
-    if (modal) {
-        modal.hidden = true;
-        modal.style.display = "none";
-    }
-}
-
-function bindNewMissionModalEvents() {
-    if (newMissionModalEventsBound) return;
-    newMissionModalEventsBound = true;
-
-    const modal = document.getElementById("new-mission-modal");
-    const goBtn = document.getElementById("new-mission-go-btn");
-    const laterBtn = document.getElementById("new-mission-later-btn");
-
-    goBtn?.addEventListener("click", () => {
-        setNewMissionModalDismissedInSession(false);
-        chiudiModaleNuovaMissione(false);
-        apriSchermataMissioniDaHome();
-    });
-
-    laterBtn?.addEventListener("click", () => {
-        chiudiModaleNuovaMissione(true);
-    });
-
-    modal?.addEventListener("click", (event) => {
-        if (event.target === modal) {
-            chiudiModaleNuovaMissione(true);
-        }
-    });
-}
-
 function updateHomeNewMissionButton(uData) {
     const container = document.getElementById("home-new-mission-container");
-    if (container) container.style.display = "none";
-
-    bindNewMissionModalEvents();
-
-    const modal = document.getElementById("new-mission-modal");
-    if (!modal) return;
-
+    if (!container) return;
     const hasNew = ciSonoNuoveMissioni(uData);
-    const isHomeVisible = (() => {
-        const welcome = document.getElementById("welcome-screen");
-        return !welcome || welcome.style.display !== "none";
-    })();
+    container.style.display = hasNew ? "block" : "none";
 
-    const shouldShow = hasNew && isHomeVisible && !isNewMissionModalDismissedInSession();
-    modal.hidden = !shouldShow;
-    modal.style.display = shouldShow ? "grid" : "none";
+    if (hasNew) {
+        let iconEl = container.querySelector("i");
+        if (!iconEl) {
+            iconEl = document.createElement("i");
+            const target = container.querySelector("button") || container;
+            target.prepend(iconEl);
+        }
+        iconEl.className = "fa-solid fa-rocket";
+        iconEl.style.color = "#FFFFFF";
+    }
 }
 
 function segnaMissioniComeViste(uData) {
     salvaMissioniViste(getIdMissioniAttuali(uData));
-    setNewMissionModalDismissedInSession(false);
     updateHomeNewMissionButton(uData);
 }
 
@@ -1704,6 +1644,12 @@ function ottieniListaTraguardi(uData) {
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
     const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
 
+// Budget iniziale: 800 crediti -> spesa <= 650 equivale a budget residuo >= 150
+    const haRisparmiatoAlmeno150 = squadreReali.some(sq => {
+        const residuo = Number(sq.budget);
+        return !Number.isNaN(residuo) && residuo >= 150;
+    });
+
     const podiStats = (uData && uData.podiStats) ? uData.podiStats : { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
     const ori = Number(podiStats.ori) || 0;
     const argenti = Number(podiStats.argenti) || 0;
@@ -1717,7 +1663,9 @@ function ottieniListaTraguardi(uData) {
     return [
         { id: "primo_scatto", titolo: "Primo Scatto", descrizione: "Carica la tua foto profilo personalizzata", icona: "fa-solid fa-camera", colore: "var(--accent-blue)", sbloccato: haFoto, attuale: haFoto ? 1 : 0, target: 1 },
         { id: "cecchino", titolo: "Cecchino", descrizione: "Crea e salva una rosa spendendo esattamente 800 crediti", icona: "fa-solid fa-crosshairs", colore: "var(--accent-neon-green)", sbloccato: haSpesoTutto, attuale: haSpesoTutto ? 1 : 0, target: 1 },
-        { id: "mister_d_oro", titolo: "Mister d'Oro", descrizione: "Una tua squadra si è classificata prima in almeno una giornata", icona: "fa-solid fa-medal", colore: "var(--accent-gold)", sbloccato: haPrimoPosto, attuale: haPrimoPosto ? 1 : 0, target: 1 },
+       { id: "principe_del_risparmio", titolo: "Principe del risparmio", descrizione: "Crea una squadra spendendo meno di 650 crediti", icona: "fa-solid fa-piggy-bank", colore: "#34d399", sbloccato: haRisparmiatoAlmeno150, attuale: haRisparmiatoAlmeno150 ? 1 : 0, target: 1 },
+
+ { id: "mister_d_oro", titolo: "Mister d'Oro", descrizione: "Una tua squadra si è classificata prima in almeno una giornata", icona: "fa-solid fa-medal", colore: "var(--accent-gold)", sbloccato: haPrimoPosto, attuale: haPrimoPosto ? 1 : 0, target: 1 },
         { id: "mister_d_argento", titolo: "Mister d'Argento", descrizione: "Una tua squadra si è classificata almeno seconda in una giornata", icona: "fa-solid fa-award", colore: "#cbd5e1", sbloccato: haAlmenoSecondoPosto, attuale: haAlmenoSecondoPosto ? 1 : 0, target: 1 },
         { id: "mister_bronzo", titolo: "Mister Bronzo", descrizione: "Una tua squadra si è classificata almeno terza in una giornata", icona: "fa-solid fa-shield", colore: "#d97706", sbloccato: haAlmenoTerzoPosto, attuale: haAlmenoTerzoPosto ? 1 : 0, target: 1 },
         { id: "mister_podio", titolo: "Mister Podio", descrizione: "Colleziona almeno 15 podi con tutte le tue squadre", icona: "fa-solid fa-trophy", colore: "#facc15", sbloccato: podiTotali >= 15, attuale: podiTotali, target: 15 },
