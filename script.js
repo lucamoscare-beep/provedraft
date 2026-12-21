@@ -152,13 +152,6 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
-// ----------------------------------------------------
-// STATO MISSIONI E TRAGUARDI
-// ----------------------------------------------------
-const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
-let filtroMissioniCorrente = "tutte";
-let ultimiDatiUtenteMissioni = null;
-
 // STELLINE PER GLI SKIP NEL DRAFT
 const MAX_DRAFT_SKIPS = 3;
 let draftSkipsLeft = MAX_DRAFT_SKIPS;
@@ -244,9 +237,12 @@ function usaSkipDraft() {
     renderPlayers();
 }
 
+const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
+const STORAGE_KEY_MISSIONI_MODALE_VISTE = "1di5_missioni_modale_viste_ids";
+
 function getIdMissioniAttuali(uData) {
     if (typeof ottieniListaTraguardi !== "function") return [];
-    const baseData = uData || (ultimiDatiUtenteMissioni && typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : {});
+    const baseData = uData || (typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : {});
     return ottieniListaTraguardi(baseData).map((m, idx) => String(m.id || m.titolo || idx));
 }
 
@@ -266,6 +262,84 @@ function salvaMissioniViste(ids) {
     } catch (e) {}
 }
 
+function getMissioniModaleViste() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_MISSIONI_MODALE_VISTE);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function salvaMissioniModaleViste(ids) {
+    try {
+        localStorage.setItem(STORAGE_KEY_MISSIONI_MODALE_VISTE, JSON.stringify([...new Set(ids.map(String))]));
+    } catch (e) {}
+}
+
+function chiudiModaleNuovaMissione(segnaComeViste = true) {
+    const modal = document.getElementById("nuova-missione-modal");
+    if (modal) modal.remove();
+
+    if (segnaComeViste) {
+        salvaMissioniModaleViste(getIdMissioniAttuali(ultimiDatiUtenteMissioni));
+    }
+}
+
+function vaiAMissioniDaModale() {
+    chiudiModaleNuovaMissione(true);
+    apriSchermataMissioniDaHome();
+}
+
+function controllaEMostraModaleNuoveMissioni(uData) {
+    if (!currentUser) return;
+    if (document.getElementById("nuova-missione-modal")) return;
+
+    const attuali = getIdMissioniAttuali(uData || ultimiDatiUtenteMissioni);
+    if (!attuali.length) return;
+
+    const rawStorage = localStorage.getItem(STORAGE_KEY_MISSIONI_MODALE_VISTE);
+    const viste = getMissioniModaleViste();
+
+    if (rawStorage === null) {
+        salvaMissioniModaleViste(attuali);
+        return;
+    }
+
+    const ciSonoNuove = attuali.some(id => !viste.includes(id));
+    if (!ciSonoNuove) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "nuova-missione-modal";
+    overlay.className = "custom-modal-overlay";
+    overlay.onclick = (e) => {
+        if (e.target === overlay) chiudiModaleNuovaMissione(true);
+    };
+
+    overlay.innerHTML = `
+        <div class="custom-modal-card nuova-missione-modal-card" role="dialog" aria-modal="true" aria-labelledby="nuova-missione-title">
+            <div class="nuova-missione-rocket-badge">
+                <i class="fa-solid fa-rocket"></i>
+            </div>
+            <h3 id="nuova-missione-title" class="nuova-missione-title">Una nuova Missione ti aspetta</h3>
+            <p class="nuova-missione-subtitle">
+                Sono stati aggiunti nuovi traguardi al tuo percorso. Vuoi andare a scoprirli ora?
+            </p>
+            <div class="nuova-missione-actions">
+                <button type="button" class="btn-nuova-missione-ok" onclick="vaiAMissioniDaModale()">
+                    <i class="fa-solid fa-rocket"></i> Ok, andiamo!
+                </button>
+                <button type="button" class="btn-nuova-missione-no" onclick="chiudiModaleNuovaMissione(true)">
+                    Adesso no
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+}
+
 function ciSonoNuoveMissioni(uData) {
     const attuali = getIdMissioniAttuali(uData);
     if (!attuali.length) return false;
@@ -283,8 +357,7 @@ function ciSonoNuoveMissioni(uData) {
 function updateHomeNewMissionButton(uData) {
     const container = document.getElementById("home-new-mission-container");
     if (!container) return;
-    const effectiveData = uData || ultimiDatiUtenteMissioni;
-    const hasNew = ciSonoNuoveMissioni(effectiveData);
+    const hasNew = ciSonoNuoveMissioni(uData);
     container.style.display = hasNew ? "block" : "none";
 
     if (hasNew) {
@@ -300,12 +373,13 @@ function updateHomeNewMissionButton(uData) {
 }
 
 function segnaMissioniComeViste(uData) {
-    salvaMissioniViste(getIdMissioniAttuali(uData || ultimiDatiUtenteMissioni));
-    updateHomeNewMissionButton(uData || ultimiDatiUtenteMissioni);
+    salvaMissioniViste(getIdMissioniAttuali(uData));
+    salvaMissioniModaleViste(getIdMissioniAttuali(uData));
+    updateHomeNewMissionButton(uData);
 }
 
 function apriSchermataMissioniDaHome() {
-    segnaMissioniComeViste(ultimiDatiUtenteMissioni);
+    segnaMissioniComeViste();
     apriSchermataMissioni();
 }
 
@@ -680,7 +754,6 @@ auth.onAuthStateChanged(async (user) => {
         await caricaDatiUtenteCloud();
     } else {
         currentUser = null;
-        ultimiDatiUtenteMissioni = null;
         if (modal) modal.style.display = 'flex';
         if (globalHeader) globalHeader.style.display = 'none';
         if (globalFooter) globalFooter.style.display = 'none';
@@ -706,23 +779,16 @@ async function caricaDatiUtenteCloud() {
         const doc = await db.collection("utenti").doc(currentUser.uid).get();
         let uData = {};
         if (doc.exists) {
-            uData = doc.data() || {};
+            uData = doc.data();
             userSquadre = uData.squadre || [];
             if (uData.photoURL) aggiornaAvatarGrafica(uData.photoURL);
         } else {
             userSquadre = [];
         }
-
-        let podiStats = (ultimiDatiUtenteMissioni && ultimiDatiUtenteMissioni.podiStats) || { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
-        try {
-            const snapAll = await db.collection("utenti").get();
-            podiStats = calcolaPodiUtenteDaSnapshot(currentUser.uid, snapAll.docs);
-        } catch (snapErr) {}
-
-        ultimiDatiUtenteMissioni = { ...uData, squadre: userSquadre, podiStats };
-
+        ultimiDatiUtenteMissioni = { ...uData, squadre: userSquadre };
         await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
         renderWelcomeScreen();
+        controllaEMostraModaleNuoveMissioni(ultimiDatiUtenteMissioni);
     } catch (err) {
         console.error("Errore caricamento dati utente:", err);
         renderWelcomeScreen();
@@ -938,728 +1004,13 @@ function renderWelcomeScreen() {
     refreshAllMarquees();
 }
 
-function getFasciaClassifica(rank, totalCount, esistonoVoti) {
-    if (!esistonoVoti || !rank) {
-        return { label: "Iscritta", cssClass: "tier-pending" };
-    }
-    if (rank <= 3) {
-        return { label: "Podio", cssClass: "tier-podium" };
-    }
-    if (rank <= 10) {
-        return { label: "Top 10", cssClass: "tier-top10" };
-    }
-    if (totalCount > 10 && rank <= Math.ceil(totalCount * 0.5)) {
-        return { label: "Zona Alta", cssClass: "tier-upper" };
-    }
-    if (totalCount > 10 && rank <= Math.ceil(totalCount * 0.8)) {
-        return { label: "Metà Classifica", cssClass: "tier-mid" };
-    }
-    return { label: "Zona Bassa", cssClass: "tier-low" };
-}
-
-function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
-    const box = document.getElementById("my-teams-ranking-box");
-    const list = document.getElementById("my-ranking-teams-list");
-    const badge = document.getElementById("my-ranking-box-badge");
-    if (!box || !list || !badge) return;
-
-    if (!currentUser) {
-        box.style.display = "none";
-        return;
-    }
-
-    const mieSquadre = righe.filter(item => item.userId === currentUser.uid);
-    if (mieSquadre.length === 0) {
-        box.style.display = "none";
-        return;
-    }
-
-    box.style.display = "block";
-    badge.innerText = mieSquadre.length;
-    list.innerHTML = "";
-
-    mieSquadre.forEach(item => {
-        const posLabel = esistonoVoti && item.rank ? `#${item.rank}` : "ISC";
-        const fascia = getFasciaClassifica(item.rank, righe.length, esistonoVoti);
-        const scoreLabel = esistonoVoti && item.punteggio !== null
-            ? `<strong>${item.punteggio} pt</strong> &bull; ${item.budgetResiduo} cr`
-            : `In attesa voti &bull; ${item.budgetResiduo} cr`;
-
-        const card = document.createElement("div");
-        card.className = "my-ranking-team-card";
-        card.innerHTML = `
-            <div class="my-ranking-team-pos">${posLabel}</div>
-            <div class="my-ranking-team-info">
-                <div class="my-ranking-team-top">
-                    <div class="my-ranking-team-name">
-                        <div class="marquee-container">
-                            <span class="marquee-text">${item.nomeSquadra}</span>
-                        </div>
-                    </div>
-                    <div class="my-ranking-team-right">
-                        <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="my-ranking-team-meta">${scoreLabel}</div>
-            </div>
-        `;
-        list.appendChild(card);
-    });
-
-    refreshAllMarquees();
-}
-
-function renderPaginaClassifica(page = 1) {
-    const { giornata, esistonoVoti, righe } = classificaDataCache;
-    const tableBody = document.getElementById("classifica-table-body");
-    const pageInfo = document.getElementById("classifica-page-info");
-    const paginationEl = document.getElementById("classifica-pagination");
-    if (!tableBody || !paginationEl) return;
-
-    if (!righe || righe.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nessuna squadra iscritta per la giornata n°${giornata}.</td></tr>`;
-        paginationEl.style.display = "none";
-        if (pageInfo) pageInfo.innerText = "";
-        return;
-    }
-
-    const totalPages = Math.ceil(righe.length / CLASSIFICA_PAGE_SIZE);
-    classificaCurrentPage = Math.max(1, Math.min(page, totalPages));
-
-    const startIdx = (classificaCurrentPage - 1) * CLASSIFICA_PAGE_SIZE;
-    const slice = righe.slice(startIdx, startIdx + CLASSIFICA_PAGE_SIZE);
-
-    if (pageInfo) {
-        const endIdx = Math.min(startIdx + CLASSIFICA_PAGE_SIZE, righe.length);
-        pageInfo.innerText = `Mostrate ${startIdx + 1}–${endIdx} di ${righe.length} (Pag. ${classificaCurrentPage}/${totalPages})`;
-    }
-
-    tableBody.innerHTML = "";
-    slice.forEach((item) => {
-        const tr = document.createElement("tr");
-        if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
-
-        if (!esistonoVoti) {
-            tr.innerHTML = `
-                <td class="rank-cell" style="color:var(--text-muted);">-</td>
-                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
-                <td class="cell-pts" style="color:var(--text-muted); font-size:10px;">-</td>
-                <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
-                <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
-                </td>
-            `;
-        } else {
-            let rankDisplay = item.rank;
-            if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
-            else if (item.rank === 2) rankDisplay = `<img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto">`;
-            else if (item.rank === 3) rankDisplay = `<img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto">`;
-
-            tr.innerHTML = `
-                <td class="rank-cell">${rankDisplay}</td>
-                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
-                <td class="cell-pts" style="font-weight:900; color:var(--accent-neon-green);">${item.punteggio}</td>
-                <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
-                <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
-                </td>
-            `;
-        }
-        tableBody.appendChild(tr);
-    });
-
-    if (totalPages > 1) {
-        paginationEl.style.display = "flex";
-        let navHtml = `
-            <button type="button" class="btn-page-nav" onclick="vaiAPaginaClassifica(${classificaCurrentPage - 1})" ${classificaCurrentPage === 1 ? "disabled" : ""} title="Pagina precedente">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-        `;
-        for (let p = 1; p <= totalPages; p++) {
-            navHtml += `
-                <button type="button" class="btn-page-nav ${p === classificaCurrentPage ? "active" : ""}" onclick="vaiAPaginaClassifica(${p})">${p}</button>
-            `;
-        }
-        navHtml += `
-            <button type="button" class="btn-page-nav" onclick="vaiAPaginaClassifica(${classificaCurrentPage + 1})" ${classificaCurrentPage === totalPages ? "disabled" : ""} title="Pagina successiva">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-        `;
-        paginationEl.innerHTML = navHtml;
-    } else {
-        paginationEl.style.display = "none";
-        paginationEl.innerHTML = "";
-    }
-
-    refreshAllMarquees();
-}
-
-function vaiAPaginaClassifica(page) {
-    renderPaginaClassifica(page);
-    const tableContainer = document.querySelector("#classifica-squadre-view .classifica-list-header");
-    if (tableContainer) {
-        tableContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-}
-
-function aggiornaIntestazioneClassifica() {
-    const headingEl = document.getElementById("classifica-heading-text");
-    if (!headingEl) return;
-
-    if (classificaActiveView === "mister") {
-        if (misterRankingMode === "generale") {
-            headingEl.innerText = "Classifica Generale Mister";
-        } else {
-            headingEl.innerText = `Classifica Mister – Giornata n°${currentSelectedMatchday}`;
-        }
-    } else {
-        headingEl.innerText = classificaDataCache.esistonoVoti
-            ? `Classifica della giornata n°${currentSelectedMatchday}`
-            : `Squadre iscritte – Giornata n°${currentSelectedMatchday}`;
-    }
-}
-
-function cambiaVistaClassifica(vista) {
-    classificaActiveView = vista === "mister" ? "mister" : "squadre";
-
-    const tabSquadre = document.getElementById("tab-classifica-squadre");
-    const tabMister = document.getElementById("tab-classifica-mister");
-    const viewSquadre = document.getElementById("classifica-squadre-view");
-    const viewMister = document.getElementById("classifica-mister-view");
-
-    if (tabSquadre) tabSquadre.classList.toggle("active", classificaActiveView === "squadre");
-    if (tabMister) tabMister.classList.toggle("active", classificaActiveView === "mister");
-    if (viewSquadre) viewSquadre.style.display = classificaActiveView === "squadre" ? "block" : "none";
-    if (viewMister) viewMister.style.display = classificaActiveView === "mister" ? "block" : "none";
-
-    if (classificaActiveView === "mister") {
-        calcolaERenderizzaClassificaMister(misterRankingMode, currentSelectedMatchday);
-    } else {
-        aggiornaIntestazioneClassifica();
-        refreshAllMarquees();
-    }
-}
-
-function cambiaModalitaMister(mode) {
-    misterRankingMode = mode === "giornata" ? "giornata" : "generale";
-
-    const btnGen = document.getElementById("btn-mister-mode-generale");
-    const btnGio = document.getElementById("btn-mister-mode-giornata");
-    if (btnGen) btnGen.classList.toggle("active", misterRankingMode === "generale");
-    if (btnGio) btnGio.classList.toggle("active", misterRankingMode === "giornata");
-
-    calcolaERenderizzaClassificaMister(misterRankingMode, currentSelectedMatchday);
-}
-
-let misterSelectedMatchday = null;
-
-function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata = null) {
-    misterRankingMode = mode;
-    misterCurrentPage = 1;
-
-    if (giornata === undefined || giornata === null) {
-        giornata = misterSelectedMatchday || currentSelectedMatchday || getUltimaGiornataConVoti();
-    }
-    misterSelectedMatchday = giornata;
-
-    const btnGioLabel = document.getElementById("btn-mister-giornata-label");
-    if (btnGioLabel) btnGioLabel.innerText = `Giornata ${giornata}`;
-
-    const btnGen = document.getElementById("btn-mister-mode-generale");
-    const btnGio = document.getElementById("btn-mister-mode-giornata");
-    if (btnGen) btnGen.classList.toggle("active", mode === "generale");
-    if (btnGio) btnGio.classList.toggle("active", mode === "giornata");
-
-    const regolaTextEl = document.getElementById("mister-regola-text");
-    const listTitleEl = document.getElementById("mister-list-title");
-    const misterScrollBox = document.getElementById("mister-matchday-scroll-box");
-    if (mode === "generale") {
-        if (misterScrollBox) misterScrollBox.style.display = "none";
-        if (regolaTextEl) {
-            regolaTextEl.innerHTML = `<strong>Classifica Generale Mister:</strong> Somma totale dei punti ottenuti da tutte le squadre schierate in stagione. A parità di punteggio prevale il <strong>Credito Residuo Cumulativo</strong> più alto.`;
-        }
-        if (listTitleEl) listTitleEl.innerText = "Graduatoria Generale Mister";
-    } else {
-        renderMisterMatchdayPills(giornata);
-        if (regolaTextEl) {
-            regolaTextEl.innerHTML = `<strong>Classifica Mister (Giornata ${giornata}):</strong> Somma dei punti delle squadre schierate dal mister nella Giornata ${giornata}. A parità di punteggio prevale il <strong>Credito Residuo</strong> più alto.`;
-        }
-        if (listTitleEl) listTitleEl.innerText = `Mister iscritti – Giornata n°${giornata}`;
-    }
-
-    const mappaMister = new Map();
-
-    allUsersSnapshotCache.forEach(userEntry => {
-        const { userId, username, photoURL, squadre } = userEntry;
-        const squadreFiltrate = (squadre || []).filter(sq => {
-            const g = sq.giornata !== undefined ? Number(sq.giornata) : 8;
-            return mode === "generale" ? true : g === Number(giornata);
-        });
-
-        if (squadreFiltrate.length === 0) return;
-
-        let puntiTotali = 0;
-        let creditiResiduiTotali = 0;
-        let haVoti = false;
-        let migliorPunteggioSq = 0;
-
-        squadreFiltrate.forEach(sq => {
-            const cred = sq.budget !== undefined && sq.budget !== null ? Number(sq.budget) : 0;
-            creditiResiduiTotali += cred;
-            if (sq.punteggioTotale !== null && sq.punteggioTotale !== undefined) {
-                const pts = Number(sq.punteggioTotale) || 0;
-                puntiTotali += pts;
-                haVoti = true;
-                if (pts > migliorPunteggioSq) migliorPunteggioSq = pts;
-            }
-        });
-
-        puntiTotali = Math.round(puntiTotali * 100) / 100;
-
-        mappaMister.set(userId, {
-            userId,
-            username,
-            photoURL: photoURL || null,
-            punteggio: haVoti ? puntiTotali : null,
-            punteggioNum: puntiTotali,
-            budgetResiduo: creditiResiduiTotali,
-            numeroSquadre: squadreFiltrate.length,
-            migliorPunteggioSq
-        });
-    });
-
-    const listaMister = Array.from(mappaMister.values());
-    const esistonoVoti = listaMister.some(m => m.punteggio !== null);
-
-    if (esistonoVoti) {
-        listaMister.sort((a, b) => {
-            const pA = a.punteggio !== null ? a.punteggio : -1;
-            const pB = b.punteggio !== null ? b.punteggio : -1;
-            if (pB !== pA) return pB - pA;
-            if (b.budgetResiduo !== a.budgetResiduo) return b.budgetResiduo - a.budgetResiduo;
-            return b.numeroSquadre - a.numeroSquadre;
-        });
-    } else {
-        listaMister.sort((a, b) => b.numeroSquadre - a.numeroSquadre || b.budgetResiduo - a.budgetResiduo);
-    }
-
-    const righeConRango = listaMister.map((m, idx) => ({
-        ...m,
-        rank: esistonoVoti ? idx + 1 : null
-    }));
-
-    misterDataCache = {
-        mode,
-        giornata,
-        esistonoVoti,
-        righe: righeConRango
-    };
-
-    aggiornaIntestazioneClassifica();
-
-    const podiumArea = document.getElementById("mister-podium-area");
-    if (podiumArea) {
-        podiumArea.innerHTML = "";
-        if (!esistonoVoti || righeConRango.length === 0) {
-            podiumArea.style.display = "none";
-        } else {
-            podiumArea.style.display = "";
-            const topTre = righeConRango.slice(0, 3);
-            const ordinePodio = [2, 1, 3];
-
-            ordinePodio.forEach(targetRank => {
-                const misterItem = topTre[targetRank - 1];
-                if (!misterItem) return;
-
-                const classes = { 1: "gold", 2: "silver", 3: "bronze" };
-                const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
-                const altriPariPunti = righeConRango.filter(x => x.punteggio === misterItem.punteggio).length - 1;
-                const subtextHtml = altriPariPunti > 0
-                    ? `<div class="podium-tie-subtext">🤝 e altri ${altriPariPunti} mister a ${misterItem.punteggio} pt</div>`
-                    : "";
-
-                const card = document.createElement("div");
-                card.className = `podium-card ${classes[targetRank]}`;
-                card.innerHTML = `
-                    <div class="podium-rank-badge"><img src="${trophyImages[targetRank]}" class="fanta-trophy-img" alt="${targetRank}° Posto"></div>
-                    <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">
-                        <div class="marquee-container"><span class="marquee-text">${misterItem.username}</span></div>
-                    </div>
-                    <div style="font-size:11px; color:var(--accent-blue); font-weight:700; margin-bottom:4px;">
-                        <i class="fa-solid fa-shield-halved"></i> ${misterItem.numeroSquadre} ${misterItem.numeroSquadre === 1 ? "squadra" : "squadre"}
-                    </div>
-                    <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Crediti residui: ${misterItem.budgetResiduo} cr</div>
-                    <div class="podium-score">${misterItem.punteggio} pt</div>
-                    ${subtextHtml}
-                    <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Profilo Mister">
-                        <i class="fa-solid fa-user"></i>
-                    </button>
-                `;
-                podiumArea.appendChild(card);
-            });
-        }
-    }
-
-    renderBoxMisterLoggato(righeConRango, esistonoVoti);
-    renderPaginaMister(1);
-}
-
-function renderBoxMisterLoggato(righe, esistonoVoti) {
-    const box = document.getElementById("my-mister-ranking-box");
-    const content = document.getElementById("my-mister-ranking-content");
-    const badge = document.getElementById("my-mister-ranking-badge");
-    if (!box || !content || !badge) return;
-
-    if (!currentUser) {
-        box.style.display = "none";
-        return;
-    }
-
-    const mioProfilo = righe.find(item => item.userId === currentUser.uid);
-    if (!mioProfilo) {
-        box.style.display = "none";
-        return;
-    }
-
-    box.style.display = "block";
-    const posLabel = esistonoVoti && mioProfilo.rank ? `#${mioProfilo.rank}` : "ISC";
-    badge.innerText = esistonoVoti && mioProfilo.rank ? `${mioProfilo.rank}° su ${righe.length}` : `${mioProfilo.numeroSquadre} sq.`;
-
-    const fascia = getFasciaClassifica(mioProfilo.rank, righe.length, esistonoVoti);
-    const scoreLabel = esistonoVoti && mioProfilo.punteggio !== null
-        ? `<strong>${mioProfilo.punteggio} pt</strong> &bull; ${mioProfilo.budgetResiduo} cr &bull; ${mioProfilo.numeroSquadre} ${mioProfilo.numeroSquadre === 1 ? "squadra" : "squadre"}`
-        : `In attesa voti &bull; ${mioProfilo.budgetResiduo} cr &bull; ${mioProfilo.numeroSquadre} ${mioProfilo.numeroSquadre === 1 ? "squadra" : "squadre"}`;
-
-    content.innerHTML = `
-        <div class="my-ranking-team-card">
-            <div class="my-ranking-team-pos">${posLabel}</div>
-            <div class="my-ranking-team-info">
-                <div class="my-ranking-team-top">
-                    <div class="my-ranking-team-name">
-                        <div class="marquee-container">
-                            <span class="marquee-text">${mioProfilo.username}</span>
-                        </div>
-                    </div>
-                    <div class="my-ranking-team-right">
-                        <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
-                        <button onclick="apriProfiloUtente('${mioProfilo.userId}')" class="btn-action-primary btn-classifica-eye" title="Vedi Statistiche Mister" aria-label="Vedi Statistiche Mister">
-                            <i class="fa-solid fa-chart-column"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="my-ranking-team-meta">${scoreLabel}</div>
-            </div>
-        </div>
-    `;
-}
-
-function renderPaginaMister(page = 1) {
-    const { mode, giornata, esistonoVoti, righe } = misterDataCache;
-    const tableBody = document.getElementById("mister-table-body");
-    const pageInfo = document.getElementById("mister-page-info");
-    const paginationEl = document.getElementById("mister-pagination");
-    if (!tableBody || !paginationEl) return;
-
-    if (!righe || righe.length === 0) {
-        const msg = mode === "generale"
-            ? "Nessun mister con squadre registrate nella stagione."
-            : `Nessun mister iscritto per la giornata n°${giornata}.`;
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">${msg}</td></tr>`;
-        paginationEl.style.display = "none";
-        if (pageInfo) pageInfo.innerText = "";
-        return;
-    }
-
-    const totalPages = Math.ceil(righe.length / CLASSIFICA_PAGE_SIZE);
-    misterCurrentPage = Math.max(1, Math.min(page, totalPages));
-
-    const startIdx = (misterCurrentPage - 1) * CLASSIFICA_PAGE_SIZE;
-    const slice = righe.slice(startIdx, startIdx + CLASSIFICA_PAGE_SIZE);
-
-    if (pageInfo) {
-        const endIdx = Math.min(startIdx + CLASSIFICA_PAGE_SIZE, righe.length);
-        pageInfo.innerText = `Mostrati ${startIdx + 1}–${endIdx} di ${righe.length} (Pag. ${misterCurrentPage}/${totalPages})`;
-    }
-
-    tableBody.innerHTML = "";
-    slice.forEach(item => {
-        const tr = document.createElement("tr");
-        if (currentUser && item.userId === currentUser.uid) tr.className = "current-user-row";
-
-        let rankDisplay = "-";
-        if (esistonoVoti && item.rank) {
-            if (item.rank === 1) rankDisplay = `<img src="icone/coppa1.png" class="fanta-trophy-img" alt="1° Posto">`;
-            else if (item.rank === 2) rankDisplay = `<img src="icone/coppa2.png" class="fanta-trophy-img" alt="2° Posto">`;
-            else if (item.rank === 3) rankDisplay = `<img src="icone/coppa3.png" class="fanta-trophy-img" alt="3° Posto">`;
-            else rankDisplay = item.rank;
-        }
-
-        const ptsHtml = esistonoVoti && item.punteggio !== null
-            ? `<td class="cell-pts" style="font-weight:900; color:var(--accent-neon-green);">${item.punteggio}</td>`
-            : `<td class="cell-pts" style="color:var(--text-muted); font-size:10px;">-</td>`;
-
-        tr.innerHTML = `
-            <td class="rank-cell" style="${!esistonoVoti ? 'color:var(--text-muted);' : ''}">${rankDisplay}</td>
-            <td style="font-weight:800; color:#fff; cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')">
-                <div class="marquee-container"><span class="marquee-text">${item.username}</span></div>
-            </td>
-            ${ptsHtml}
-            <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-            <td class="cell-squadre-cnt" style="text-align:center; color:var(--accent-blue); font-weight:800;">${item.numeroSquadre}</td>
-            <td class="cell-eye">
-                <button onclick="apriProfiloUtente('${item.userId}')" class="btn-action-primary btn-classifica-eye" title="Vedi Profilo Mister">
-                    <i class="fa-solid fa-user"></i>
-                </button>
-            </td>
-        `;
-        tableBody.appendChild(tr);
-    });
-
-    if (totalPages > 1) {
-        paginationEl.style.display = "flex";
-        let navHtml = `
-            <button type="button" class="btn-page-nav" onclick="vaiAPaginaMister(${misterCurrentPage - 1})" ${misterCurrentPage === 1 ? "disabled" : ""} title="Pagina precedente">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-        `;
-        for (let p = 1; p <= totalPages; p++) {
-            navHtml += `
-                <button type="button" class="btn-page-nav ${p === misterCurrentPage ? "active" : ""}" onclick="vaiAPaginaMister(${p})">${p}</button>
-            `;
-        }
-        navHtml += `
-            <button type="button" class="btn-page-nav" onclick="vaiAPaginaMister(${misterCurrentPage + 1})" ${misterCurrentPage === totalPages ? "disabled" : ""} title="Pagina successiva">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-        `;
-        paginationEl.innerHTML = navHtml;
-    } else {
-        paginationEl.style.display = "none";
-        paginationEl.innerHTML = "";
-    }
-
-    refreshAllMarquees();
-}
-
-function vaiAPaginaMister(page) {
-    renderPaginaMister(page);
-    const tableContainer = document.querySelector("#classifica-mister-view .classifica-list-header");
-    if (tableContainer) {
-        tableContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-}
-
-async function apriSchermataClassifica(giornata) {
-    if (giornata === undefined || giornata === null) {
-        giornata = getUltimaGiornataConVoti();
-    }
-    misterSelectedMatchday = giornata;
-    currentSelectedMatchday = giornata;
-    classificaCurrentPage = 1;
-
-    nascondiTutteLeSchermate();
-    setActiveFooterNav("nav-footer-classifica");
-    document.getElementById("classifica-screen").style.display = "block";
-    document.getElementById("classifica-screen").scrollTop = 0;
-
-    renderMatchdayPills(giornata);
-
-    const podiumArea = document.getElementById("podium-area");
-    const regolaParitaBox = document.getElementById("regola-parita-box");
-    const myTeamsBox = document.getElementById("my-teams-ranking-box");
-    const paginationEl = document.getElementById("classifica-pagination");
-    const tableBody = document.getElementById("classifica-table-body");
-
-    podiumArea.innerHTML = "";
-    podiumArea.style.display = "none";
-    if (regolaParitaBox) regolaParitaBox.style.display = "none";
-    if (myTeamsBox) myTeamsBox.style.display = "none";
-    if (paginationEl) paginationEl.style.display = "none";
-    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento elenco squadre...</td></tr>`;
-
-    try {
-        const snapshot = await db.collection("utenti").get();
-        let tutteSquadreLega = [];
-        allUsersSnapshotCache = [];
-
-        snapshot.forEach(doc => {
-            const uData = doc.data();
-            const username = getRealUsername(uData, null);
-            const squadreArr = uData.squadre || [];
-
-            allUsersSnapshotCache.push({
-                userId: doc.id,
-                username,
-                photoURL: uData.photoURL || null,
-                squadre: squadreArr
-            });
-
-            squadreArr.forEach(sq => {
-                let g = sq.giornata !== undefined ? sq.giornata : 8;
-                if (g === giornata) {
-                    let budgetResiduo = sq.budget !== undefined && sq.budget !== null ? sq.budget : 0;
-                    const haVotiSquadra = sq.punteggioTotale !== null && sq.punteggioTotale !== undefined;
-                    tutteSquadreLega.push({
-                        username: username,
-                        userId: doc.id,
-                        nomeSquadra: sq.nomeSquadra,
-                        punteggio: haVotiSquadra ? sq.punteggioTotale : null,
-                        budgetResiduo: budgetResiduo,
-                        squadraObj: sq
-                    });
-                }
-            });
-        });
-
-        const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
-
-        if (tutteSquadreLega.length === 0) {
-            classificaDataCache = { giornata, esistonoVoti: false, righe: [] };
-            renderPaginaClassifica(1);
-            calcolaERenderizzaClassificaMister(misterRankingMode, giornata);
-            aggiornaIntestazioneClassifica();
-            return;
-        }
-
-        if (!esistonoVotiGiornata) {
-            classificaDataCache = { giornata, esistonoVoti: false, righe: tutteSquadreLega };
-            renderBoxSquadreAllenatoreClassifica(tutteSquadreLega, false, giornata);
-            renderPaginaClassifica(1);
-            calcolaERenderizzaClassificaMister(misterRankingMode, giornata);
-            aggiornaIntestazioneClassifica();
-            return;
-        }
-
-        podiumArea.style.display = "";
-        if (regolaParitaBox) regolaParitaBox.style.display = "flex";
-
-        tutteSquadreLega.sort((a, b) => {
-            if (b.punteggio !== a.punteggio) return b.punteggio - a.punteggio;
-            return b.budgetResiduo - a.budgetResiduo;
-        });
-
-        let classificaConRango = tutteSquadreLega.map((item, i) => ({ ...item, rank: i + 1 }));
-        const topTre = classificaConRango.filter(item => item.rank <= 3);
-
-        if (topTre.length > 0) {
-            const gruppiPodio = { 1: [], 2: [], 3: [] };
-            topTre.forEach(item => {
-                if (gruppiPodio[item.rank]) gruppiPodio[item.rank].push(item);
-            });
-
-            [2, 1, 3].forEach(targetRank => {
-                const listaGruppo = gruppiPodio[targetRank];
-                if (listaGruppo && listaGruppo.length > 0) {
-                    const classes = { 1: "gold", 2: "silver", 3: "bronze" };
-                    const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
-                    const leaderCard = listaGruppo[0];
-                    const puntiLeader = leaderCard.punteggio;
-                    const quantiConStessoPunteggio = tutteSquadreLega.filter(x => x.punteggio === puntiLeader).length;
-                    const altriPariPunti = quantiConStessoPunteggio - 1;
-
-                    let subtextHtml = "";
-                    if (altriPariPunti > 0) {
-                        subtextHtml = `<div class="podium-tie-subtext">🤝 e altri ${altriPariPunti} fantallenator${altriPariPunti === 1 ? 'e' : 'i'} a ${puntiLeader} pt</div>`;
-                    }
-
-                    const card = document.createElement("div");
-                    card.className = `podium-card ${classes[targetRank]}`;
-                    card.innerHTML = `
-                        <div class="podium-rank-badge"><img src="${trophyImages[targetRank]}" class="fanta-trophy-img" alt="${targetRank}° Posto"></div>
-                        <div class="podium-team-name"><div class="marquee-container"><span class="marquee-text">${leaderCard.nomeSquadra}</span></div></div>
-                        <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')"><i class="fa-solid fa-user"></i> <span class="marquee-container" style="display:inline-block; max-width:140px; vertical-align:middle;"><span class="marquee-text">${leaderCard.username}</span></span></div>
-                        <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
-                        <div class="podium-score">${leaderCard.punteggio} pt</div>
-                        ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                    `;
-                    podiumArea.appendChild(card);
-                }
-            });
-        }
-
-        classificaDataCache = { giornata, esistonoVoti: true, righe: classificaConRango };
-        renderBoxSquadreAllenatoreClassifica(classificaConRango, true, giornata);
-        renderPaginaClassifica(1);
-        calcolaERenderizzaClassificaMister(misterRankingMode, giornata);
-        aggiornaIntestazioneClassifica();
-
-    } catch (err) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
-    }
-}
-
-function calcolaPodiUtenteDaSnapshot(targetUserId, allDocs) {
-    let ori = 0;
-    let argenti = 0;
-    let bronzi = 0;
-    const ultimaGiornataVoti = getUltimaGiornataConVoti();
-
-    if (!targetUserId || !Array.isArray(allDocs)) {
-        return { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
-    }
-
-    for (let g = 1; g <= ultimaGiornataVoti; g++) {
-        const listaGiornata = [];
-        allDocs.forEach(docU => {
-            const uid = docU.id || docU.userId;
-            const dU = typeof docU.data === "function" ? docU.data() : docU;
-            const sArr = (dU && dU.squadre) || [];
-            sArr.forEach(sq => {
-                const gSq = sq.giornata !== undefined ? Number(sq.giornata) : 8;
-                const haVoti = sq.punteggioTotale !== null && sq.punteggioTotale !== undefined;
-                if (gSq === g && haVoti) {
-                    listaGiornata.push({
-                        userId: uid,
-                        punteggio: Number(sq.punteggioTotale) || 0,
-                        budgetResiduo: sq.budget !== undefined && sq.budget !== null ? Number(sq.budget) : 0
-                    });
-                }
-            });
-        });
-
-        if (listaGiornata.length === 0) continue;
-
-        listaGiornata.sort((a, b) =>
-            b.punteggio !== a.punteggio
-                ? b.punteggio - a.punteggio
-                : b.budgetResiduo - a.budgetResiduo
-        );
-
-        listaGiornata.forEach((item, index) => {
-            if (item.userId === targetUserId) {
-                if (index === 0) ori++;
-                else if (index === 1) argenti++;
-                else if (index === 2) bronzi++;
-            }
-        });
-    }
-
-    return {
-        ori,
-        argenti,
-        bronzi,
-        podiTotali: ori + argenti + bronzi
-    };
-}
-
 function ottieniListaTraguardi(uData) {
     const squadre = (uData && uData.squadre) ? uData.squadre : [];
     const numSquadre = squadre.length;
     const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
     const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
+
     const puntiTotaliSquadre = Math.round(
         squadre
             .filter(sq => !sq.isTest && sq.punteggioTotale !== null && sq.punteggioTotale !== undefined)
@@ -1683,42 +1034,15 @@ function ottieniListaTraguardi(uData) {
         { id: "mister_d_argento", titolo: "Mister d'Argento", descrizione: "Una tua squadra si è classificata almeno seconda in una giornata", icona: "fa-solid fa-award", colore: "#cbd5e1", sbloccato: haAlmenoSecondoPosto, attuale: haAlmenoSecondoPosto ? 1 : 0, target: 1 },
         { id: "mister_bronzo", titolo: "Mister Bronzo", descrizione: "Una tua squadra si è classificata almeno terza in una giornata", icona: "fa-solid fa-shield", colore: "#d97706", sbloccato: haAlmenoTerzoPosto, attuale: haAlmenoTerzoPosto ? 1 : 0, target: 1 },
         { id: "mister_podio", titolo: "Mister Podio", descrizione: "Colleziona almeno 15 podi con tutte le tue squadre", icona: "fa-solid fa-trophy", colore: "#facc15", sbloccato: podiTotali >= 15, attuale: podiTotali, target: 15 },
+        { id: "punti_bronzo", titolo: "Punti Totali • Bronzo", descrizione: "Raggiungi 2000 punti totali con le tue squadre salvate", icona: "fa-solid fa-shield", colore: "#d97706", sbloccato: puntiTotaliSquadre >= 2000, attuale: Math.min(puntiTotaliSquadre, 2000), target: 2000 },
+        { id: "punti_argento", titolo: "Punti Totali • Argento", descrizione: "Raggiungi 4000 punti totali con le tue squadre salvate", icona: "fa-solid fa-award", colore: "#cbd5e1", sbloccato: puntiTotaliSquadre >= 4000, attuale: Math.min(puntiTotaliSquadre, 4000), target: 4000 },
+        { id: "punti_oro", titolo: "Punti Totali • Oro", descrizione: "Raggiungi 5000 punti totali con le tue squadre salvate", icona: "fa-solid fa-trophy", colore: "var(--accent-gold)", sbloccato: puntiTotaliSquadre >= 5000, attuale: Math.min(puntiTotaliSquadre, 5000), target: 5000 },
         { id: "mago_dei_draft", titolo: "Mago dei Draft", descrizione: "Tenta 100 draft totali", icona: "fa-solid fa-wand-magic-sparkles", colore: "#38bdf8", sbloccato: draftTentati >= 100, attuale: draftTentati, target: 100 },
         { id: "re_dei_draft", titolo: "Re dei Draft", descrizione: "Tenta 300 draft totali", icona: "fa-solid fa-crown", colore: "var(--accent-gold)", sbloccato: draftTentati >= 300, attuale: draftTentati, target: 300 },
         { id: "squadre_50", titolo: "Mister Esperto", descrizione: "Crea e salva 50 squadre", icona: "fa-solid fa-shield-halved", colore: "#38bdf8", sbloccato: numSquadre >= 50, attuale: numSquadre, target: 50 },
         { id: "squadre_100", titolo: "Centurione", descrizione: "Crea e salva 100 squadre", icona: "fa-solid fa-trophy", colore: "var(--accent-gold)", sbloccato: numSquadre >= 100, attuale: numSquadre, target: 100 },
         { id: "squadre_500", titolo: "Leggenda della Panchina", descrizione: "Crea e salva 500 squadre", icona: "fa-solid fa-crown", colore: "#a78bfa", sbloccato: numSquadre >= 500, attuale: numSquadre, target: 500 },
-        { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 },
-	{
-            id: "punti_bronzo",
-            titolo: "Punti Totali • Bronzo",
-            descrizione: "Raggiungi 2000 punti totali con le tue squadre salvate",
-            icona: "fa-solid fa-shield",
-            colore: "#d97706",
-            sbloccato: puntiTotaliSquadre >= 2000,
-            attuale: Math.min(puntiTotaliSquadre, 2000),
-            target: 2000
-        },
-        {
-            id: "punti_argento",
-            titolo: "Punti Totali • Argento",
-            descrizione: "Raggiungi 4000 punti totali con le tue squadre salvate",
-            icona: "fa-solid fa-award",
-            colore: "#cbd5e1",
-            sbloccato: puntiTotaliSquadre >= 4000,
-            attuale: Math.min(puntiTotaliSquadre, 4000),
-            target: 4000
-        },
-        {
-            id: "punti_oro",
-            titolo: "Punti Totali • Oro",
-            descrizione: "Raggiungi 5000 punti totali con le tue squadre salvate",
-            icona: "fa-solid fa-trophy",
-            colore: "var(--accent-gold)",
-            sbloccato: puntiTotaliSquadre >= 5000,
-            attuale: Math.min(puntiTotaliSquadre, 5000),
-            target: 5000
-        },
+        { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 }
     ];
 }
 
