@@ -1642,9 +1642,10 @@ function ottieniListaTraguardi(uData) {
     const numSquadre = squadre.length;
     const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
-    const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
+    const squadreReali = squadre.filter(sq => !sq.isTest);
+    const haSpesoTutto = squadreReali.some(sq => Number(sq.budget) === 0);
 
-// Budget iniziale: 800 crediti -> spesa <= 650 equivale a budget residuo >= 150
+    // Budget iniziale: 800 crediti -> spesa <= 650 equivale a budget residuo >= 150
     const haRisparmiatoAlmeno150 = squadreReali.some(sq => {
         const residuo = Number(sq.budget);
         return !Number.isNaN(residuo) && residuo >= 150;
@@ -1663,9 +1664,8 @@ function ottieniListaTraguardi(uData) {
     return [
         { id: "primo_scatto", titolo: "Primo Scatto", descrizione: "Carica la tua foto profilo personalizzata", icona: "fa-solid fa-camera", colore: "var(--accent-blue)", sbloccato: haFoto, attuale: haFoto ? 1 : 0, target: 1 },
         { id: "cecchino", titolo: "Cecchino", descrizione: "Crea e salva una rosa spendendo esattamente 800 crediti", icona: "fa-solid fa-crosshairs", colore: "var(--accent-neon-green)", sbloccato: haSpesoTutto, attuale: haSpesoTutto ? 1 : 0, target: 1 },
-       { id: "principe_del_risparmio", titolo: "Principe del risparmio", descrizione: "Crea una squadra spendendo meno di 650 crediti", icona: "fa-solid fa-piggy-bank", colore: "#34d399", sbloccato: haRisparmiatoAlmeno150, attuale: haRisparmiatoAlmeno150 ? 1 : 0, target: 1 },
-
- { id: "mister_d_oro", titolo: "Mister d'Oro", descrizione: "Una tua squadra si è classificata prima in almeno una giornata", icona: "fa-solid fa-medal", colore: "var(--accent-gold)", sbloccato: haPrimoPosto, attuale: haPrimoPosto ? 1 : 0, target: 1 },
+        { id: "principe_del_risparmio", titolo: "Principe del risparmio", descrizione: "Crea una squadra spendendo meno di 650 crediti", icona: "fa-solid fa-piggy-bank", colore: "#34d399", sbloccato: haRisparmiatoAlmeno150, attuale: haRisparmiatoAlmeno150 ? 1 : 0, target: 1 },
+        { id: "mister_d_oro", titolo: "Mister d'Oro", descrizione: "Una tua squadra si è classificata prima in almeno una giornata", icona: "fa-solid fa-medal", colore: "var(--accent-gold)", sbloccato: haPrimoPosto, attuale: haPrimoPosto ? 1 : 0, target: 1 },
         { id: "mister_d_argento", titolo: "Mister d'Argento", descrizione: "Una tua squadra si è classificata almeno seconda in una giornata", icona: "fa-solid fa-award", colore: "#cbd5e1", sbloccato: haAlmenoSecondoPosto, attuale: haAlmenoSecondoPosto ? 1 : 0, target: 1 },
         { id: "mister_bronzo", titolo: "Mister Bronzo", descrizione: "Una tua squadra si è classificata almeno terza in una giornata", icona: "fa-solid fa-shield", colore: "#d97706", sbloccato: haAlmenoTerzoPosto, attuale: haAlmenoTerzoPosto ? 1 : 0, target: 1 },
         { id: "mister_podio", titolo: "Mister Podio", descrizione: "Colleziona almeno 15 podi con tutte le tue squadre", icona: "fa-solid fa-trophy", colore: "#facc15", sbloccato: podiTotali >= 15, attuale: podiTotali, target: 15 },
