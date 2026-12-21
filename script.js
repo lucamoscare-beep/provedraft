@@ -152,13 +152,6 @@ let riserveSelezionate = { Portiere: [], Difensore: [], Centrocampista: [], Atta
 let turno = 0;
 let moduloSelezionato = "";
 
-// ----------------------------------------------------
-// STATO MISSIONI E TRAGUARDI
-// ----------------------------------------------------
-const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
-let filtroMissioniCorrente = "tutte";
-let ultimiDatiUtenteMissioni = null;
-
 // STELLINE PER GLI SKIP NEL DRAFT
 const MAX_DRAFT_SKIPS = 3;
 let draftSkipsLeft = MAX_DRAFT_SKIPS;
@@ -244,9 +237,11 @@ function usaSkipDraft() {
     renderPlayers();
 }
 
+const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
+
 function getIdMissioniAttuali(uData) {
     if (typeof ottieniListaTraguardi !== "function") return [];
-    const baseData = uData || (ultimiDatiUtenteMissioni && typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : {});
+    const baseData = uData || (typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : {});
     return ottieniListaTraguardi(baseData).map((m, idx) => String(m.id || m.titolo || idx));
 }
 
@@ -283,8 +278,7 @@ function ciSonoNuoveMissioni(uData) {
 function updateHomeNewMissionButton(uData) {
     const container = document.getElementById("home-new-mission-container");
     if (!container) return;
-    const effectiveData = uData || ultimiDatiUtenteMissioni;
-    const hasNew = ciSonoNuoveMissioni(effectiveData);
+    const hasNew = ciSonoNuoveMissioni(uData);
     container.style.display = hasNew ? "block" : "none";
 
     if (hasNew) {
@@ -300,12 +294,12 @@ function updateHomeNewMissionButton(uData) {
 }
 
 function segnaMissioniComeViste(uData) {
-    salvaMissioniViste(getIdMissioniAttuali(uData || ultimiDatiUtenteMissioni));
-    updateHomeNewMissionButton(uData || ultimiDatiUtenteMissioni);
+    salvaMissioniViste(getIdMissioniAttuali(uData));
+    updateHomeNewMissionButton(uData);
 }
 
 function apriSchermataMissioniDaHome() {
-    segnaMissioniComeViste(ultimiDatiUtenteMissioni);
+    segnaMissioniComeViste();
     apriSchermataMissioni();
 }
 
@@ -680,7 +674,6 @@ auth.onAuthStateChanged(async (user) => {
         await caricaDatiUtenteCloud();
     } else {
         currentUser = null;
-        ultimiDatiUtenteMissioni = null;
         if (modal) modal.style.display = 'flex';
         if (globalHeader) globalHeader.style.display = 'none';
         if (globalFooter) globalFooter.style.display = 'none';
@@ -704,23 +697,13 @@ async function caricaDatiUtenteCloud() {
     if (!currentUser) return;
     try {
         const doc = await db.collection("utenti").doc(currentUser.uid).get();
-        let uData = {};
         if (doc.exists) {
-            uData = doc.data() || {};
+            const uData = doc.data();
             userSquadre = uData.squadre || [];
             if (uData.photoURL) aggiornaAvatarGrafica(uData.photoURL);
         } else {
             userSquadre = [];
         }
-
-        let podiStats = (ultimiDatiUtenteMissioni && ultimiDatiUtenteMissioni.podiStats) || { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
-        try {
-            const snapAll = await db.collection("utenti").get();
-            podiStats = calcolaPodiUtenteDaSnapshot(currentUser.uid, snapAll.docs);
-        } catch (snapErr) {}
-
-        ultimiDatiUtenteMissioni = { ...uData, squadre: userSquadre, podiStats };
-
         await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
         renderWelcomeScreen();
     } catch (err) {
@@ -888,7 +871,7 @@ function renderWelcomeScreen() {
     }
 
     updateHomeStatusBannerState();
-    updateHomeNewMissionButton(ultimiDatiUtenteMissioni);
+    updateHomeNewMissionButton();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
     const container = document.getElementById("created-teams-container");
@@ -1917,24 +1900,22 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-podi-argento").innerText = podiStats.argenti;
         document.getElementById("stat-podi-bronzo").innerText = podiStats.bronzi;
 
-        const datiConPodi = { ...uData, podiStats };
-        if (isViewingOwnProfile) {
-            ultimiDatiUtenteMissioni = datiConPodi;
-            updateHomeNewMissionButton(datiConPodi);
-        }
-        renderizzaBadgeMissioniProfilo(datiConPodi);
+        renderizzaBadgeMissioniProfilo({ ...uData, podiStats });
     } catch (err) {
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
         tornaAllaHome();
     }
 }
 
+let filtroMissioniCorrente = "tutte";
+let ultimiDatiUtenteMissioni = {};
+
 function impostaFiltroMissioni(nuovoFiltro) {
     filtroMissioniCorrente = nuovoFiltro;
     document.querySelectorAll(".mission-filter-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.filter === nuovoFiltro);
     });
-    renderizzaTraguardi(ultimiDatiUtenteMissioni || {});
+    renderizzaTraguardi(ultimiDatiUtenteMissioni);
 }
 
 async function apriSchermataMissioni(targetUserId) {
@@ -1976,18 +1957,12 @@ async function incrementaDraftTentatiCloud() {
     if (!currentUser) return;
     try {
         const userRef = db.collection("utenti").doc(currentUser.uid);
-        let aggiornato = null;
         await db.runTransaction(async (transaction) => {
             const doc = await transaction.get(userRef);
             let currentDrafts = 0;
             if (doc.exists && doc.data().draftTentati !== undefined) currentDrafts = doc.data().draftTentati;
-            aggiornato = currentDrafts + 1;
-            transaction.update(userRef, { draftTentati: aggiornato });
+            transaction.update(userRef, { draftTentati: currentDrafts + 1 });
         });
-        if (aggiornato !== null && ultimiDatiUtenteMissioni) {
-            ultimiDatiUtenteMissioni = { ...ultimiDatiUtenteMissioni, draftTentati: aggiornato };
-            updateHomeNewMissionButton(ultimiDatiUtenteMissioni);
-        }
     } catch (e) {}
 }
 
@@ -3250,7 +3225,7 @@ async function confermaFormazioneDefinitiva() {
         mostraNotifica("Formazione Salvata!", `🎉 Squadra "<strong>${tempNomeSquadra}</strong>" convalidata e salvata con successo per la Giornata ${ACTIVE_MATCHDAY}!`, "success");
         document.getElementById("new-team-name-input").value = "";
         await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
-        await caricaDatiUtenteCloud();
+        renderWelcomeScreen();
     } catch (err) {
         mostraNotifica("Errore Salvataggio", "❌ Errore durante il salvataggio: " + err.message, "error");
     }
@@ -3725,8 +3700,6 @@ async function caricaNuovaFotoProfiloBase64(event) {
             try {
                 await db.collection("utenti").doc(currentUser.uid).set({ photoURL: compressedBase64 }, { merge: true });
                 aggiornaAvatarGrafica(compressedBase64);
-                ultimiDatiUtenteMissioni = { ...(ultimiDatiUtenteMissioni || {}), photoURL: compressedBase64 };
-                updateHomeNewMissionButton(ultimiDatiUtenteMissioni);
                 mostraNotifica("Foto Aggiornata", "📸 Foto profilo aggiornata con successo!", "success");
             } catch (err) {
                 mostraNotifica("Errore Upload", "Errore durante il salvataggio della foto: " + err.message, "error");
