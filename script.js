@@ -239,46 +239,11 @@ function usaSkipDraft() {
 
 const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
 
-const NEW_MISSION_POPUP_COOLDOWN_MS = 5 * 60 * 1000; // 5 minuti di pausa dopo "Magari dopo"
-let newMissionPopupDismissedAt = 0;
+let newMissionPopupDismissedInSession = false;
 
-let newMissionVisibilityBound = false;function mostraPopupNuovaMissione() {
+function mostraPopupNuovaMissione() {
     const modal = document.getElementById("new-mission-popup-modal");
     if (modal) modal.style.display = "flex";
-}
-
-function isNewMissionPopupCoolingDown() {
-    if (!newMissionPopupDismissedAt) return false;
-    return (Date.now() - newMissionPopupDismissedAt) < NEW_MISSION_POPUP_COOLDOWN_MS;
-}
-
-function rimandaNuovaMissione() {
-    newMissionPopupDismissedInSession = true;
-    newMissionPopupDismissedAt = Date.now();
-    chiudiPopupNuovaMissione();
-    // NON chiama salvaMissioniViste: resta attiva finché l'utente non apre Missioni
-}
-
-function bindNewMissionVisibilityListener() {
-    if (newMissionVisibilityBound) return;
-    newMissionVisibilityBound = true;
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState !== "visible") return;
-
-        // Se è passato il cooldown (oppure non era mai stato rimandato), consenti di riaprirlo
-        if (!isNewMissionPopupCoolingDown()) {
-            newMissionPopupDismissedInSession = false;
-        }
-
-        const uData = (typeof currentUserData !== "undefined" && currentUserData) ? currentUserData : null;
-        if (uData) {
-            updateHomeNewMissionButton(uData);
-        } else if (typeof caricaDatiUtente === "function") {
-            // Opzionale: se hai una funzione per riallineare i dati utente al rientro
-            updateHomeNewMissionButton({});
-        }
-    });
 }
 
 function chiudiPopupNuovaMissione() {
