@@ -3685,6 +3685,15 @@ h1, h2, h3, h4 {
     .loading-overlay-spinner, .skeleton-line { animation: none; }
 }
 
+
+.skeleton-mission-card {
+    background: rgba(13, 33, 56, 0.72);
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    border-radius: 16px;
+    padding: 16px;
+    min-height: 118px;
+}
+
 /* LOGHI 1DI5 */
 .header-logo-img {
     height: 40px;

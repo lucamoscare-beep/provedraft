@@ -2077,6 +2077,10 @@ async function apriProfiloUtente(targetUserId) {
     setActiveFooterNav("nav-footer-statistiche");
     document.getElementById("profilo-screen").style.display = "block";
     document.getElementById("profilo-screen").scrollTop = 0;
+    ["stat-squadre-create","stat-draft-tentati","stat-miglior-punteggio","stat-punti-totali","stat-budget-speso","stat-giocatore-preferito","stat-squadra-preferita","stat-modulo-preferito","stat-podi-oro","stat-podi-argento","stat-podi-bronzo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = "…";
+    });
 
     try {
         const userDoc = await db.collection("utenti").doc(targetUserId).get();
@@ -2187,8 +2191,7 @@ async function apriProfiloUtente(targetUserId) {
             if (count > maxScelteModulo) { maxScelteModulo = count; moduloPreferito = mod; }
         }
 
-        const snapAll = await db.collection("utenti").get();
-        const podiStats = calcolaPodiUtenteDaSnapshot(targetUserId, snapAll.docs);
+        const podiStats = await ottieniPodiStats(targetUserId);
 
         document.getElementById("stat-squadre-create").innerText = squadreCreateCount;
         document.getElementById("stat-draft-tentati").innerText = draftTentati;
@@ -2220,6 +2223,29 @@ function impostaFiltroMissioni(nuovoFiltro) {
     renderizzaTraguardi(ultimiDatiUtenteMissioni);
 }
 
+
+// Podi calcolati dallo snapshot in memoria, senza riscaricare tutti gli utenti.
+async function ottieniPodiStats(uid) {
+    if (Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length > 0) {
+        const docs = allUsersSnapshotCache.map(u => ({
+            id: u.userId,
+            data: () => ({ squadre: u.squadre || [] })
+        }));
+        return calcolaPodiUtenteDaSnapshot(uid, docs);
+    }
+    const snap = await db.collection("utenti").get();
+    return calcolaPodiUtenteDaSnapshot(uid, snap.docs);
+}
+function mostraScheletriMissioni() {
+    const grid = document.getElementById("badge-grid-container");
+    if (!grid) return;
+    let html = "";
+    for (let i = 0; i < 6; i++) {
+        html += `<div class="skeleton-mission-card" aria-hidden="true"><div class="skeleton-circle"></div><div class="skeleton-line" style="margin-top:14px;"></div><div class="skeleton-line small"></div></div>`;
+    }
+    grid.innerHTML = html;
+}
+
 async function apriSchermataMissioni(targetUserId) {
     const uid = targetUserId || (currentUser ? currentUser.uid : null);
     if (!uid) return;
@@ -2233,14 +2259,14 @@ async function apriSchermataMissioni(targetUserId) {
     setActiveFooterNav("nav-footer-missioni");
     document.getElementById("missioni-screen").style.display = "block";
     document.getElementById("missioni-screen").scrollTop = 0;
+    mostraScheletriMissioni();
 
     try {
-        const [userDoc, allUsersSnap] = await Promise.all([
+        const [userDoc, podiStats] = await Promise.all([
             db.collection("utenti").doc(uid).get(),
-            db.collection("utenti").get()
+            ottieniPodiStats(uid)
         ]);
         const baseData = userDoc.exists ? userDoc.data() : {};
-        const podiStats = calcolaPodiUtenteDaSnapshot(uid, allUsersSnap.docs);
         const uData = { ...baseData, podiStats };
         ultimiDatiUtenteMissioni = uData;
         segnaMissioniComeViste(uData);
