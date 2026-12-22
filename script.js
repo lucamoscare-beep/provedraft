@@ -2080,10 +2080,10 @@ function renderizzaBadgeMissioniProfilo(uData) {
         griglia.className = "profilo-rarita-grid";
 
         gruppo.forEach(t => {
-            const numeroCarta = tutti.indexOf(t) + 1;
+            const numeroCarta = tutti.findIndex(x => x.id === t.id) + 1;
             const card = document.createElement("button");
             card.type = "button";
-            card.className = "mini-collectible-card";
+            card.className = `mini-collectible-card rarita-${cat.chiave.toLowerCase()}`;
             card.setAttribute("aria-label", `${t.titolo} - Completata`);
             card.innerHTML = `
                 <span class="mini-collectible-inner">
@@ -4196,7 +4196,7 @@ function renderizzaTraguardi(uData) {
                 </div>
                 <div class="collectible-title">${t.titolo}</div>
                 <div class="collectible-desc">${t.descrizione}</div>
-                ${t.sbloccato ? `<div class="collectible-stamp">COMPLETATA</div>` : ""}
+                ${t.sbloccato ? `<div class="collectible-donebar">✓ COMPLETATA</div>` : ""}
                 <div class="collectible-progress">
                     <div class="mission-progress-track">
                         <div class="mission-progress-fill" style="width:${percent}%;"></div>
