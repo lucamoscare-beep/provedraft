@@ -390,6 +390,20 @@
         </button>
     </div>
 
+
+    <!-- MODALE NUOVA MISSIONE -->
+    <div id="new-mission-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="new-mission-modal-title">
+        <div class="new-mission-modal-card">
+            <div class="new-mission-modal-icon"><i class="fa-solid fa-rocket"></i></div>
+            <h2 id="new-mission-modal-title" class="new-mission-modal-title">C'è una <span>NUOVA MISSIONE</span> per te!</h2>
+            <p class="new-mission-modal-text">Un nuovo obiettivo ti aspetta nella pagina Missioni.</p>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" onclick="vaiAlleMissioniDaModale()">Ok, andiamo!</button>
+                <button type="button" class="new-mission-modal-later" onclick="chiudiModaleNuovaMissione()">Non ora</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 6. LE TUE SQUADRE DEL TURNO -->
     <div class="welcome-card my-teams-section-card">
         <h3 class="section-heading-compact" id="user-created-teams-title">
@@ -803,7 +817,8 @@
             </h3>
             <ul class="regolamento-list">
                 <li><strong>Classifica indipendente per ogni giornata:</strong> al termine di ciascun turno di campionato viene stilata una <strong>classifica dedicata esclusivamente a quella giornata</strong>. Ogni turno azzera i risultati precedenti e offre a tutti i partecipanti le stesse possibilità di vittoria e di piazzamento sul podio.</li>
-                <li><strong>Criterio di parità:</strong> in caso di <strong>parità di punteggio totale</strong> tra due o più squadre nella stessa giornata, prevale e ottiene il piazzamento migliore la squadra che ha conservato il <strong>Budget Credito Residuo più alto</strong> al termine del Draft.</li>
+                <li><strong>Criterio di parità (Classifica Squadre):</strong> in caso di <strong>parità di punteggio totale</strong> tra due o più squadre nella stessa giornata, prevale e ottiene il piazzamento migliore la squadra che ha conservato il <strong>Budget Credito Residuo più alto</strong> al termine del Draft.</li>
+                <li><strong>Classifica Mister:</strong> somma dei punti di tutte le squadre schierate da ciascun allenatore, nella singola giornata o in tutta la stagione. In caso di <strong>parità di punteggio</strong> viene prima chi ha schierato <strong>meno squadre</strong>, perché a parità di totale ha ottenuto una media punti per squadra più alta. I crediti residui non contano nella Classifica Mister.</li>
             </ul>
         </div>
 

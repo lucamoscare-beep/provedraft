@@ -290,7 +290,39 @@ function updateHomeNewMissionButton(uData) {
         }
         iconEl.className = "fa-solid fa-rocket";
         iconEl.style.color = "#FFFFFF";
+        mostraModaleNuovaMissioneSeServe(uData);
     }
+}
+
+
+let modaleNuovaMissioneMostrataPer = "";
+
+function mostraModaleNuovaMissioneSeServe(uData) {
+    const attuali = getIdMissioniAttuali(uData);
+    const viste = getMissioniVisteSalvati();
+    const nuove = attuali.filter(id => !viste.includes(id));
+    if (!nuove.length) return;
+
+    // Una sola volta per apertura dell'app: "Non ora" non segna le missioni
+    // come viste, quindi alla prossima apertura la modale ricompare.
+    const chiave = nuove.slice().sort().join("|");
+    if (chiave === modaleNuovaMissioneMostrataPer) return;
+    modaleNuovaMissioneMostrataPer = chiave;
+
+    const modal = document.getElementById("new-mission-modal");
+    if (modal) modal.style.display = "flex";
+}
+
+function chiudiModaleNuovaMissione() {
+    const modal = document.getElementById("new-mission-modal");
+    if (modal) modal.style.display = "none";
+    // Non segnare le missioni come viste: il pulsante in homepage resta
+    // visibile e la modale ricompare alla prossima apertura.
+}
+
+function vaiAlleMissioniDaModale() {
+    chiudiModaleNuovaMissione();
+    apriSchermataMissioniDaHome();
 }
 
 function segnaMissioniComeViste(uData) {
@@ -1240,7 +1272,9 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
             return String(a.username || "").localeCompare(String(b.username || ""));
         });
     } else {
-        listaMister.sort((a, b) => a.numeroSquadre - b.numeroSquadre || String(a.username || "").localeCompare(String(b.username || "")));
+        // Prima dei voti non c'è una parità da risolvere: resta l'ordine
+        // originale, chi ha iscritto più squadre in alto.
+        listaMister.sort((a, b) => b.numeroSquadre - a.numeroSquadre || String(a.username || "").localeCompare(String(b.username || "")));
     }
 
     const righeConRango = listaMister.map((m, idx) => ({
@@ -1651,6 +1685,9 @@ function ottieniListaTraguardi(uData) {
     const draftTentati = (uData && uData.draftTentati !== undefined) ? (Number(uData.draftTentati) || 0) : 0;
     const haFoto = !!(uData && uData.photoURL && uData.photoURL.trim() !== "");
     const haSpesoTutto = squadre.some(sq => !sq.isTest && Number(sq.budget) === 0);
+    // "Risparmiatore": spendere 600 crediti o meno su 800 significa
+    // conservare un budget residuo di almeno 200 crediti.
+    const haRisparmiato = squadre.some(sq => !sq.isTest && Number(sq.budget) >= 200);
 
     const podiStats = (uData && uData.podiStats) ? uData.podiStats : { ori: 0, argenti: 0, bronzi: 0, podiTotali: 0 };
     const ori = Number(podiStats.ori) || 0;
@@ -1665,6 +1702,7 @@ function ottieniListaTraguardi(uData) {
     return [
         { id: "primo_scatto", titolo: "Primo Scatto", descrizione: "Carica la tua foto profilo personalizzata", icona: "fa-solid fa-camera", colore: "var(--accent-blue)", sbloccato: haFoto, attuale: haFoto ? 1 : 0, target: 1 },
         { id: "cecchino", titolo: "Cecchino", descrizione: "Crea e salva una rosa spendendo esattamente 800 crediti", icona: "fa-solid fa-crosshairs", colore: "var(--accent-neon-green)", sbloccato: haSpesoTutto, attuale: haSpesoTutto ? 1 : 0, target: 1 },
+        { id: "risparmiatore", titolo: "Risparmiatore", descrizione: "Crea e salva una rosa spendendo 600 crediti o meno", icona: "fa-solid fa-piggy-bank", colore: "var(--accent-gold)", sbloccato: haRisparmiato, attuale: haRisparmiato ? 1 : 0, target: 1 },
         { id: "mister_d_oro", titolo: "Mister d'Oro", descrizione: "Una tua squadra si è classificata prima in almeno una giornata", icona: "fa-solid fa-medal", colore: "var(--accent-gold)", sbloccato: haPrimoPosto, attuale: haPrimoPosto ? 1 : 0, target: 1 },
         { id: "mister_d_argento", titolo: "Mister d'Argento", descrizione: "Una tua squadra si è classificata almeno seconda in una giornata", icona: "fa-solid fa-award", colore: "#cbd5e1", sbloccato: haAlmenoSecondoPosto, attuale: haAlmenoSecondoPosto ? 1 : 0, target: 1 },
         { id: "mister_bronzo", titolo: "Mister Bronzo", descrizione: "Una tua squadra si è classificata almeno terza in una giornata", icona: "fa-solid fa-shield", colore: "#d97706", sbloccato: haAlmenoTerzoPosto, attuale: haAlmenoTerzoPosto ? 1 : 0, target: 1 },
