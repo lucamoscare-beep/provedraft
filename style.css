@@ -3573,6 +3573,21 @@ h1, h2, h3, h4 {
 .new-mission-modal-go:active,
 .new-mission-modal-later:active { transform: scale(0.985); }
 
+
+/* MODALE VOTI / PODIO: varianti colore */
+.votes-modal-card.gold { border-color: rgba(255, 210, 63, 0.9); background: radial-gradient(circle at top right, rgba(255, 210, 63, 0.34), transparent 62%), linear-gradient(160deg, #3a2c07, #0f172a 78%); }
+.votes-modal-card.silver { border-color: rgba(215, 227, 238, 0.9); background: radial-gradient(circle at top right, rgba(215, 227, 238, 0.30), transparent 62%), linear-gradient(160deg, #27313d, #0f172a 78%); }
+.votes-modal-card.bronze { border-color: rgba(224, 138, 76, 0.9); background: radial-gradient(circle at top right, rgba(224, 138, 76, 0.32), transparent 62%), linear-gradient(160deg, #3a2412, #0f172a 78%); }
+.votes-modal-card.green { border-color: rgba(74, 222, 128, 0.85); background: radial-gradient(circle at top right, rgba(74, 222, 128, 0.30), transparent 62%), linear-gradient(160deg, #0b2e1f, #0f172a 78%); }
+.votes-modal-card.gold .new-mission-modal-icon { background: linear-gradient(135deg, #ffd23f, #d97706); border-color: rgba(255, 210, 63, 0.7); box-shadow: 0 12px 28px rgba(217, 119, 6, 0.45); }
+.votes-modal-card.silver .new-mission-modal-icon { background: linear-gradient(135deg, #eef6fc, #94a3b8); border-color: rgba(238, 246, 252, 0.7); color: #334155; box-shadow: 0 12px 28px rgba(148, 163, 184, 0.4); }
+.votes-modal-card.bronze .new-mission-modal-icon { background: linear-gradient(135deg, #e08a4c, #b87347); border-color: rgba(224, 138, 76, 0.7); box-shadow: 0 12px 28px rgba(184, 115, 71, 0.45); }
+.votes-modal-card.green .new-mission-modal-icon { background: linear-gradient(135deg, #22c55e, #15803d); border-color: rgba(74, 222, 128, 0.7); box-shadow: 0 12px 28px rgba(21, 128, 61, 0.45); }
+.votes-modal-card.gold .new-mission-modal-go { background: linear-gradient(135deg, #ffd23f, #d97706); color: #3a2c07; }
+.votes-modal-card.silver .new-mission-modal-go { background: linear-gradient(135deg, #eef6fc, #cbd5e1); color: #334155; }
+.votes-modal-card.bronze .new-mission-modal-go { background: linear-gradient(135deg, #e08a4c, #b87347); color: #ffffff; }
+.votes-modal-card.green .new-mission-modal-go { background: linear-gradient(135deg, #22c55e, #15803d); color: #ffffff; }
+
 /* LOGHI 1DI5 */
 .header-logo-img {
     height: 40px;

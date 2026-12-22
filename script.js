@@ -295,6 +295,118 @@ function updateHomeNewMissionButton(uData) {
 }
 
 
+
+// CODA MODALI: una alla volta, in ordine di priorita' di accodamento.
+// La modale voti/podio viene accodata prima di quella missioni.
+let codaModali = [];
+let modaleInCorso = false;
+
+function accodaModale(tipo, mostraFn) {
+    if (codaModali.some(m => m.tipo === tipo)) return;
+    codaModali.push({ tipo, mostraFn });
+    processaCodaModali();
+}
+
+function processaCodaModali() {
+    if (modaleInCorso || codaModali.length === 0) return;
+    const prossima = codaModali.shift();
+    modaleInCorso = true;
+    prossima.mostraFn();
+}
+
+function rilasciaCodaModali() {
+    modaleInCorso = false;
+    setTimeout(processaCodaModali, 250);
+}
+
+const STORAGE_KEY_MODALE_VOTI_VISTA = "1di5_modale_voti_vista_giornata";
+let modaleVotiGiornataCorrente = null;
+
+function verificaModaleVoti() {
+    if (!currentUser || !isVotiOkAvailable) return;
+    const giornata = getUltimaGiornataConVoti();
+
+    let vista = 0;
+    try { vista = Number(localStorage.getItem(STORAGE_KEY_MODALE_VOTI_VISTA)) || 0; } catch (e) {}
+    if (vista >= giornata) return;
+
+    // Serve lo snapshot di tutti gli utenti per calcolare le posizioni.
+    if (!Array.isArray(allUsersSnapshotCache) || allUsersSnapshotCache.length === 0) return;
+
+    const listaGiornata = [];
+    allUsersSnapshotCache.forEach(userEntry => {
+        (userEntry.squadre || []).forEach(sq => {
+            const g = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+            const haVoti = sq.punteggioTotale !== null && sq.punteggioTotale !== undefined;
+            if (g === giornata && haVoti && !sq.isTest) {
+                listaGiornata.push({
+                    userId: userEntry.userId,
+                    nomeSquadra: sq.nomeSquadra || "Squadra",
+                    punteggio: Number(sq.punteggioTotale) || 0,
+                    budgetResiduo: sq.budget !== undefined && sq.budget !== null ? Number(sq.budget) : 0
+                });
+            }
+        });
+    });
+
+    const mie = listaGiornata.filter(x => x.userId === currentUser.uid);
+    if (mie.length === 0) return; // nessuna squadra in giornata: niente modale
+
+    listaGiornata.sort((a, b) =>
+        b.punteggio !== a.punteggio ? b.punteggio - a.punteggio : b.budgetResiduo - a.budgetResiduo
+    );
+    listaGiornata.forEach((item, idx) => { item.rank = idx + 1; });
+
+    const mieConRango = listaGiornata.filter(x => x.userId === currentUser.uid);
+    const migliore = mieConRango[0];
+    const altreSulPodio = mieConRango.filter(x => x.rank <= 3).length - 1;
+
+    accodaModale("voti", () => mostraModaleVoti(giornata, migliore, altreSulPodio));
+}
+
+function mostraModaleVoti(giornata, migliore, altreSulPodio) {
+    modaleVotiGiornataCorrente = giornata;
+    const modal = document.getElementById("votes-modal");
+    const card = document.getElementById("votes-modal-card");
+    const icon = document.getElementById("votes-modal-icon");
+    const title = document.getElementById("votes-modal-title");
+    const text = document.getElementById("votes-modal-text");
+    if (!modal || !card || !icon || !title || !text) { rilasciaCodaModali(); return; }
+
+    const varianti = { 1: "gold", 2: "silver", 3: "bronze" };
+    if (migliore && migliore.rank <= 3) {
+        card.className = `new-mission-modal-card votes-modal-card ${varianti[migliore.rank]}`;
+        icon.className = "fa-solid fa-trophy";
+        title.textContent = `Hai conquistato il ${migliore.rank}° posto!`;
+        text.textContent = `${migliore.nomeSquadra} · ${migliore.punteggio} pt · Giornata ${giornata}` +
+            (altreSulPodio > 0 ? ` — e ${altreSulPodio === 1 ? "un'altra squadra" : altreSulPodio + " altre squadre"} sul podio!` : "");
+    } else {
+        card.className = "new-mission-modal-card votes-modal-card green";
+        icon.className = "fa-solid fa-circle-check";
+        title.textContent = `Voti giornata ${giornata} disponibili!`;
+        text.textContent = "Scopri come si sono classificate le tue squadre.";
+    }
+    modal.style.display = "flex";
+}
+
+function segnaModaleVotiComeVista() {
+    if (modaleVotiGiornataCorrente === null) return;
+    try { localStorage.setItem(STORAGE_KEY_MODALE_VOTI_VISTA, String(modaleVotiGiornataCorrente)); } catch (e) {}
+}
+
+function chiudiModaleVoti() {
+    segnaModaleVotiComeVista();
+    const modal = document.getElementById("votes-modal");
+    if (modal) modal.style.display = "none";
+    rilasciaCodaModali();
+}
+
+function vaiAllaClassificaDaModale() {
+    const giornata = modaleVotiGiornataCorrente;
+    chiudiModaleVoti();
+    apriSchermataClassifica(giornata);
+}
+
 let modaleNuovaMissioneMostrataPer = "";
 
 function mostraModaleNuovaMissioneSeServe(uData) {
@@ -309,13 +421,17 @@ function mostraModaleNuovaMissioneSeServe(uData) {
     if (chiave === modaleNuovaMissioneMostrataPer) return;
     modaleNuovaMissioneMostrataPer = chiave;
 
-    const modal = document.getElementById("new-mission-modal");
-    if (modal) modal.style.display = "flex";
+    accodaModale("missione", () => {
+        const modal = document.getElementById("new-mission-modal");
+        if (modal) modal.style.display = "flex";
+        else rilasciaCodaModali();
+    });
 }
 
 function chiudiModaleNuovaMissione() {
     const modal = document.getElementById("new-mission-modal");
     if (modal) modal.style.display = "none";
+    rilasciaCodaModali();
     // Non segnare le missioni come viste: il pulsante in homepage resta
     // visibile e la modale ricompare alla prossima apertura.
 }
@@ -749,9 +865,16 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
         const snapshot = await db.collection("utenti").get();
         let conteggioTotale = 0;
 
+        allUsersSnapshotCache = [];
         snapshot.forEach(doc => {
             const uData = doc.data();
             const squadreArr = uData.squadre || [];
+            allUsersSnapshotCache.push({
+                userId: doc.id,
+                username: getRealUsername(uData, null),
+                photoURL: uData.photoURL || null,
+                squadre: squadreArr
+            });
             squadreArr.forEach(sq => {
                 let g = sq.giornata !== undefined ? sq.giornata : 8;
                 if (g === giornataCorrente) conteggioTotale++;
@@ -903,6 +1026,7 @@ function renderWelcomeScreen() {
     }
 
     updateHomeStatusBannerState();
+    verificaModaleVoti();
     updateHomeNewMissionButton();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
