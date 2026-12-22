@@ -2004,6 +2004,26 @@ function mostraBoxinoMissioneProfilo(id, titolo, descrizione, colore, target) {
     `;
 }
 
+
+const RARITA_MISSIONI = {
+    primo_scatto: "COMUNE",
+    cecchino: "EPICA",
+    risparmiatore: "RARA",
+    mister_d_oro: "EPICA",
+    mister_d_argento: "RARA",
+    mister_bronzo: "RARA",
+    mister_podio: "LEGGENDARIA",
+    mago_dei_draft: "COMUNE",
+    re_dei_draft: "EPICA",
+    squadre_50: "COMUNE",
+    squadre_100: "RARA",
+    squadre_500: "EPICA",
+    squadre_1000: "LEGGENDARIA"
+};
+function raritaMissione(t) {
+    return RARITA_MISSIONI[t && t.id] || "RARA";
+}
+
 function renderizzaBadgeMissioniProfilo(uData) {
     const profiloScreen = document.getElementById("profilo-screen");
     if (!profiloScreen) return;
@@ -2037,39 +2057,59 @@ function renderizzaBadgeMissioniProfilo(uData) {
         return;
     }
 
+    const tutti = ottieniListaTraguardi(uData);
+    const categorie = [
+        { chiave: "LEGGENDARIA", titolo: "Leggendarie" },
+        { chiave: "EPICA", titolo: "Epiche" },
+        { chiave: "RARA", titolo: "Rare" },
+        { chiave: "COMUNE", titolo: "Comuni" }
+    ];
+
     grid.innerHTML = "";
-    riusciti.forEach(t => {
-        const wrapper = document.createElement("div");
-        wrapper.className = "scudetto-missione-item";
+    grid.style.display = "block";
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "scudetto-missione-wrap";
-        btn.style.setProperty("--mission-color", t.colore || "var(--accent-neon-green)");
-        btn.setAttribute("aria-label", `${t.titolo} - Completata`);
-        btn.innerHTML = `<span class="scudetto-missione-inner"><i class="${t.icona}"></i></span>`;
+    categorie.forEach(cat => {
+        const gruppo = riusciti.filter(t => raritaMissione(t) === cat.chiave);
+        if (gruppo.length === 0) return;
 
-        const coccarda = document.createElement("span");
-        coccarda.className = "scudetto-coccarda-check";
-        coccarda.title = "Missione completata";
-        coccarda.innerHTML = `<i class="fa-solid fa-check"></i>`;
+        const sezioneGruppo = document.createElement("div");
+        sezioneGruppo.className = "profilo-rarita-gruppo";
+        sezioneGruppo.innerHTML = `<div class="profilo-rarita-titolo">◆ ${cat.titolo} · ${gruppo.length}</div>`;
 
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const box = document.getElementById("profilo-missione-boxino");
-            const giaVisibile = box && box.style.display === "block" && box.dataset.activeId === t.id;
-            if (giaVisibile) {
-                nascondiBoxinoMissioneProfilo();
-            } else {
-                nascondiBoxinoMissioneProfilo();
-                btn.classList.add("active");
-                mostraBoxinoMissioneProfilo(t.id, t.titolo, t.descrizione, t.colore, t.target);
-            }
+        const griglia = document.createElement("div");
+        griglia.className = "profilo-rarita-grid";
+
+        gruppo.forEach(t => {
+            const numeroCarta = tutti.indexOf(t) + 1;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "mini-collectible-card";
+            card.setAttribute("aria-label", `${t.titolo} - Completata`);
+            card.innerHTML = `
+                <span class="mini-collectible-inner">
+                    <span class="mini-collectible-art" style="color:${t.colore || "var(--accent-blue)"};" aria-hidden="true">
+                        <i class="${t.icona}"></i>
+                    </span>
+                    <span class="mini-collectible-num">N° ${String(numeroCarta).padStart(2, "0")}</span>
+                </span>
+            `;
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const box = document.getElementById("profilo-missione-boxino");
+                const giaVisibile = box && box.style.display === "block" && box.dataset.activeId === t.id;
+                document.querySelectorAll(".mini-collectible-card.active").forEach(el => el.classList.remove("active"));
+                if (giaVisibile) {
+                    nascondiBoxinoMissioneProfilo();
+                } else {
+                    card.classList.add("active");
+                    mostraBoxinoMissioneProfilo(t.id, `${t.titolo} · ◆ ${cat.chiave}`, t.descrizione, t.colore, t.target);
+                }
+            });
+            griglia.appendChild(card);
         });
 
-        wrapper.appendChild(btn);
-        wrapper.appendChild(coccarda);
-        grid.appendChild(wrapper);
+        sezioneGruppo.appendChild(griglia);
+        grid.appendChild(sezioneGruppo);
     });
 }
 
@@ -4131,22 +4171,6 @@ function renderizzaTraguardi(uData) {
         return;
     }
 
-    const raritaPerId = {
-        primo_scatto: "COMUNE",
-        cecchino: "EPICA",
-        risparmiatore: "RARA",
-        mister_d_oro: "EPICA",
-        mister_d_argento: "RARA",
-        mister_bronzo: "RARA",
-        mister_podio: "LEGGENDARIA",
-        mago_dei_draft: "COMUNE",
-        re_dei_draft: "EPICA",
-        squadre_50: "COMUNE",
-        squadre_100: "RARA",
-        squadre_500: "EPICA",
-        squadre_1000: "LEGGENDARIA"
-    };
-
     listaFiltrata.forEach(t => {
         const target = Math.max(Number(t.target) || 1, 1);
         const attuale = Math.max(Number(t.attuale) || 0, 0);
@@ -4154,7 +4178,7 @@ function renderizzaTraguardi(uData) {
         const statoClasse = t.sbloccato ? "completed" : "pending";
         const colore = t.colore || "var(--accent-blue)";
         const numeroCarta = traguardi.indexOf(t) + 1;
-        const rarita = raritaPerId[t.id] || "RARA";
+        const rarita = raritaMissione(t);
 
         const card = document.createElement("article");
         card.className = `mission-card-box collectible-card ${statoClasse}`;

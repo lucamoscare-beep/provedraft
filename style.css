@@ -4035,12 +4035,12 @@ h1, h2, h3, h4 {
 }
 
 /* MISSIONI: carte da collezione */
-#missioni-screen .missioni-cards-grid {
+.missioni-cards-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 11px;
 }
-#missioni-screen .collectible-card {
+.collectible-card {
     position: relative;
     border-radius: 17px;
     padding: 7px;
@@ -4048,10 +4048,10 @@ h1, h2, h3, h4 {
     box-shadow: 0 14px 26px rgba(0, 0, 0, 0.35);
     border: none;
 }
-#missioni-screen .collectible-card.completed {
+.collectible-card.completed {
     background: linear-gradient(160deg, #f59e0b, #7c2d12 55%, #0f172a);
 }
-#missioni-screen .collectible-inner {
+.collectible-inner {
     border: 1.5px solid rgba(255, 255, 255, 0.55);
     border-radius: 12px;
     padding: 12px 10px;
@@ -4063,10 +4063,10 @@ h1, h2, h3, h4 {
     position: relative;
     overflow: hidden;
 }
-#missioni-screen .collectible-card.completed .collectible-inner {
+.collectible-card.completed .collectible-inner {
     background: radial-gradient(circle at 50% 0%, rgba(255, 210, 63, 0.40), transparent 55%), rgba(6, 15, 34, 0.5);
 }
-#missioni-screen .collectible-inner::after {
+.collectible-inner::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -4074,7 +4074,7 @@ h1, h2, h3, h4 {
     background-size: 7px 7px;
     pointer-events: none;
 }
-#missioni-screen .collectible-top {
+.collectible-top {
     display: flex;
     justify-content: space-between;
     gap: 6px;
@@ -4084,9 +4084,9 @@ h1, h2, h3, h4 {
     position: relative;
     z-index: 1;
 }
-#missioni-screen .collectible-num { color: #cbd5e1; }
-#missioni-screen .collectible-rarity { color: #ffd23f; text-align: right; }
-#missioni-screen .collectible-art {
+.collectible-num { color: #cbd5e1; }
+.collectible-rarity { color: #ffd23f; text-align: right; }
+.collectible-art {
     height: 58px;
     display: grid;
     place-items: center;
@@ -4096,7 +4096,7 @@ h1, h2, h3, h4 {
     position: relative;
     z-index: 1;
 }
-#missioni-screen .collectible-title {
+.collectible-title {
     font-size: 15px;
     font-weight: 900;
     text-align: center;
@@ -4105,7 +4105,7 @@ h1, h2, h3, h4 {
     position: relative;
     z-index: 1;
 }
-#missioni-screen .collectible-desc {
+.collectible-desc {
     margin-top: 5px;
     color: #dbeafe;
     font-size: 11.5px;
@@ -4114,13 +4114,13 @@ h1, h2, h3, h4 {
     position: relative;
     z-index: 1;
 }
-#missioni-screen .collectible-progress {
+.collectible-progress {
     margin-top: auto;
     padding-top: 13px;
     position: relative;
     z-index: 1;
 }
-#missioni-screen .collectible-foot {
+.collectible-foot {
     display: flex;
     justify-content: space-between;
     margin-top: 7px;
@@ -4128,7 +4128,7 @@ h1, h2, h3, h4 {
     color: #cbd5e1;
     font-weight: 800;
 }
-#missioni-screen .collectible-stamp {
+.collectible-stamp {
     position: absolute;
     right: 8px;
     bottom: 44px;
@@ -4143,7 +4143,7 @@ h1, h2, h3, h4 {
     background: rgba(6, 15, 34, 0.55);
     z-index: 2;
 }
-#missioni-screen .collectible-holo {
+.collectible-holo {
     position: absolute;
     inset: 0;
     background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.26) 48%, transparent 62%);
@@ -4153,5 +4153,66 @@ h1, h2, h3, h4 {
     z-index: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-    #missioni-screen .collectible-holo { animation: none; }
+    .collectible-holo { animation: none; }
+}
+
+/* Statistiche: carte completate divise per rarita' */
+.profilo-rarita-gruppo { margin-top: 16px; }
+.profilo-rarita-titolo {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffd23f;
+    margin-bottom: 10px;
+}
+.profilo-rarita-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.mini-collectible-card {
+    position: relative;
+    border-radius: 14px;
+    padding: 5px;
+    background: linear-gradient(160deg, #f59e0b, #7c2d12 55%, #0f172a);
+    border: none;
+    cursor: pointer;
+    color: #ffffff;
+    min-height: 96px;
+}
+.mini-collectible-inner {
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    border-radius: 10px;
+    min-height: 86px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 210, 63, 0.40), transparent 55%), rgba(6, 15, 34, 0.5);
+    position: relative;
+    overflow: hidden;
+}
+.mini-collectible-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+}
+.mini-collectible-art { font-size: 30px; position: relative; z-index: 1; }
+.mini-collectible-num {
+    font-size: 9px;
+    font-weight: 900;
+    color: #cbd5e1;
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+}
+.mini-collectible-card.active {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
 }
