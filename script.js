@@ -592,7 +592,7 @@ function apriPopupRegolamento(event) {
     if (event) event.preventDefault();
     mostraNotifica(
         "Regolamento di Gioco – 1di5",
-        "Ogni giornata hai <strong>3 gettoni</strong> per creare rose da <strong>24 giocatori</strong> (3P, 7D, 8C, 6A) con <strong>800 crediti</strong>. A parità di punteggio prevale il credito residuo. Puoi consultare il regolamento completo in qualsiasi momento dall'app.",
+        "Ogni giornata hai <strong>3 gettoni</strong> per creare rose da <strong>24 giocatori</strong> (3P, 7D, 8C, 6A) con <strong>800 crediti</strong>. In ogni draft hai anche <strong>3 stelline skip</strong> per scartare un lotto di 5 giocatori che non ti convince e riceverne uno nuovo; se azzeri il draft, le stelline ti vengono riaccreditate. A parità di punteggio prevale il credito residuo. Puoi consultare il regolamento completo in qualsiasi momento dall'app.",
         "info"
     );
 }
