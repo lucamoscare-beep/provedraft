@@ -921,6 +921,15 @@ function renderWelcomeScreen() {
     refreshAllMarquees();
 }
 
+function getPodiumCupSvg(rank) {
+    if (rank === 1) {
+        return `<svg class="podium-cup" viewBox="0 0 24 24" fill="#ffd23f" role="img" aria-label="1° posto"><path d="M7 3h10v6a5 5 0 0 1-10 0V3z"/><path d="M7 4.5H3.8a3.2 3.2 0 0 0 3.4 4.4L7 7.6V4.5zM17 4.5h3.2a3.2 3.2 0 0 1-3.4 4.4L17 7.6V4.5z"/><path d="M11 13.8h2V17h-2zM8.3 20.5h7.4L15 17H9l-.7 3.5z"/></svg>`;
+    }
+    const colore = rank === 2 ? "#eef6fc" : "#b87347";
+    const spessore = rank === 2 ? "1.7" : "1.5";
+    return `<svg class="podium-cup" viewBox="0 0 24 24" fill="none" stroke="${colore}" stroke-width="${spessore}" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${rank}° posto"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8.5 20h7M10 17h4l.7 3H9.3L10 17z"/></svg>`;
+}
+
 function getFasciaClassifica(rank, totalCount, esistonoVoti) {
     if (!esistonoVoti || !rank) {
         return { label: "Iscritta", cssClass: "tier-pending" };
@@ -1264,7 +1273,6 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
                 if (!misterItem) return;
 
                 const classes = { 1: "gold", 2: "silver", 3: "bronze" };
-                const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
                 const altriPariPunti = righeConRango.filter(x => x.punteggio === misterItem.punteggio).length - 1;
                 const subtextHtml = altriPariPunti > 0
                     ? `<div class="podium-tie-subtext">🤝 e altri ${altriPariPunti} mister a ${misterItem.punteggio} pt</div>`
@@ -1273,17 +1281,15 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
                 const card = document.createElement("div");
                 card.className = `podium-card ${classes[targetRank]}`;
                 card.innerHTML = `
-                    <div class="podium-rank-badge"><img src="${trophyImages[targetRank]}" class="fanta-trophy-img" alt="${targetRank}° Posto"></div>
-                    <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">
-                        <div class="marquee-container"><span class="marquee-text">${misterItem.username}</span></div>
-                    </div>
+                    <div class="podium-rank-badge">${getPodiumCupSvg(targetRank)}<div class="podium-position">${targetRank}°</div></div>
+                    <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">${misterItem.username}</div>
                     <div style="font-size:11px; color:var(--accent-blue); font-weight:700; margin-bottom:4px;">
                         <i class="fa-solid fa-shield-halved"></i> ${misterItem.numeroSquadre} ${misterItem.numeroSquadre === 1 ? "squadra" : "squadre"}
                     </div>
-                    <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Crediti residui: ${misterItem.budgetResiduo} cr</div>
+                    <div class="podium-budget">Crediti residui: ${misterItem.budgetResiduo} cr</div>
                     <div class="podium-score">${misterItem.punteggio} pt</div>
                     ${subtextHtml}
-                    <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Profilo Mister">
+                    <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary podium-eye-btn" title="Vedi Profilo Mister" aria-label="Vedi Profilo Mister">
                         <i class="fa-solid fa-user"></i>
                     </button>
                 `;
@@ -1543,7 +1549,6 @@ async function apriSchermataClassifica(giornata) {
                 const listaGruppo = gruppiPodio[targetRank];
                 if (listaGruppo && listaGruppo.length > 0) {
                     const classes = { 1: "gold", 2: "silver", 3: "bronze" };
-                    const trophyImages = { 1: "icone/coppa1.png", 2: "icone/coppa2.png", 3: "icone/coppa3.png" };
                     const leaderCard = listaGruppo[0];
                     const puntiLeader = leaderCard.punteggio;
                     const quantiConStessoPunteggio = tutteSquadreLega.filter(x => x.punteggio === puntiLeader).length;
@@ -1557,13 +1562,13 @@ async function apriSchermataClassifica(giornata) {
                     const card = document.createElement("div");
                     card.className = `podium-card ${classes[targetRank]}`;
                     card.innerHTML = `
-                        <div class="podium-rank-badge"><img src="${trophyImages[targetRank]}" class="fanta-trophy-img" alt="${targetRank}° Posto"></div>
-                        <div class="podium-team-name"><div class="marquee-container"><span class="marquee-text">${leaderCard.nomeSquadra}</span></div></div>
-                        <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')"><i class="fa-solid fa-user"></i> <span class="marquee-container" style="display:inline-block; max-width:140px; vertical-align:middle;"><span class="marquee-text">${leaderCard.username}</span></span></div>
-                        <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">Budget: ${leaderCard.budgetResiduo} cr</div>
+                        <div class="podium-rank-badge">${getPodiumCupSvg(targetRank)}<div class="podium-position">${targetRank}°</div></div>
+                        <div class="podium-team-name">${leaderCard.nomeSquadra}</div>
+                        <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')">${leaderCard.username}</div>
+                        <div class="podium-budget">Budget: ${leaderCard.budgetResiduo} cr</div>
                         <div class="podium-score">${leaderCard.punteggio} pt</div>
                         ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary" style="padding:4px 10px; font-size:10px; margin-top:8px; flex:none;" title="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary podium-eye-btn" title="Vedi Formazione" aria-label="Vedi Formazione">
                             <i class="fa-solid fa-eye"></i>
                         </button>
                     `;
