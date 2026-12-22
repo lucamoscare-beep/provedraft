@@ -3618,6 +3618,73 @@ h1, h2, h3, h4 {
     .votes-modal-fx { display: none; }
 }
 
+
+/* OVERLAY CARICAMENTO E SCHELETRI CLASSIFICA */
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: rgba(3, 10, 24, 0.72);
+    backdrop-filter: blur(3px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 24px;
+    color: #ffffff;
+}
+.loading-overlay-spinner {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 5px solid rgba(255, 255, 255, 0.18);
+    border-top-color: #38bdf8;
+    animation: loadingSpin 0.9s linear infinite;
+}
+@keyframes loadingSpin { to { transform: rotate(360deg); } }
+.loading-overlay-title { font-size: 1.2rem; font-weight: 900; }
+.loading-overlay-text { color: #cbd5e1; font-size: 0.92rem; }
+.skeleton-podium-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(13, 33, 56, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+.skeleton-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #1e3a5f;
+    flex: none;
+}
+.skeleton-lines { flex: 1; }
+.skeleton-score {
+    width: 48px;
+    height: 20px;
+    border-radius: 99px;
+    background: #1e3a5f;
+    flex: none;
+}
+.skeleton-line {
+    height: 13px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #1e3a5f 25%, #2b527f 50%, #1e3a5f 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.4s infinite;
+}
+.skeleton-line.small { width: 55%; height: 10px; margin-top: 8px; }
+.skeleton-row td { padding: 12px 10px !important; }
+@keyframes skeletonShimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .loading-overlay-spinner, .skeleton-line { animation: none; }
+}
+
 /* LOGHI 1DI5 */
 .header-logo-img {
     height: 40px;

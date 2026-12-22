@@ -296,6 +296,37 @@ function updateHomeNewMissionButton(uData) {
 
 
 
+
+// OVERLAY CARICAMENTO E SCHELETRI
+function mostraOverlayCaricamento(titolo) {
+    const overlay = document.getElementById("loading-overlay");
+    const title = document.getElementById("loading-overlay-title");
+    if (title && titolo) title.textContent = titolo;
+    if (overlay) overlay.style.display = "flex";
+}
+function aggiornaOverlayCaricamento(titolo) {
+    const title = document.getElementById("loading-overlay-title");
+    if (title && titolo) title.textContent = titolo;
+}
+function nascondiOverlayCaricamento() {
+    const overlay = document.getElementById("loading-overlay");
+    if (overlay) overlay.style.display = "none";
+}
+function htmlScheletriPodio() {
+    let html = "";
+    for (let i = 0; i < 3; i++) {
+        html += `<div class="skeleton-podium-row" aria-hidden="true"><div class="skeleton-circle"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line small"></div></div><div class="skeleton-score"></div></div>`;
+    }
+    return html;
+}
+function htmlScheletriTabella(colonne) {
+    let html = "";
+    for (let i = 0; i < 4; i++) {
+        html += `<tr class="skeleton-row" aria-hidden="true"><td colspan="${colonne}"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr>`;
+    }
+    return html;
+}
+
 // CODA MODALI: una alla volta, in ordine di priorita' di accodamento.
 // La modale voti/podio viene accodata prima di quella missioni.
 let codaModali = [];
@@ -1676,12 +1707,12 @@ async function apriSchermataClassifica(giornata) {
     const paginationEl = document.getElementById("classifica-pagination");
     const tableBody = document.getElementById("classifica-table-body");
 
-    podiumArea.innerHTML = "";
-    podiumArea.style.display = "none";
+    podiumArea.innerHTML = htmlScheletriPodio();
+    podiumArea.style.display = "";
     if (regolaParitaBox) regolaParitaBox.style.display = "none";
     if (myTeamsBox) myTeamsBox.style.display = "none";
     if (paginationEl) paginationEl.style.display = "none";
-    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento elenco squadre...</td></tr>`;
+    tableBody.innerHTML = htmlScheletriTabella(6);
 
     try {
         const snapshot = await db.collection("utenti").get();
@@ -1720,6 +1751,8 @@ async function apriSchermataClassifica(giornata) {
         const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
 
         if (tutteSquadreLega.length === 0) {
+            podiumArea.innerHTML = "";
+            podiumArea.style.display = "none";
             classificaDataCache = { giornata, esistonoVoti: false, righe: [] };
             renderPaginaClassifica(1);
             calcolaERenderizzaClassificaMister(misterRankingMode, giornata);
@@ -1728,6 +1761,8 @@ async function apriSchermataClassifica(giornata) {
         }
 
         if (!esistonoVotiGiornata) {
+            podiumArea.innerHTML = "";
+            podiumArea.style.display = "none";
             classificaDataCache = { giornata, esistonoVoti: false, righe: tutteSquadreLega };
             renderBoxSquadreAllenatoreClassifica(tutteSquadreLega, false, giornata);
             renderPaginaClassifica(1);
@@ -1736,6 +1771,7 @@ async function apriSchermataClassifica(giornata) {
             return;
         }
 
+        podiumArea.innerHTML = "";
         podiumArea.style.display = "";
         if (regolaParitaBox) regolaParitaBox.style.display = "flex";
 
@@ -1796,6 +1832,8 @@ async function apriSchermataClassifica(giornata) {
         aggiornaIntestazioneClassifica();
 
     } catch (err) {
+        podiumArea.innerHTML = "";
+        podiumArea.style.display = "none";
         tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
     }
 }
@@ -3405,9 +3443,11 @@ async function confermaFormazioneDefinitiva() {
     );
     if (!ok) return;
 
+    mostraOverlayCaricamento("Controllo nome squadra…");
     try {
         const nomiEsistentiLega = await ottieniNomiSquadreGlobaliGiornata(ACTIVE_MATCHDAY);
         if (nomiEsistentiLega.includes(tempNomeSquadra.toLowerCase().trim())) {
+            nascondiOverlayCaricamento();
             mostraNotifica("Nome Già In Uso", `❌ Un altro utente ha già registrato una squadra chiamata "<strong>${tempNomeSquadra}</strong>" per la Giornata ${ACTIVE_MATCHDAY}! Scegli un nome differente.`, "error");
             return;
         }
@@ -3420,6 +3460,7 @@ async function confermaFormazioneDefinitiva() {
 
         const squadreGiornataCorrente = squadreEsistenti.filter(s => (s.giornata !== undefined ? s.giornata : 8) === ACTIVE_MATCHDAY);
         if (squadreGiornataCorrente.length >= 3) {
+            nascondiOverlayCaricamento();
             mostraNotifica("Gettoni Esauriti", `⚠️ Hai già utilizzato tutti i 3 gettoni disponibili per la <strong>Giornata ${ACTIVE_MATCHDAY}</strong>!`, "warning");
             return;
         }
@@ -3441,13 +3482,16 @@ async function confermaFormazioneDefinitiva() {
         squadreEsistenti.push(nuovaSquadra);
         userSquadre = squadreEsistenti;
 
+        aggiornaOverlayCaricamento("Salvataggio in corso…");
         await userDocRef.set({ squadre: userSquadre }, { merge: true });
 
+        nascondiOverlayCaricamento();
         mostraNotifica("Formazione Salvata!", `🎉 Squadra "<strong>${tempNomeSquadra}</strong>" convalidata e salvata con successo per la Giornata ${ACTIVE_MATCHDAY}!`, "success");
         document.getElementById("new-team-name-input").value = "";
         await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
         renderWelcomeScreen();
     } catch (err) {
+        nascondiOverlayCaricamento();
         mostraNotifica("Errore Salvataggio", "❌ Errore durante il salvataggio: " + err.message, "error");
     }
 }

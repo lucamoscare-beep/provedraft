@@ -391,6 +391,14 @@
     </div>
 
 
+
+    <!-- OVERLAY CARICAMENTO (salvataggio squadra) -->
+    <div id="loading-overlay" class="loading-overlay" style="display:none;" role="status" aria-live="polite">
+        <div class="loading-overlay-spinner"></div>
+        <div id="loading-overlay-title" class="loading-overlay-title">Salvataggio in corso…</div>
+        <div class="loading-overlay-text">Non chiudere la pagina, ci vuole qualche secondo.</div>
+    </div>
+
     <!-- MODALE NUOVA MISSIONE -->
     <div id="new-mission-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="new-mission-modal-title">
         <div class="new-mission-modal-card">
@@ -585,7 +593,7 @@
                     </tr>
                 </thead>
                 <tbody id="classifica-table-body">
-                    <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento classifica...</td></tr>
+                    <tr class="skeleton-row"><td colspan="6"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr><tr class="skeleton-row"><td colspan="6"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr><tr class="skeleton-row"><td colspan="6"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr><tr class="skeleton-row"><td colspan="6"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr>
                 </tbody>
             </table>
         </div>
@@ -652,7 +660,7 @@
                     </tr>
                 </thead>
                 <tbody id="mister-table-body">
-                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Caricamento classifica mister...</td></tr>
+                    <tr class="skeleton-row"><td colspan="5"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr><tr class="skeleton-row"><td colspan="5"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr><tr class="skeleton-row"><td colspan="5"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr><tr class="skeleton-row"><td colspan="5"><div class="skeleton-line"></div><div class="skeleton-line small"></div></td></tr>
                 </tbody>
             </table>
         </div>
