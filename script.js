@@ -134,6 +134,9 @@ let classificaActiveView = "squadre"; // "squadre" | "mister"
 let misterRankingMode = "generale";   // "generale" | "giornata"
 let misterCurrentPage = 1;
 let allUsersSnapshotCache = [];
+let allUsersSnapshotCacheAt = 0; // quando la cache utenti e' stata scaricata
+let profiloRichiestaSeq = 0;
+let missioniRichiestaSeq = 0;
 let misterDataCache = {
     mode: "generale",
     giornata: null,
@@ -961,6 +964,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
                 if (g === giornataCorrente) conteggioTotale++;
             });
         });
+        allUsersSnapshotCacheAt = Date.now();
 
         const badgeEl = document.getElementById("total-global-teams-count");
         if (badgeEl) {
@@ -1783,6 +1787,7 @@ async function apriSchermataClassifica(giornata) {
             });
         });
 
+        allUsersSnapshotCacheAt = Date.now();
         const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
 
         if (tutteSquadreLega.length === 0) {
@@ -2004,6 +2009,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
     if (!profiloScreen) return;
 
     let sezione = document.getElementById("profilo-missioni-completate-section");
+    if (sezione) sezione.style.display = "";
     if (!sezione) {
         sezione = document.createElement("div");
         sezione.id = "profilo-missioni-completate-section";
@@ -2072,11 +2078,20 @@ async function apriProfiloUtente(targetUserId) {
     if (!targetUserId) return;
 
     isViewingOwnProfile = (currentUser && targetUserId === currentUser.uid);
+    const richiestaSeq = ++profiloRichiestaSeq;
 
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-statistiche");
     document.getElementById("profilo-screen").style.display = "block";
     document.getElementById("profilo-screen").scrollTop = 0;
+    // Niente dati del profilo precedente mentre carica: titolo, avatar e
+    // badge missioni ripartono neutri, come i valori "...".
+    const titoloProfilo = document.getElementById("profilo-username-title");
+    if (titoloProfilo) titoloProfilo.innerText = "Statistiche…";
+    const avatarProfilo = document.getElementById("profilo-avatar-img");
+    if (avatarProfilo) avatarProfilo.src = "https://via.placeholder.com/60";
+    const sezioneBadgeProfilo = document.getElementById("profilo-missioni-completate-section");
+    if (sezioneBadgeProfilo) sezioneBadgeProfilo.style.display = "none";
     ["stat-squadre-create","stat-draft-tentati","stat-miglior-punteggio","stat-punti-totali","stat-budget-speso","stat-giocatore-preferito","stat-squadra-preferita","stat-modulo-preferito","stat-podi-oro","stat-podi-argento","stat-podi-bronzo"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerText = "…";
@@ -2084,6 +2099,7 @@ async function apriProfiloUtente(targetUserId) {
 
     try {
         const userDoc = await db.collection("utenti").doc(targetUserId).get();
+        if (richiestaSeq !== profiloRichiestaSeq) return; // profilo cambiato nel frattempo
         if (!userDoc.exists) {
             mostraNotifica("Utente Non Trovato", "Impossibile trovare i dati dell'utente richiesto.", "error");
             tornaAllaHome();
@@ -2192,6 +2208,7 @@ async function apriProfiloUtente(targetUserId) {
         }
 
         const podiStats = await ottieniPodiStats(targetUserId);
+        if (richiestaSeq !== profiloRichiestaSeq) return;
 
         document.getElementById("stat-squadre-create").innerText = squadreCreateCount;
         document.getElementById("stat-draft-tentati").innerText = draftTentati;
@@ -2207,6 +2224,7 @@ async function apriProfiloUtente(targetUserId) {
 
         renderizzaBadgeMissioniProfilo({ ...uData, podiStats });
     } catch (err) {
+        if (richiestaSeq !== profiloRichiestaSeq) return;
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
         tornaAllaHome();
     }
@@ -2226,7 +2244,10 @@ function impostaFiltroMissioni(nuovoFiltro) {
 
 // Podi calcolati dallo snapshot in memoria, senza riscaricare tutti gli utenti.
 async function ottieniPodiStats(uid) {
-    if (Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length > 0) {
+    // Cache solo se recente (2 minuti): oltre, i podi potrebbero essere
+    // cambiati (es. voti importati) e si rilegge da Firebase.
+    const cacheRecente = Date.now() - allUsersSnapshotCacheAt < 120000;
+    if (cacheRecente && Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length > 0) {
         const docs = allUsersSnapshotCache.map(u => ({
             id: u.userId,
             data: () => ({ squadre: u.squadre || [] })
@@ -2234,6 +2255,17 @@ async function ottieniPodiStats(uid) {
         return calcolaPodiUtenteDaSnapshot(uid, docs);
     }
     const snap = await db.collection("utenti").get();
+    allUsersSnapshotCache = [];
+    snap.forEach(doc => {
+        const uData = doc.data();
+        allUsersSnapshotCache.push({
+            userId: doc.id,
+            username: getRealUsername(uData, null),
+            photoURL: uData.photoURL || null,
+            squadre: uData.squadre || []
+        });
+    });
+    allUsersSnapshotCacheAt = Date.now();
     return calcolaPodiUtenteDaSnapshot(uid, snap.docs);
 }
 function mostraScheletriMissioni() {
@@ -2250,6 +2282,7 @@ async function apriSchermataMissioni(targetUserId) {
     const uid = targetUserId || (currentUser ? currentUser.uid : null);
     if (!uid) return;
 
+    const richiestaSeq = ++missioniRichiestaSeq;
     filtroMissioniCorrente = "tutte";
     document.querySelectorAll(".mission-filter-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.filter === "tutte");
@@ -2260,12 +2293,15 @@ async function apriSchermataMissioni(targetUserId) {
     document.getElementById("missioni-screen").style.display = "block";
     document.getElementById("missioni-screen").scrollTop = 0;
     mostraScheletriMissioni();
+    const subMissioni = document.getElementById("missioni-sottotitolo");
+    if (subMissioni) subMissioni.innerText = "Completa gli obiettivi per sbloccare i badge del tuo profilo";
 
     try {
         const [userDoc, podiStats] = await Promise.all([
             db.collection("utenti").doc(uid).get(),
             ottieniPodiStats(uid)
         ]);
+        if (richiestaSeq !== missioniRichiestaSeq) return; // schermata riaperta nel frattempo
         const baseData = userDoc.exists ? userDoc.data() : {};
         const uData = { ...baseData, podiStats };
         ultimiDatiUtenteMissioni = uData;
@@ -2275,6 +2311,7 @@ async function apriSchermataMissioni(targetUserId) {
         if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
         renderizzaTraguardi(uData);
     } catch (e) {
+        if (richiestaSeq !== missioniRichiestaSeq) return;
         ultimiDatiUtenteMissioni = {};
         segnaMissioniComeViste({});
         renderizzaTraguardi({});
@@ -4094,51 +4131,57 @@ function renderizzaTraguardi(uData) {
         return;
     }
 
+    const raritaPerId = {
+        primo_scatto: "COMUNE",
+        cecchino: "EPICA",
+        risparmiatore: "RARA",
+        mister_d_oro: "EPICA",
+        mister_d_argento: "RARA",
+        mister_bronzo: "RARA",
+        mister_podio: "LEGGENDARIA",
+        mago_dei_draft: "COMUNE",
+        re_dei_draft: "EPICA",
+        squadre_50: "COMUNE",
+        squadre_100: "RARA",
+        squadre_500: "EPICA",
+        squadre_1000: "LEGGENDARIA"
+    };
+
     listaFiltrata.forEach(t => {
         const target = Math.max(Number(t.target) || 1, 1);
         const attuale = Math.max(Number(t.attuale) || 0, 0);
         const percent = Math.min(100, Math.round((attuale / target) * 100));
         const statoClasse = t.sbloccato ? "completed" : "pending";
         const colore = t.colore || "var(--accent-blue)";
+        const numeroCarta = traguardi.indexOf(t) + 1;
+        const rarita = raritaPerId[t.id] || "RARA";
 
         const card = document.createElement("article");
-        card.className = `mission-card-box ${statoClasse}`;
+        card.className = `mission-card-box collectible-card ${statoClasse}`;
         card.style.setProperty("--mission-color", colore);
 
-        const coccardaHtml = t.sbloccato
-            ? `<span class="scudetto-coccarda-check" title="Missione completata"><i class="fa-solid fa-check"></i></span>`
-            : "";
-
         card.innerHTML = `
-            <div class="mission-card-top">
-                <div class="mission-card-identity">
-                    <div class="scudetto-missione-item">
-                        <div class="scudetto-missione-wrap ${t.sbloccato ? "active" : "is-locked"}" style="--mission-color:${colore};" aria-hidden="true">
-                            <span class="scudetto-missione-inner">
-                                <i class="${t.icona}"></i>
-                            </span>
-                        </div>
-                        ${coccardaHtml}
-                    </div>
-                    <div class="mission-card-copy">
-                        <div class="mission-title">${t.titolo}</div>
-                        <div class="mission-desc">${t.descrizione}</div>
-                    </div>
+            <div class="collectible-inner">
+                ${t.sbloccato ? `<div class="collectible-holo" aria-hidden="true"></div>` : ""}
+                <div class="collectible-top">
+                    <span class="collectible-num">N° ${String(numeroCarta).padStart(2, "0")}</span>
+                    <span class="collectible-rarity">◆ ${rarita}</span>
                 </div>
-                <span class="mission-status-pill ${statoClasse}">
-                    ${t.sbloccato ? `<i class="fa-solid fa-check"></i> Completata` : `${percent}%`}
-                </span>
-            </div>
-            <div class="mission-card-body">
-                <div class="mission-progress-wrapper">
+                <div class="collectible-art" style="color:${colore};" aria-hidden="true">
+                    <i class="${t.icona}"></i>
+                </div>
+                <div class="collectible-title">${t.titolo}</div>
+                <div class="collectible-desc">${t.descrizione}</div>
+                ${t.sbloccato ? `<div class="collectible-stamp">COMPLETATA</div>` : ""}
+                <div class="collectible-progress">
                     <div class="mission-progress-track">
                         <div class="mission-progress-fill" style="width:${percent}%;"></div>
                     </div>
+                    <div class="collectible-foot">
+                        <span>Progresso</span>
+                        <span>${attuale}/${target}</span>
+                    </div>
                 </div>
-            </div>
-            <div class="mission-card-footer">
-                <span class="mission-progress-text">${attuale} / ${target}</span>
-                <span class="mission-percent">${percent}%</span>
             </div>
         `;
         grid.appendChild(card);
