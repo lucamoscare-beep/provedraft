@@ -123,6 +123,7 @@ let currentSelectedMatchday = ACTIVE_MATCHDAY;
 
 const CLASSIFICA_PAGE_SIZE = 10;
 let classificaCurrentPage = 1;
+let classificaRichiestaSeq = 0; // ignora risposte vecchie se si cambia giornata in fretta
 let classificaDataCache = {
     giornata: null,
     esistonoVoti: false,
@@ -986,6 +987,21 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
     }
 }
 
+
+// Nomi squadre gia' usati in giornata, dallo snapshot in memoria se presente.
+// Evita di riscaricare tutti gli utenti a ogni salvataggio.
+function nomiSquadreDaCache(giornata) {
+    if (!Array.isArray(allUsersSnapshotCache) || allUsersSnapshotCache.length === 0) return null;
+    const nomi = [];
+    allUsersSnapshotCache.forEach(userEntry => {
+        (userEntry.squadre || []).forEach(sq => {
+            const g = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+            if (g === Number(giornata) && sq.nomeSquadra) nomi.push(sq.nomeSquadra.toLowerCase().trim());
+        });
+    });
+    return nomi;
+}
+
 async function ottieniNomiSquadreGlobaliGiornata(giornata) {
     try {
         const snapshot = await db.collection("utenti").get();
@@ -1693,6 +1709,7 @@ async function apriSchermataClassifica(giornata) {
     misterSelectedMatchday = giornata;
     currentSelectedMatchday = giornata;
     classificaCurrentPage = 1;
+    const richiestaSeq = ++classificaRichiestaSeq;
 
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-classifica");
@@ -1714,8 +1731,26 @@ async function apriSchermataClassifica(giornata) {
     if (paginationEl) paginationEl.style.display = "none";
     tableBody.innerHTML = htmlScheletriTabella(6);
 
+    // Anche la vista Mister deve mostrare gli scheletri: senza questo,
+    // cambiando tab durante il caricamento si vedrebbero i dati vecchi
+    // della giornata precedente come se fossero quelli nuovi.
+    const misterPodiumArea = document.getElementById("mister-podium-area");
+    const misterTableBody = document.getElementById("mister-table-body");
+    const myMisterBox = document.getElementById("my-mister-ranking-box");
+    const misterPaginationEl = document.getElementById("mister-pagination");
+    if (misterPodiumArea) {
+        misterPodiumArea.innerHTML = htmlScheletriPodio();
+        misterPodiumArea.style.display = "";
+    }
+    if (misterTableBody) misterTableBody.innerHTML = htmlScheletriTabella(5);
+    if (myMisterBox) myMisterBox.style.display = "none";
+    if (misterPaginationEl) misterPaginationEl.style.display = "none";
+
     try {
         const snapshot = await db.collection("utenti").get();
+        // Se nel frattempo l'utente ha scelto un'altra giornata, questa
+        // risposta e' vecchia: non deve sovrascrivere quella nuova.
+        if (richiestaSeq !== classificaRichiestaSeq) return;
         let tutteSquadreLega = [];
         allUsersSnapshotCache = [];
 
@@ -1832,9 +1867,17 @@ async function apriSchermataClassifica(giornata) {
         aggiornaIntestazioneClassifica();
 
     } catch (err) {
+        if (richiestaSeq !== classificaRichiestaSeq) return;
         podiumArea.innerHTML = "";
         podiumArea.style.display = "none";
         tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
+        if (misterPodiumArea) {
+            misterPodiumArea.innerHTML = "";
+            misterPodiumArea.style.display = "none";
+        }
+        if (misterTableBody) {
+            misterTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
+        }
     }
 }
 
@@ -3445,7 +3488,8 @@ async function confermaFormazioneDefinitiva() {
 
     mostraOverlayCaricamento("Controllo nome squadra…");
     try {
-        const nomiEsistentiLega = await ottieniNomiSquadreGlobaliGiornata(ACTIVE_MATCHDAY);
+        const nomiEsistentiLega = nomiSquadreDaCache(ACTIVE_MATCHDAY)
+            || await ottieniNomiSquadreGlobaliGiornata(ACTIVE_MATCHDAY);
         if (nomiEsistentiLega.includes(tempNomeSquadra.toLowerCase().trim())) {
             nascondiOverlayCaricamento();
             mostraNotifica("Nome Già In Uso", `❌ Un altro utente ha già registrato una squadra chiamata "<strong>${tempNomeSquadra}</strong>" per la Giornata ${ACTIVE_MATCHDAY}! Scegli un nome differente.`, "error");
@@ -3453,10 +3497,9 @@ async function confermaFormazioneDefinitiva() {
         }
 
         const userDocRef = db.collection("utenti").doc(currentUser.uid);
-        const docSnapshot = await userDocRef.get();
 
-        let squadreEsistenti = [];
-        if (docSnapshot.exists && docSnapshot.data().squadre) squadreEsistenti = docSnapshot.data().squadre;
+        // Squadre gia' in memoria: niente rilettura del documento.
+        let squadreEsistenti = Array.isArray(userSquadre) ? [...userSquadre] : [];
 
         const squadreGiornataCorrente = squadreEsistenti.filter(s => (s.giornata !== undefined ? s.giornata : 8) === ACTIVE_MATCHDAY);
         if (squadreGiornataCorrente.length >= 3) {
@@ -3488,8 +3531,16 @@ async function confermaFormazioneDefinitiva() {
         nascondiOverlayCaricamento();
         mostraNotifica("Formazione Salvata!", `🎉 Squadra "<strong>${tempNomeSquadra}</strong>" convalidata e salvata con successo per la Giornata ${ACTIVE_MATCHDAY}!`, "success");
         document.getElementById("new-team-name-input").value = "";
-        await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
+        // Aggiorna cache e conteggio in locale, ricontrollo in background.
+        const mioEntry = allUsersSnapshotCache.find(u => u.userId === currentUser.uid);
+        if (mioEntry) mioEntry.squadre = userSquadre;
+        const badgeTotale = document.getElementById("total-global-teams-count");
+        if (badgeTotale) {
+            const attuale = parseInt(badgeTotale.innerText, 10);
+            if (!isNaN(attuale)) badgeTotale.innerText = attuale + 1;
+        }
         renderWelcomeScreen();
+        calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
     } catch (err) {
         nascondiOverlayCaricamento();
         mostraNotifica("Errore Salvataggio", "❌ Errore durante il salvataggio: " + err.message, "error");
@@ -3884,6 +3935,7 @@ async function salvaModificheFormazioneCloud() {
         return;
     }
 
+    mostraOverlayCaricamento("Salvataggio modifiche…");
     try {
         userSquadre[editingTeamIndex].moduloSelezionato = moduloSelezionato;
         userSquadre[editingTeamIndex].schierati = JSON.parse(JSON.stringify(schierati));
@@ -3892,6 +3944,7 @@ async function salvaModificheFormazioneCloud() {
 
         await db.collection("utenti").doc(currentUser.uid).update({ squadre: userSquadre });
 
+        nascondiOverlayCaricamento();
         mostraNotifica("Formazione Aggiornata!", "💾 Modifiche alla formazione salvate con successo nel cloud!", "success");
         const selettoreModuloEdit = document.getElementById("edit-modulo-container");
         if (selettoreModuloEdit) selettoreModuloEdit.remove();
@@ -3911,6 +3964,7 @@ async function salvaModificheFormazioneCloud() {
 
         await apriRecapSquadraUtenteCorrente(userSquadre.indexOf(userSquadre.find(s => s.nomeSquadra === tempNomeSquadra && (s.giornata !== undefined ? s.giornata : 8) === giornataSquadra)));
     } catch (err) {
+        nascondiOverlayCaricamento();
         mostraNotifica("Errore Salvataggio", "❌ Errore durante il salvataggio: " + err.message, "error");
     }
 }
