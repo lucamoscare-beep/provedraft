@@ -1695,53 +1695,49 @@ h1, h2, h3, h4 {
 .fanta-trophy-img { height: 24px; width: auto; vertical-align: middle; display: inline-block; }
 .podium-card .fanta-trophy-img { height: 38px; }
 
-/* Podio compatto: 2° - 1° - 3° anche su mobile */
+/* Primi tre in righe eleganti 1°-2°-3°, senza podio */
 .podium-container {
     display: flex;
-    justify-content: center;
-    align-items: flex-end;
+    flex-direction: column;
     gap: 8px;
     margin: 18px 0 16px 0;
-    flex-wrap: nowrap;
 }
 
 .podium-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     background: #0d2138;
     border: 1px solid #23405f;
     border-radius: 14px;
-    padding: 14px 6px 12px;
-    text-align: center;
-    flex: 1 1 0;
-    min-width: 0;
+    padding: 12px 14px;
+    text-align: left;
+    width: 100%;
     position: relative;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
 }
 
 .podium-card.gold {
     border: 2px solid #ffd23f;
-    background: linear-gradient(180deg, #17365c, #0d2138);
-    order: 2;
-    padding-top: 22px;
-    padding-bottom: 20px;
+    background: linear-gradient(90deg, #17365c, #0d2138);
+    order: 1;
 }
-.podium-card.silver { border-color: #8fa9bd; order: 1; padding-top: 18px; padding-bottom: 16px; }
+.podium-card.silver { border-color: #8fa9bd; order: 2; }
 .podium-card.bronze { border-color: #6b4a35; order: 3; opacity: .94; }
 
-.podium-cup { display: block; margin: 0 auto; }
-.podium-card.gold .podium-cup { width: 44px; height: 44px; }
-.podium-card.silver .podium-cup { width: 40px; height: 40px; }
-.podium-card.bronze .podium-cup { width: 30px; height: 30px; }
-.podium-position { font-size: 18px; font-weight: 900; line-height: 1.1; }
+.podium-rank-badge { display: flex; align-items: center; gap: 10px; flex: none; }
+.podium-position { font-size: 26px; font-weight: 900; line-height: 1; min-width: 42px; text-align: center; }
 .podium-card.gold .podium-position { color: #ffd23f; }
 .podium-card.silver .podium-position { color: #eef6fc; }
 .podium-card.bronze .podium-position { color: #b87347; }
-.podium-budget { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-.podium-eye-btn { padding: 5px 12px; font-size: 11px; margin-top: 8px; flex: none; border-radius: 999px; }
-
-@media (min-width: 768px) {
-    .podium-container { gap: 16px; }
-    .podium-card { max-width: 290px; }
-}
+.podium-cup { display: block; flex: none; }
+.podium-card.gold .podium-cup { width: 34px; height: 34px; }
+.podium-card.silver .podium-cup { width: 30px; height: 30px; }
+.podium-card.bronze .podium-cup { width: 27px; height: 27px; }
+.podium-main { flex: 1 1 auto; min-width: 0; }
+.podium-side { flex: none; text-align: right; }
+.podium-budget { font-size: 11px; color: var(--text-muted); }
+.podium-eye-btn { padding: 5px 12px; font-size: 11px; margin-top: 6px; flex: none; border-radius: 999px; }
 
 /* BOX SQUADRE DELL'ALLENATORE IN CLASSIFICA */
 .my-ranking-box {
@@ -2083,10 +2079,10 @@ h1, h2, h3, h4 {
     cursor: not-allowed;
 }
 
-.podium-rank-badge { position: static; transform: none; pointer-events: none; }
-.podium-team-name { font-size: 15px; font-weight: 800; color: #fff; margin-top: 6px; line-height: 1.25; min-height: 38px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
-.podium-user-name { font-size: 12px; color: var(--accent-blue); font-weight: 700; margin-bottom: 6px; cursor: pointer; text-decoration: underline; line-height: 1.25; overflow-wrap: anywhere; }
-.podium-score { font-size: 22px; font-weight: 900; color: var(--accent-neon-green); }
+/* .podium-rank-badge definito sopra, in linea nella riga */
+.podium-team-name { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.25; overflow-wrap: anywhere; }
+.podium-user-name { font-size: 12px; color: var(--accent-blue); font-weight: 700; cursor: pointer; text-decoration: underline; line-height: 1.25; overflow-wrap: anywhere; }
+.podium-score { font-size: 19px; font-weight: 900; color: var(--accent-neon-green); white-space: nowrap; }
 .podium-tie-subtext { font-size: 11px; color: var(--accent-gold); font-weight: 700; margin-top: 6px; background: rgba(251, 191, 36, 0.1); padding: 4px 8px; border-radius: 6px; }
 
 .classifica-table tr.current-user-row { background: rgba(16, 185, 129, 0.12) !important; border-left: 3px solid var(--accent-neon-green); }

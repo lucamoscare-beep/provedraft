@@ -1266,7 +1266,7 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
         } else {
             podiumArea.style.display = "";
             const topTre = righeConRango.slice(0, 3);
-            const ordinePodio = [2, 1, 3];
+            const ordinePodio = [1, 2, 3];
 
             ordinePodio.forEach(targetRank => {
                 const misterItem = topTre[targetRank - 1];
@@ -1281,17 +1281,19 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
                 const card = document.createElement("div");
                 card.className = `podium-card ${classes[targetRank]}`;
                 card.innerHTML = `
-                    <div class="podium-rank-badge">${getPodiumCupSvg(targetRank)}<div class="podium-position">${targetRank}°</div></div>
-                    <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">${misterItem.username}</div>
-                    <div style="font-size:11px; color:var(--accent-blue); font-weight:700; margin-bottom:4px;">
-                        <i class="fa-solid fa-shield-halved"></i> ${misterItem.numeroSquadre} ${misterItem.numeroSquadre === 1 ? "squadra" : "squadre"}
+                    <div class="podium-rank-badge"><div class="podium-position">${targetRank}°</div>${getPodiumCupSvg(targetRank)}</div>
+                    <div class="podium-main">
+                        <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">${misterItem.username}</div>
+                        <div class="podium-user-name"><i class="fa-solid fa-shield-halved"></i> ${misterItem.numeroSquadre} ${misterItem.numeroSquadre === 1 ? "squadra" : "squadre"}</div>
+                        ${subtextHtml}
                     </div>
-                    <div class="podium-budget">Crediti residui: ${misterItem.budgetResiduo} cr</div>
-                    <div class="podium-score">${misterItem.punteggio} pt</div>
-                    ${subtextHtml}
-                    <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary podium-eye-btn" title="Vedi Profilo Mister" aria-label="Vedi Profilo Mister">
-                        <i class="fa-solid fa-user"></i>
-                    </button>
+                    <div class="podium-side">
+                        <div class="podium-score">${misterItem.punteggio} pt</div>
+                        <div class="podium-budget">Crediti residui: ${misterItem.budgetResiduo} cr</div>
+                        <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary podium-eye-btn" title="Vedi Profilo Mister" aria-label="Vedi Profilo Mister">
+                            <i class="fa-solid fa-user"></i>
+                        </button>
+                    </div>
                 `;
                 podiumArea.appendChild(card);
             });
@@ -1545,7 +1547,7 @@ async function apriSchermataClassifica(giornata) {
                 if (gruppiPodio[item.rank]) gruppiPodio[item.rank].push(item);
             });
 
-            [2, 1, 3].forEach(targetRank => {
+            [1, 2, 3].forEach(targetRank => {
                 const listaGruppo = gruppiPodio[targetRank];
                 if (listaGruppo && listaGruppo.length > 0) {
                     const classes = { 1: "gold", 2: "silver", 3: "bronze" };
@@ -1562,15 +1564,19 @@ async function apriSchermataClassifica(giornata) {
                     const card = document.createElement("div");
                     card.className = `podium-card ${classes[targetRank]}`;
                     card.innerHTML = `
-                        <div class="podium-rank-badge">${getPodiumCupSvg(targetRank)}<div class="podium-position">${targetRank}°</div></div>
-                        <div class="podium-team-name">${leaderCard.nomeSquadra}</div>
-                        <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')">${leaderCard.username}</div>
-                        <div class="podium-budget">Budget: ${leaderCard.budgetResiduo} cr</div>
-                        <div class="podium-score">${leaderCard.punteggio} pt</div>
-                        ${subtextHtml}
-                        <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary podium-eye-btn" title="Vedi Formazione" aria-label="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
+                        <div class="podium-rank-badge"><div class="podium-position">${targetRank}°</div>${getPodiumCupSvg(targetRank)}</div>
+                        <div class="podium-main">
+                            <div class="podium-team-name">${leaderCard.nomeSquadra}</div>
+                            <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')">${leaderCard.username}</div>
+                            ${subtextHtml}
+                        </div>
+                        <div class="podium-side">
+                            <div class="podium-score">${leaderCard.punteggio} pt</div>
+                            <div class="podium-budget">Budget: ${leaderCard.budgetResiduo} cr</div>
+                            <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary podium-eye-btn" title="Vedi Formazione" aria-label="Vedi Formazione">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
                     `;
                     podiumArea.appendChild(card);
                 }
