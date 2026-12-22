@@ -1177,13 +1177,13 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
     if (mode === "generale") {
         if (misterScrollBox) misterScrollBox.style.display = "none";
         if (regolaTextEl) {
-            regolaTextEl.innerHTML = `<strong>Classifica Generale Mister:</strong> Somma totale dei punti ottenuti da tutte le squadre schierate in stagione. A parità di punteggio prevale il <strong>Credito Residuo Cumulativo</strong> più alto.`;
+            regolaTextEl.innerHTML = `<strong>Classifica Generale Mister:</strong> Somma totale dei punti ottenuti da tutte le squadre schierate in stagione. A parità di punteggio viene prima chi ha schierato <strong>meno squadre</strong>, perché ha ottenuto una media punti per squadra più alta.`;
         }
         if (listTitleEl) listTitleEl.innerText = "Graduatoria Generale Mister";
     } else {
         renderMisterMatchdayPills(giornata);
         if (regolaTextEl) {
-            regolaTextEl.innerHTML = `<strong>Classifica Mister (Giornata ${giornata}):</strong> Somma dei punti delle squadre schierate dal mister nella Giornata ${giornata}. A parità di punteggio prevale il <strong>Credito Residuo</strong> più alto.`;
+            regolaTextEl.innerHTML = `<strong>Classifica Mister (Giornata ${giornata}):</strong> Somma dei punti delle squadre schierate dal mister nella Giornata ${giornata}. A parità di punteggio viene prima chi ha schierato <strong>meno squadre</strong>, perché ha ottenuto una media punti per squadra più alta.`;
         }
         if (listTitleEl) listTitleEl.innerText = `Mister iscritti – Giornata n°${giornata}`;
     }
@@ -1200,13 +1200,10 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
         if (squadreFiltrate.length === 0) return;
 
         let puntiTotali = 0;
-        let creditiResiduiTotali = 0;
         let haVoti = false;
         let migliorPunteggioSq = 0;
 
         squadreFiltrate.forEach(sq => {
-            const cred = sq.budget !== undefined && sq.budget !== null ? Number(sq.budget) : 0;
-            creditiResiduiTotali += cred;
             if (sq.punteggioTotale !== null && sq.punteggioTotale !== undefined) {
                 const pts = Number(sq.punteggioTotale) || 0;
                 puntiTotali += pts;
@@ -1223,7 +1220,6 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
             photoURL: photoURL || null,
             punteggio: haVoti ? puntiTotali : null,
             punteggioNum: puntiTotali,
-            budgetResiduo: creditiResiduiTotali,
             numeroSquadre: squadreFiltrate.length,
             migliorPunteggioSq
         });
@@ -1237,11 +1233,14 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
             const pA = a.punteggio !== null ? a.punteggio : -1;
             const pB = b.punteggio !== null ? b.punteggio : -1;
             if (pB !== pA) return pB - pA;
-            if (b.budgetResiduo !== a.budgetResiduo) return b.budgetResiduo - a.budgetResiduo;
-            return b.numeroSquadre - a.numeroSquadre;
+            // A parità di punti viene prima chi ha schierato meno squadre:
+            // a parità di totale significa più punti per squadra.
+            if (a.numeroSquadre !== b.numeroSquadre) return a.numeroSquadre - b.numeroSquadre;
+            if (b.migliorPunteggioSq !== a.migliorPunteggioSq) return b.migliorPunteggioSq - a.migliorPunteggioSq;
+            return String(a.username || "").localeCompare(String(b.username || ""));
         });
     } else {
-        listaMister.sort((a, b) => b.numeroSquadre - a.numeroSquadre || b.budgetResiduo - a.budgetResiduo);
+        listaMister.sort((a, b) => a.numeroSquadre - b.numeroSquadre || String(a.username || "").localeCompare(String(b.username || "")));
     }
 
     const righeConRango = listaMister.map((m, idx) => ({
@@ -1289,7 +1288,6 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
                     </div>
                     <div class="podium-side">
                         <div class="podium-score">${misterItem.punteggio} pt</div>
-                        <div class="podium-budget">Crediti residui: ${misterItem.budgetResiduo} cr</div>
                         <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary podium-eye-btn" title="Vedi Profilo Mister" aria-label="Vedi Profilo Mister">
                             <i class="fa-solid fa-user"></i>
                         </button>
@@ -1327,8 +1325,8 @@ function renderBoxMisterLoggato(righe, esistonoVoti) {
 
     const fascia = getFasciaClassifica(mioProfilo.rank, righe.length, esistonoVoti);
     const scoreLabel = esistonoVoti && mioProfilo.punteggio !== null
-        ? `<strong>${mioProfilo.punteggio} pt</strong> &bull; ${mioProfilo.budgetResiduo} cr &bull; ${mioProfilo.numeroSquadre} ${mioProfilo.numeroSquadre === 1 ? "squadra" : "squadre"}`
-        : `In attesa voti &bull; ${mioProfilo.budgetResiduo} cr &bull; ${mioProfilo.numeroSquadre} ${mioProfilo.numeroSquadre === 1 ? "squadra" : "squadre"}`;
+        ? `<strong>${mioProfilo.punteggio} pt</strong> &bull; ${mioProfilo.numeroSquadre} ${mioProfilo.numeroSquadre === 1 ? "squadra" : "squadre"}`
+        : `In attesa voti &bull; ${mioProfilo.numeroSquadre} ${mioProfilo.numeroSquadre === 1 ? "squadra" : "squadre"}`;
 
     content.innerHTML = `
         <div class="my-ranking-team-card">
@@ -1364,7 +1362,7 @@ function renderPaginaMister(page = 1) {
         const msg = mode === "generale"
             ? "Nessun mister con squadre registrate nella stagione."
             : `Nessun mister iscritto per la giornata n°${giornata}.`;
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">${msg}</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">${msg}</td></tr>`;
         paginationEl.style.display = "none";
         if (pageInfo) pageInfo.innerText = "";
         return;
@@ -1404,7 +1402,6 @@ function renderPaginaMister(page = 1) {
                 <div class="marquee-container"><span class="marquee-text">${item.username}</span></div>
             </td>
             ${ptsHtml}
-            <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
             <td class="cell-squadre-cnt" style="text-align:center; color:var(--accent-blue); font-weight:800;">${item.numeroSquadre}</td>
             <td class="cell-eye">
                 <button onclick="apriProfiloUtente('${item.userId}')" class="btn-action-primary btn-classifica-eye" title="Vedi Profilo Mister">

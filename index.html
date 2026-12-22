@@ -590,7 +590,7 @@
 
         <div id="mister-regola-parita-box" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-blue); display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
-            <span id="mister-regola-text"><strong>Classifica Mister:</strong> Somma dei punti totalizzati da tutte le squadre schierate da ciascun allenatore. A parità di punteggio prevale il <strong>Credito Residuo Totale</strong> più alto.</span>
+            <span id="mister-regola-text"><strong>Classifica Mister:</strong> Somma dei punti totalizzati da tutte le squadre schierate da ciascun allenatore. A parità di punteggio viene prima chi ha schierato <strong>meno squadre</strong>, perché ha ottenuto una media punti per squadra più alta.</span>
         </div>
 
         <div id="mister-podium-area" class="podium-container"></div>
@@ -618,13 +618,12 @@
                         <th class="col-pos" style="text-align:center;">Pos.</th>
                         <th class="col-user">Mister</th>
                         <th class="col-pts" style="text-align:center;">Punti</th>
-                        <th class="col-cred" style="text-align:center;">Crediti</th>
                         <th class="col-squadre-cnt" style="text-align:center;">Sq.</th>
                         <th class="col-eye" style="text-align:right;" aria-label="Profilo Mister"></th>
                     </tr>
                 </thead>
                 <tbody id="mister-table-body">
-                    <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Caricamento classifica mister...</td></tr>
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Caricamento classifica mister...</td></tr>
                 </tbody>
             </table>
         </div>
