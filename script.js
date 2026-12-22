@@ -300,34 +300,48 @@ function updateHomeNewMissionButton(uData) {
 // La modale voti/podio viene accodata prima di quella missioni.
 let codaModali = [];
 let modaleInCorso = false;
+let tipoModaleInCorso = null;
+// In pausa quando l'utente lascia la homepage dalla modale voti
+// ("Vai alla classifica"): la modale successiva aspetta il ritorno in homepage.
+let codaModaliInPausa = false;
 
 function accodaModale(tipo, mostraFn) {
+    if (tipo === tipoModaleInCorso) return;
     if (codaModali.some(m => m.tipo === tipo)) return;
     codaModali.push({ tipo, mostraFn });
     processaCodaModali();
 }
 
 function processaCodaModali() {
-    if (modaleInCorso || codaModali.length === 0) return;
+    if (modaleInCorso || codaModaliInPausa || codaModali.length === 0) return;
     const prossima = codaModali.shift();
     modaleInCorso = true;
+    tipoModaleInCorso = prossima.tipo;
     prossima.mostraFn();
 }
 
 function rilasciaCodaModali() {
     modaleInCorso = false;
+    tipoModaleInCorso = null;
     setTimeout(processaCodaModali, 250);
 }
 
 const STORAGE_KEY_MODALE_VOTI_VISTA = "1di5_modale_voti_vista_giornata";
 let modaleVotiGiornataCorrente = null;
+let modaleVotiUidCorrente = null;
+
+// Chiave per account: sullo stesso telefono/browser ogni utente
+// deve vedere la propria modale una volta per giornata.
+function chiaveModaleVotiVista(uid) {
+    return STORAGE_KEY_MODALE_VOTI_VISTA + "_" + (uid || "anon");
+}
 
 function verificaModaleVoti() {
     if (!currentUser || !isVotiOkAvailable) return;
     const giornata = getUltimaGiornataConVoti();
 
     let vista = 0;
-    try { vista = Number(localStorage.getItem(STORAGE_KEY_MODALE_VOTI_VISTA)) || 0; } catch (e) {}
+    try { vista = Number(localStorage.getItem(chiaveModaleVotiVista(currentUser.uid))) || 0; } catch (e) {}
     if (vista >= giornata) return;
 
     // Serve lo snapshot di tutti gli utenti per calcolare le posizioni.
@@ -364,8 +378,39 @@ function verificaModaleVoti() {
     accodaModale("voti", () => mostraModaleVoti(giornata, migliore, altreSulPodio));
 }
 
+
+function generaEffettoPodio(rank) {
+    const fx = document.getElementById("votes-modal-fx");
+    if (!fx) return;
+    fx.innerHTML = "";
+    if (rank === 1) {
+        const colori = ["#ffd23f", "#4ade80", "#38bdf8", "#f472b6", "#a78bfa", "#ffffff"];
+        for (let i = 0; i < 70; i++) {
+            const pezzo = document.createElement("i");
+            pezzo.className = "confetti-piece";
+            pezzo.style.left = (Math.random() * 100) + "%";
+            pezzo.style.background = colori[i % colori.length];
+            pezzo.style.animationDelay = (Math.random() * 0.9) + "s";
+            pezzo.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+            fx.appendChild(pezzo);
+        }
+    } else if (rank === 2 || rank === 3) {
+        for (let i = 0; i < 28; i++) {
+            const stella = document.createElement("i");
+            stella.className = "spark-star";
+            stella.textContent = "✦";
+            stella.style.left = (4 + Math.random() * 92) + "%";
+            stella.style.top = (4 + Math.random() * 88) + "%";
+            stella.style.fontSize = (10 + Math.random() * 16) + "px";
+            stella.style.animationDelay = (Math.random() * 0.8) + "s";
+            fx.appendChild(stella);
+        }
+    }
+}
+
 function mostraModaleVoti(giornata, migliore, altreSulPodio) {
     modaleVotiGiornataCorrente = giornata;
+    modaleVotiUidCorrente = currentUser ? currentUser.uid : null;
     const modal = document.getElementById("votes-modal");
     const card = document.getElementById("votes-modal-card");
     const icon = document.getElementById("votes-modal-icon");
@@ -386,12 +431,13 @@ function mostraModaleVoti(giornata, migliore, altreSulPodio) {
         title.textContent = `Voti giornata ${giornata} disponibili!`;
         text.textContent = "Scopri come si sono classificate le tue squadre.";
     }
+    generaEffettoPodio(migliore && migliore.rank <= 3 ? migliore.rank : 0);
     modal.style.display = "flex";
 }
 
 function segnaModaleVotiComeVista() {
     if (modaleVotiGiornataCorrente === null) return;
-    try { localStorage.setItem(STORAGE_KEY_MODALE_VOTI_VISTA, String(modaleVotiGiornataCorrente)); } catch (e) {}
+    try { localStorage.setItem(chiaveModaleVotiVista(modaleVotiUidCorrente), String(modaleVotiGiornataCorrente)); } catch (e) {}
 }
 
 function chiudiModaleVoti() {
@@ -403,6 +449,9 @@ function chiudiModaleVoti() {
 
 function vaiAllaClassificaDaModale() {
     const giornata = modaleVotiGiornataCorrente;
+    // La modale missione in coda non deve comparire sopra la classifica:
+    // aspetta che l'utente torni in homepage.
+    codaModaliInPausa = true;
     chiudiModaleVoti();
     apriSchermataClassifica(giornata);
 }
@@ -1026,8 +1075,10 @@ function renderWelcomeScreen() {
     }
 
     updateHomeStatusBannerState();
+    codaModaliInPausa = false;
     verificaModaleVoti();
     updateHomeNewMissionButton();
+    processaCodaModali();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
     const container = document.getElementById("created-teams-container");

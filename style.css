@@ -3588,6 +3588,36 @@ h1, h2, h3, h4 {
 .votes-modal-card.bronze .new-mission-modal-go { background: linear-gradient(135deg, #e08a4c, #b87347); color: #ffffff; }
 .votes-modal-card.green .new-mission-modal-go { background: linear-gradient(135deg, #22c55e, #15803d); color: #ffffff; }
 
+
+/* Effetti esultanza modale podio */
+.votes-modal-card { position: relative; overflow: hidden; }
+.votes-modal-card > *:not(.votes-modal-fx) { position: relative; z-index: 2; }
+.votes-modal-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.votes-modal-fx .confetti-piece {
+    position: absolute;
+    top: -16px;
+    width: 8px;
+    height: 13px;
+    border-radius: 2px;
+    animation: votesConfettiFall 2.6s ease-in forwards;
+}
+@keyframes votesConfettiFall {
+    to { transform: translateY(460px) rotate(620deg); opacity: 0.12; }
+}
+.votes-modal-fx .spark-star {
+    position: absolute;
+    animation: votesSparkTwinkle 1.2s ease-in-out infinite alternate;
+}
+.votes-modal-card.silver .spark-star { color: #eef6fc; }
+.votes-modal-card.bronze .spark-star { color: #f0b27a; }
+@keyframes votesSparkTwinkle {
+    from { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+    to { opacity: 1; transform: scale(1.25) rotate(25deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .votes-modal-fx { display: none; }
+}
+
 /* LOGHI 1DI5 */
 .header-logo-img {
     height: 40px;
