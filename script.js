@@ -4782,13 +4782,15 @@ async function adminForzaStatoMercato(apri) {
 // TOUR GUIDATO PRIMA APERTURA
 const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto";
 const TAPPE_TOUR = [
-    { sel: "#new-team-creation-area", titolo: "Qui inizia tutto", testo: "Tocca INIZIA DRAFT per creare la tua squadra della giornata. Hai 3 gettoni, quindi puoi fare fino a 3 squadre." },
-    { sel: "#nav-footer-allenati", titolo: "Prima prova gratis", testo: "Con Allenati fai un draft di prova senza usare i gettoni: perfetto per capire il gioco." },
-    { sel: "#nav-footer-missioni", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
+    { sel: "#new-team-creation-area", titolo: "Qui inizia tutto", testo: "Scrivi il nome della squadra e tocca INIZIA DRAFT. Hai 3 gettoni, quindi puoi fare fino a 3 squadre per giornata." },
+    { sel: "#players", azione: "allenati", titolo: "Scegli 1 carta su 5", testo: "A ogni scelta ti vengono proposte 5 carte: tocca il giocatore che vuoi. Nome, squadra, ruolo, prossima partita e costo in crediti sono sulla carta." },
+    { sel: ".skip-bar", titolo: "Le stelline skip", testo: "Se il lotto di 5 non ti convince, scartalo con una stellina: ne hai 3 per draft e ricevi 5 carte nuove." },
+    { sel: "#budget-card-row", titolo: "Budget e ruoli", testo: "Hai 800 crediti per 24 giocatori: 3 portieri, 7 difensori, 8 centrocampisti, 6 attaccanti. I box colorati contano quanti ne hai scelti." },
+    { sel: "#nav-footer-missioni", azione: "home", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
     { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
     { sel: "#nav-footer-statistiche", titolo: "Le tue statistiche", testo: "Podio, punti, giocatore piu' scelto e le missioni che hai completato." },
     { sel: "#nav-footer-regolamento", titolo: "Regole sempre a portata", testo: "Nel Regolamento trovi tutto: crediti, stelline skip, tiebreak e questo tour da rivedere." },
-    { sel: "#nav-footer-home", titolo: "Pronto a giocare?", testo: "Torna in Home e tocca INIZIA DRAFT: scegli 1 carta su 5, 24 giocatori, 800 crediti. Buon draft, Mister!" }
+    { sel: "#nav-footer-home", titolo: "Pronto a giocare?", testo: "Torna in Home e tocca INIZIA DRAFT. Buon draft, Mister!" }
 ];
 let tappaTourCorrente = 0;
 
@@ -4812,6 +4814,11 @@ function avviaTourGuidato(forzato) {
 function mostraTappaTour() {
     const tappa = TAPPE_TOUR[tappaTourCorrente];
     if (!tappa) { chiudiTourGuidato(); return; }
+    if (tappa.azione === "allenati" && !isTestMode) {
+        avviaTestDraft();
+    } else if (tappa.azione === "home" && isTestMode) {
+        tornaAllaHome();
+    }
     const el = document.querySelector(tappa.sel);
     const spot = document.getElementById("tour-spotlight");
     const label = document.getElementById("tour-step-label");
@@ -4862,6 +4869,7 @@ function tourIndietro() {
 }
 
 function chiudiTourGuidato() {
+    if (isTestMode) tornaAllaHome();
     const overlay = document.getElementById("tour-overlay");
     if (overlay) overlay.style.display = "none";
     try { localStorage.setItem(STORAGE_KEY_TOUR_VISTO, "1"); } catch (e) {}
