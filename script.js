@@ -1238,6 +1238,7 @@ function renderWelcomeScreen() {
     verificaModaleVoti();
     updateHomeNewMissionButton();
     aggiornaPalliniNav(ultimiDatiUtenteMissioni);
+    avviaTourGuidato(false);
     processaCodaModali();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
@@ -4778,3 +4779,79 @@ async function adminForzaStatoMercato(apri) {
         mostraNotifica("Errore Override", "❌ Impossibile aggiornare lo stato del mercato: " + err.message, "error");
     }
 }
+// TOUR GUIDATO PRIMA APERTURA
+const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto";
+const TAPPE_TOUR = [
+    { sel: ".hero-draft-btn", titolo: "Qui inizia tutto", testo: "Tocca INIZIA DRAFT per creare la tua squadra della giornata. Hai 3 gettoni, quindi puoi fare fino a 3 squadre." },
+    { sel: "#nav-footer-allenati", titolo: "Prima prova gratis", testo: "Con Allenati fai un draft di prova senza usare i gettoni: perfetto per capire il gioco." },
+    { sel: "#nav-footer-missioni", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
+    { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
+    { sel: "#nav-footer-statistiche", titolo: "Le tue statistiche", testo: "Podio, punti, giocatore piu' scelto e le missioni che hai completato." },
+    { sel: "#nav-footer-regolamento", titolo: "Regole sempre a portata", testo: "Nel Regolamento trovi tutto: crediti, stelline skip, tiebreak e questo tour da rivedere." },
+    { sel: "#nav-footer-home", titolo: "Pronto a giocare?", testo: "Torna in Home e tocca INIZIA DRAFT: scegli 1 carta su 5, 24 giocatori, 800 crediti. Buon draft, Mister!" }
+];
+let tappaTourCorrente = 0;
+
+function avviaTourGuidato(forzato) {
+    if (!forzato) {
+        try { if (localStorage.getItem(STORAGE_KEY_TOUR_VISTO)) return; } catch (e) {}
+    }
+    tornaAllaHome();
+    tappaTourCorrente = 0;
+    const overlay = document.getElementById("tour-overlay");
+    if (overlay) overlay.style.display = "block";
+    setTimeout(mostraTappaTour, 350);
+}
+
+function mostraTappaTour() {
+    const tappa = TAPPE_TOUR[tappaTourCorrente];
+    if (!tappa) { chiudiTourGuidato(); return; }
+    const el = document.querySelector(tappa.sel);
+    const spot = document.getElementById("tour-spotlight");
+    const label = document.getElementById("tour-step-label");
+    const title = document.getElementById("tour-title");
+    const text = document.getElementById("tour-text");
+    const back = document.getElementById("tour-back");
+    const next = document.getElementById("tour-next");
+    if (label) label.textContent = `TOUR · TAPPA ${tappaTourCorrente + 1} DI ${TAPPE_TOUR.length}`;
+    if (title) title.textContent = tappa.titolo;
+    if (text) text.textContent = tappa.testo;
+    if (back) back.style.visibility = tappaTourCorrente === 0 ? "hidden" : "visible";
+    if (next) next.textContent = tappaTourCorrente === TAPPE_TOUR.length - 1 ? "Inizia a giocare!" : "Avanti →";
+    if (el && spot) {
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+        setTimeout(() => {
+            const r = el.getBoundingClientRect();
+            spot.style.display = "block";
+            spot.style.left = (r.left - 6) + "px";
+            spot.style.top = (r.top - 6) + "px";
+            spot.style.width = (r.width + 12) + "px";
+            spot.style.height = (r.height + 12) + "px";
+        }, 320);
+    } else if (spot) {
+        spot.style.display = "none";
+    }
+}
+
+function tourAvanti() {
+    if (tappaTourCorrente >= TAPPE_TOUR.length - 1) { chiudiTourGuidato(); return; }
+    tappaTourCorrente++;
+    mostraTappaTour();
+}
+
+function tourIndietro() {
+    if (tappaTourCorrente <= 0) return;
+    tappaTourCorrente--;
+    mostraTappaTour();
+}
+
+function chiudiTourGuidato() {
+    const overlay = document.getElementById("tour-overlay");
+    if (overlay) overlay.style.display = "none";
+    try { localStorage.setItem(STORAGE_KEY_TOUR_VISTO, "1"); } catch (e) {}
+}
+
+window.addEventListener("resize", () => {
+    const overlay = document.getElementById("tour-overlay");
+    if (overlay && overlay.style.display !== "none") mostraTappaTour();
+});

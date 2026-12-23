@@ -4723,3 +4723,81 @@ h1, h2, h3, h4 {
     border-color: rgba(74, 222, 128, 0.65) !important;
     box-shadow: 0 0 34px rgba(74, 222, 128, 0.35);
 }
+
+/* Tour guidato */
+#tour-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 18, 0.72);
+    z-index: 5000;
+}
+#tour-spotlight {
+    position: fixed;
+    border-radius: 16px;
+    box-shadow: 0 0 0 3px #ffd23f, 0 0 26px rgba(255, 210, 63, 0.75), 0 0 0 9999px rgba(2, 6, 18, 0.72);
+    pointer-events: none;
+    transition: all 0.35s ease;
+    z-index: 5001;
+}
+#tour-bubble {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 118px;
+    max-width: 460px;
+    margin: 0 auto;
+    background: #0f2040;
+    border: 1.5px solid rgba(255, 210, 63, 0.65);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
+    z-index: 5002;
+    color: #ffffff;
+    overflow: hidden;
+}
+#tour-bubble::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+}
+#tour-step-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: #ffd23f;
+}
+#tour-title { margin: 6px 0; font-size: 19px; }
+#tour-text { margin: 0; color: #cbd5e1; font-size: 13.5px; line-height: 1.45; }
+.tour-actions { display: flex; gap: 9px; margin-top: 15px; position: relative; z-index: 1; }
+.tour-actions button {
+    flex: 1;
+    border-radius: 12px;
+    padding: 13px;
+    min-height: 48px;
+    font-weight: 900;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    cursor: pointer;
+}
+.tour-actions .tour-go {
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #231a02;
+    border: none;
+}
+#tour-skip {
+    display: block;
+    margin: 11px auto 0;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+}

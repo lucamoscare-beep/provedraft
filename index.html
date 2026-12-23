@@ -828,9 +828,14 @@
             </h2>
             <span style="font-size:11px; color:var(--text-muted);">Meccaniche di gioco, calcolo voti, classifiche e note legali</span>
         </div>
-        <button onclick="tornaAllaHome()" class="btn-action-primary" style="flex:none; padding:9px 14px; font-size:12px;">
-            <i class="fa-solid fa-house"></i> Torna alla Home
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="avviaTourGuidato(true)" class="btn-action-primary" style="flex:none; padding:9px 14px; font-size:12px; background:linear-gradient(135deg,#fbbf24,#d97706); color:#231a02;">
+                <i class="fa-solid fa-route"></i> Rivedi il tour
+            </button>
+            <button onclick="tornaAllaHome()" class="btn-action-primary" style="flex:none; padding:9px 14px; font-size:12px;">
+                <i class="fa-solid fa-house"></i> Torna alla Home
+            </button>
+        </div>
     </div>
 
     <div class="regolamento-sections-list">
@@ -1087,6 +1092,22 @@
                 <i class="fa-solid fa-check"></i> Sì
             </button>
         </div>
+    </div>
+</div>
+
+
+<!-- TOUR GUIDATO PRIMA APERTURA -->
+<div id="tour-overlay" style="display:none;" aria-live="polite">
+    <div id="tour-spotlight"></div>
+    <div id="tour-bubble">
+        <div id="tour-step-label">TOUR · TAPPA 1 DI 7</div>
+        <h3 id="tour-title"></h3>
+        <p id="tour-text"></p>
+        <div class="tour-actions">
+            <button type="button" id="tour-back" onclick="tourIndietro()">Indietro</button>
+            <button type="button" id="tour-next" class="tour-go" onclick="tourAvanti()">Avanti →</button>
+        </div>
+        <button type="button" id="tour-skip" onclick="chiudiTourGuidato()">Salta il tour</button>
     </div>
 </div>
 
