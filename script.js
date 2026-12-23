@@ -4782,7 +4782,7 @@ async function adminForzaStatoMercato(apri) {
 // TOUR GUIDATO PRIMA APERTURA
 const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto";
 const TAPPE_TOUR = [
-    { sel: ".hero-draft-btn", titolo: "Qui inizia tutto", testo: "Tocca INIZIA DRAFT per creare la tua squadra della giornata. Hai 3 gettoni, quindi puoi fare fino a 3 squadre." },
+    { sel: "#new-team-creation-area", titolo: "Qui inizia tutto", testo: "Tocca INIZIA DRAFT per creare la tua squadra della giornata. Hai 3 gettoni, quindi puoi fare fino a 3 squadre." },
     { sel: "#nav-footer-allenati", titolo: "Prima prova gratis", testo: "Con Allenati fai un draft di prova senza usare i gettoni: perfetto per capire il gioco." },
     { sel: "#nav-footer-missioni", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
     { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
