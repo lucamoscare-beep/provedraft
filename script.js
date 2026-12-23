@@ -4814,9 +4814,11 @@ function avviaTourGuidato(forzato) {
 function mostraTappaTour() {
     const tappa = TAPPE_TOUR[tappaTourCorrente];
     if (!tappa) { chiudiTourGuidato(); return; }
-    if (tappa.azione === "allenati" && !isTestMode) {
+    const serveAllenati = tappa.azione === "allenati" ||
+        (tappaTourCorrente > 1 && tappaTourCorrente < 4);
+    if (serveAllenati && !isTestMode) {
         avviaTestDraft();
-    } else if (tappa.azione === "home" && isTestMode) {
+    } else if (!serveAllenati && isTestMode) {
         tornaAllaHome();
     }
     const el = document.querySelector(tappa.sel);
@@ -4831,6 +4833,7 @@ function mostraTappaTour() {
     if (text) text.textContent = tappa.testo;
     if (back) back.style.visibility = tappaTourCorrente === 0 ? "hidden" : "visible";
     if (next) next.textContent = tappaTourCorrente === TAPPE_TOUR.length - 1 ? "Inizia a giocare!" : "Avanti →";
+    if (spot) spot.style.display = "none";
     if (el && spot) {
         el.scrollIntoView({ block: "center", behavior: "smooth" });
         setTimeout(() => {
@@ -4842,12 +4845,17 @@ function mostraTappaTour() {
             spot.style.height = (r.height + 12) + "px";
             const bubble = document.getElementById("tour-bubble");
             if (bubble) {
-                if (r.top > window.innerHeight * 0.42) {
-                    bubble.style.top = "16px";
+                const bubbleH = bubble.offsetHeight || 220;
+                if (r.top - bubbleH - 24 > 8) {
+                    // Spazio sopra l'elemento: fumetto sopra, senza coprirlo.
+                    bubble.style.top = Math.max(8, r.top - bubbleH - 24) + "px";
+                    bubble.style.bottom = "auto";
+                } else if (r.bottom + bubbleH + 24 < window.innerHeight) {
+                    bubble.style.top = (r.bottom + 18) + "px";
                     bubble.style.bottom = "auto";
                 } else {
-                    bubble.style.top = "auto";
-                    bubble.style.bottom = "118px";
+                    bubble.style.top = "8px";
+                    bubble.style.bottom = "auto";
                 }
             }
         }, 320);
