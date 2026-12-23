@@ -178,15 +178,15 @@ function getSkipBarHtml() {
             <div class="skip-txt">
                 <span id="draft-skip-label">${hasSkips ? "Scarta i 5 giocatori attuali" : "Skip esauriti"}</span>
             </div>
-            <button type="button" id="btn-draft-skip" class="skip-btn" onclick="usaSkipDraft()" title="${hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti"}" ${hasSkips ? "" : "disabled"}><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" id="btn-draft-skip" class="skip-btn" onclick="usaSkipDraft()" title="${hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti"}" ${hasSkips ? "" : "disabled"}><i class="fa-solid fa-arrows-rotate"></i></button>
         </div>
     `;
 }
 
 function getDraftControlsBarHtml(isAllenamento = false) {
     const resetLabel = isAllenamento
-        ? "RESET ALLENAMENTO: ricomincia da capo"
-        : "RESET DRAFT: ricomincia da capo";
+        ? "Reset completo allenamento"
+        : "Reset completo del draft";
 
     return `
         <div id="draft-bottom-actions" style="margin-top:14px;">
