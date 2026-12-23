@@ -4674,3 +4674,20 @@ h1, h2, h3, h4 {
 @media (min-width: 600px) {
     #main-app .player-card .player-match-badge { font-size: 12px; }
 }
+
+/* Squadra su una riga, crediti piu' piccoli, contorno carta minimo */
+#main-app .player-team {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: clamp(7.5px, 2.3vw, 10px);
+    letter-spacing: 0;
+}
+#main-app .valore-badge-draft { font-size: 13px; }
+#main-app .player-card { padding: 7px 1px 8px; }
+#main-app .player-card::before { inset: 1px; }
+#main-app .player-card::after { inset: 1px; }
+@media (min-width: 600px) {
+    #main-app .player-team { font-size: 11px; }
+    #main-app .valore-badge-draft { font-size: 15px; }
+}
