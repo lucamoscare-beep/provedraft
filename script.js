@@ -176,10 +176,9 @@ function getSkipBarHtml() {
         <div class="skip-bar ${hasSkips ? "" : "esaurita"}">
             <span id="draft-skip-stars" class="skip-stars">${getStarsHtml()}</span>
             <div class="skip-txt">
-                <b>Stelline Skip</b>
-                <span id="draft-skip-label">${hasSkips ? `${draftSkipsLeft} rimast${draftSkipsLeft === 1 ? "a" : "e"} · scarta il lotto` : "Skip esauriti"}</span>
+                <span id="draft-skip-label">${hasSkips ? "Scarta i 5 giocatori attuali" : "Skip esauriti"}</span>
             </div>
-            <button type="button" id="btn-draft-skip" class="skip-btn" onclick="usaSkipDraft()" title="${hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti"}" ${hasSkips ? "" : "disabled"}>SKIP →</button>
+            <button type="button" id="btn-draft-skip" class="skip-btn" onclick="usaSkipDraft()" title="${hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti"}" ${hasSkips ? "" : "disabled"}><i class="fa-solid fa-arrow-up"></i></button>
         </div>
     `;
 }
@@ -207,8 +206,8 @@ function renderDraftPanelShell(title, subtitle, isAllenamento = false) {
             <h2 style="margin:0;">${title}</h2>
             <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">${subtitle}</span>
         </div>
-        ${getSkipBarHtml()}
         <div id="players" class="players-container"></div>
+        ${getSkipBarHtml()}
         ${getDraftControlsBarHtml(isAllenamento)}
     `;
 }
@@ -221,7 +220,7 @@ function renderSkipStars() {
     const bar = document.querySelector(".skip-bar");
 
     if (labelEl) labelEl.textContent = hasSkips
-        ? `${draftSkipsLeft} rimast${draftSkipsLeft === 1 ? "a" : "e"} · scarta il lotto`
+        ? "Scarta i 5 giocatori attuali"
         : "Skip esauriti";
     if (starsContainer) starsContainer.innerHTML = getStarsHtml();
     if (bar) bar.classList.toggle("esaurita", !hasSkips);

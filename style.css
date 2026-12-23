@@ -4522,3 +4522,60 @@ h1, h2, h3, h4 {
 @media (prefers-reduced-motion: reduce) {
     #main-app .player-card { animation: none; }
 }
+
+/* Box ruoli coerenti con le carte draft */
+.role-square-box {
+    position: relative;
+    border: none !important;
+    border-radius: 14px;
+    padding: 12px 6px;
+    overflow: hidden;
+}
+.role-square-box::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 11px;
+    background: rgba(6, 15, 34, 0.55);
+    pointer-events: none;
+}
+.role-square-box::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 11px;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+}
+.role-square-box > * { position: relative; z-index: 1; }
+.role-square-box.role-por { background: linear-gradient(170deg, #fbbf24, #b45309 60%, #2a1802); }
+.role-square-box.role-dif { background: linear-gradient(170deg, #34d399, #065f46 60%, #06231a); }
+.role-square-box.role-cen { background: linear-gradient(170deg, #38bdf8, #1d4ed8 60%, #0a1628); }
+.role-square-box.role-att { background: linear-gradient(170deg, #f87171, #991b1b 60%, #1f0a0a); }
+.role-square-box .role-count-txt {
+    background: none;
+    border: none;
+    font-size: 20px;
+    padding: 0;
+}
+
+/* Skip compatto sotto le carte */
+.skip-bar {
+    margin: 12px 0 0;
+    padding: 9px 12px;
+    border-radius: 13px;
+}
+.skip-stars { font-size: 19px; letter-spacing: 2px; }
+.skip-txt span { color: #ffffff; font-size: 13px; font-weight: 800; }
+.skip-btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 17px;
+    display: grid;
+    place-items: center;
+}
