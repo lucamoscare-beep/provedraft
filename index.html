@@ -413,6 +413,20 @@
     </div>
 
 
+
+    <!-- MODALE MISSIONE COMPLETATA -->
+    <div id="mission-done-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="mission-done-title">
+        <div class="new-mission-modal-card mission-done-card">
+            <div class="new-mission-modal-icon"><i id="mission-done-icon" class="fa-solid fa-trophy"></i></div>
+            <h2 id="mission-done-title" class="new-mission-modal-title">Complimenti!</h2>
+            <p id="mission-done-text" class="new-mission-modal-text"></p>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" onclick="chiudiModaleMissioneCompletata(true)">Vedi le missioni</button>
+                <button type="button" class="new-mission-modal-later" onclick="chiudiModaleMissioneCompletata(false)">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODALE VOTI / PODIO GIORNATA -->
     <div id="votes-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="votes-modal-title">
         <div id="votes-modal-card" class="new-mission-modal-card votes-modal-card green">

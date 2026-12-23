@@ -287,6 +287,10 @@ function ciSonoNuoveMissioni(uData) {
 }
 
 function updateHomeNewMissionButton(uData) {
+    if (uData && Object.keys(uData).length) {
+        verificaMissioniCompletate(uData);
+        aggiornaPalliniNav(uData);
+    }
     const container = document.getElementById("home-new-mission-container");
     if (!container) return;
     const hasNew = ciSonoNuoveMissioni(uData);
@@ -499,6 +503,103 @@ function vaiAllaClassificaDaModale() {
 }
 
 let modaleNuovaMissioneMostrataPer = "";
+
+// MODALE MISSIONE COMPLETATA + PALLINI ROSSI NAVIGAZIONE
+const STORAGE_KEY_MISSIONI_COMPLETATE_VISTE = "1di5_missioni_completate_viste_ids";
+let modaleCompletataMostrataPer = "";
+
+function getCompletateViste() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_MISSIONI_COMPLETATE_VISTE);
+        return raw === null ? null : (JSON.parse(raw) || []);
+    } catch (e) { return []; }
+}
+
+function salvaCompletateViste(ids) {
+    try { localStorage.setItem(STORAGE_KEY_MISSIONI_COMPLETATE_VISTE, JSON.stringify(ids)); } catch (e) {}
+}
+
+function impostaPallinoNav(idBtn, visibile) {
+    const btn = document.getElementById(idBtn);
+    if (!btn) return;
+    let dot = btn.querySelector(".nav-red-dot");
+    if (visibile && !dot) {
+        dot = document.createElement("span");
+        dot.className = "nav-red-dot";
+        btn.appendChild(dot);
+    } else if (!visibile && dot) {
+        dot.remove();
+    }
+}
+
+function aggiornaPalliniNav(uData) {
+    // Missioni: nuove missioni non viste o completate non ancora celebrate.
+    let novitaMissioni = false;
+    try { novitaMissioni = ciSonoNuoveMissioni(uData); } catch (e) {}
+    const viste = getCompletateViste();
+    if (viste !== null && uData) {
+        const completate = ottieniListaTraguardi(uData).filter(t => t.sbloccato).map(t => t.id);
+        if (completate.some(id => !viste.includes(id))) novitaMissioni = true;
+    }
+    impostaPallinoNav("nav-footer-missioni", novitaMissioni);
+    // Classifiche: voti di giornata non ancora visti.
+    let novitaClassifica = false;
+    if (currentUser && isVotiOkAvailable) {
+        const giornata = getUltimaGiornataConVoti();
+        let vista = 0;
+        try { vista = Number(localStorage.getItem(chiaveModaleVotiVista(currentUser.uid))) || 0; } catch (e) {}
+        novitaClassifica = vista < giornata;
+    }
+    impostaPallinoNav("nav-footer-classifica", novitaClassifica);
+}
+
+function verificaMissioniCompletate(uData) {
+    if (!uData) return;
+    const completate = ottieniListaTraguardi(uData).filter(t => t.sbloccato);
+    const ids = completate.map(t => t.id);
+    const viste = getCompletateViste();
+    if (viste === null) {
+        // Prima volta: registra senza celebrare il passato.
+        salvaCompletateViste(ids);
+        return;
+    }
+    const nuove = completate.filter(t => !viste.includes(t.id));
+    if (!nuove.length) return;
+    const chiave = nuove.map(t => t.id).sort().join("|");
+    if (chiave === modaleCompletataMostrataPer) return;
+    modaleCompletataMostrataPer = chiave;
+    accodaModale("completata", () => mostraModaleMissioneCompletata(nuove, ids));
+}
+
+function mostraModaleMissioneCompletata(nuove, idsCompletate) {
+    const modal = document.getElementById("mission-done-modal");
+    const title = document.getElementById("mission-done-title");
+    const text = document.getElementById("mission-done-text");
+    const icon = document.getElementById("mission-done-icon");
+    if (!modal || !title || !text) { rilasciaCodaModali(); return; }
+    const prima = nuove[0];
+    if (icon) icon.className = prima.icona || "fa-solid fa-trophy";
+    title.textContent = nuove.length === 1
+        ? `Complimenti! Missione completata: ${prima.titolo}`
+        : `Complimenti! ${nuove.length} missioni completate!`;
+    text.textContent = nuove.length === 1
+        ? prima.descrizione
+        : nuove.map(t => t.titolo).join(" · ");
+    modal.dataset.idsCompletate = JSON.stringify(idsCompletate);
+    modal.style.display = "flex";
+}
+
+function chiudiModaleMissioneCompletata(vaiAlleMissioni) {
+    const modal = document.getElementById("mission-done-modal");
+    if (modal) {
+        try { salvaCompletateViste(JSON.parse(modal.dataset.idsCompletate || "[]")); } catch (e) {}
+        modal.style.display = "none";
+    }
+    rilasciaCodaModali();
+    aggiornaPalliniNav(ultimiDatiUtenteMissioni);
+    if (vaiAlleMissioni) apriSchermataMissioni();
+}
+
 
 function mostraModaleNuovaMissioneSeServe(uData) {
     const attuali = getIdMissioniAttuali(uData);
@@ -1136,6 +1237,7 @@ function renderWelcomeScreen() {
     codaModaliInPausa = false;
     verificaModaleVoti();
     updateHomeNewMissionButton();
+    aggiornaPalliniNav(ultimiDatiUtenteMissioni);
     processaCodaModali();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
 
@@ -1714,6 +1816,7 @@ function vaiAPaginaMister(page) {
 }
 
 async function apriSchermataClassifica(giornata) {
+    impostaPallinoNav("nav-footer-classifica", false);
     if (giornata === undefined || giornata === null) {
         giornata = getUltimaGiornataConVoti();
     }
@@ -1963,6 +2066,27 @@ function ottieniListaTraguardi(uData) {
     const bronzi = Number(podiStats.bronzi) || 0;
     const podiTotali = Number(podiStats.podiTotali) || (ori + argenti + bronzi);
 
+    // "Sempre Presente": serie piu' lunga di giornate consecutive con
+    // almeno una squadra salvata (squadre test escluse).
+    const giornatePresenti = [...new Set(
+        squadre.filter(sq => !sq.isTest && sq.giornata !== undefined)
+            .map(sq => Number(sq.giornata))
+            .filter(g => Number.isFinite(g))
+    )].sort((a, b) => a - b);
+    // Solo la serie in corso: quella che termina all'ultima giornata
+    // partecipata, se e' la giornata attiva o quella appena passata.
+    let seriePresenza = 0;
+    if (giornatePresenti.length) {
+        const ultima = giornatePresenti[giornatePresenti.length - 1];
+        if (ultima >= ACTIVE_MATCHDAY - 1) {
+            seriePresenza = 1;
+            for (let i = giornatePresenti.length - 2; i >= 0; i--) {
+                if (giornatePresenti[i] === giornatePresenti[i + 1] - 1) seriePresenza++;
+                else break;
+            }
+        }
+    }
+
     const haPrimoPosto = ori >= 1;
     const haAlmenoSecondoPosto = (ori + argenti) >= 1;
     const haAlmenoTerzoPosto = (ori + argenti + bronzi) >= 1;
@@ -1980,7 +2104,11 @@ function ottieniListaTraguardi(uData) {
         { id: "squadre_50", titolo: "Mister Esperto", descrizione: "Crea e salva 50 squadre", icona: "fa-solid fa-shield-halved", colore: "#38bdf8", sbloccato: numSquadre >= 50, attuale: numSquadre, target: 50 },
         { id: "squadre_100", titolo: "Centurione", descrizione: "Crea e salva 100 squadre", icona: "fa-solid fa-trophy", colore: "var(--accent-gold)", sbloccato: numSquadre >= 100, attuale: numSquadre, target: 100 },
         { id: "squadre_500", titolo: "Leggenda della Panchina", descrizione: "Crea e salva 500 squadre", icona: "fa-solid fa-crown", colore: "#a78bfa", sbloccato: numSquadre >= 500, attuale: numSquadre, target: 500 },
-        { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 }
+        { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 },
+        { id: "sempre_presente_5", titolo: "Sempre Presente", descrizione: "Partecipa a 5 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#d1d5db", sbloccato: seriePresenza >= 5, attuale: seriePresenza, target: 5 },
+        { id: "sempre_presente_10", titolo: "Sempre Presente", descrizione: "Partecipa a 10 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#99f6e4", sbloccato: seriePresenza >= 10, attuale: seriePresenza, target: 10 },
+        { id: "sempre_presente_15", titolo: "Sempre Presente", descrizione: "Partecipa a 15 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#c4b5fd", sbloccato: seriePresenza >= 15, attuale: seriePresenza, target: 15 },
+        { id: "sempre_presente_20", titolo: "Sempre Presente", descrizione: "Partecipa a 20 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#ffd23f", sbloccato: seriePresenza >= 20, attuale: seriePresenza, target: 20 }
     ];
 }
 
@@ -2025,7 +2153,11 @@ const RARITA_MISSIONI = {
     squadre_50: "COMUNE",
     squadre_100: "RARA",
     squadre_500: "EPICA",
-    squadre_1000: "LEGGENDARIA"
+    squadre_1000: "LEGGENDARIA",
+    sempre_presente_5: "COMUNE",
+    sempre_presente_10: "RARA",
+    sempre_presente_15: "EPICA",
+    sempre_presente_20: "LEGGENDARIA"
 };
 function raritaMissione(t) {
     return RARITA_MISSIONI[t && t.id] || "RARA";
@@ -2335,6 +2467,8 @@ function mostraScheletriMissioni() {
 }
 
 async function apriSchermataMissioni(targetUserId) {
+    impostaPallinoNav("nav-footer-missioni", false);
+    segnaMissioniComeViste(ultimiDatiUtenteMissioni);
     const uid = targetUserId || (currentUser ? currentUser.uid : null);
     if (!uid) return;
 
