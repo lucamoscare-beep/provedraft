@@ -927,12 +927,16 @@
                     <h2 id="draft-main-heading" style="margin:0;">Scegli il migliore tra i 5</h2>
                     <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">👇 Tocca la scheda per inserirlo in rosa</span>
                 </div>
+                <div class="skip-bar">
+                    <span id="draft-skip-stars" class="skip-stars"></span>
+                    <div class="skip-txt">
+                        <b>Stelline Skip</b>
+                        <span id="draft-skip-label">3 rimaste · scarta il lotto</span>
+                    </div>
+                    <button type="button" id="btn-draft-skip" class="skip-btn" onclick="usaSkipDraft()" title="Usa una stellina per cambiare le 5 opzioni">SKIP →</button>
+                </div>
                 <div id="players" class="players-container"></div>
-                <div id="draft-bottom-actions" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:14px;">
-                    <button type="button" id="btn-draft-skip" onclick="usaSkipDraft()" title="Usa una stellina per cambiare le 5 opzioni" style="display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:10px 14px; border-radius:12px; font-size:12px; font-weight:800; width:100%;">
-                        <span id="draft-skip-label">SKIP: cambia giocatore</span>
-                        <span id="draft-skip-stars" style="display:inline-flex; gap:3px; font-size:12px;"></span>
-                    </button>
+                <div id="draft-bottom-actions" style="margin-top:14px;">
                     <button type="button" id="btn-draft-reset" onclick="annullaERicominciaDraft()" class="btn-action-danger" style="display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:10px 14px; border-radius:12px; font-size:12px; font-weight:800; width:100%;">
                         <i class="fa-solid fa-arrow-rotate-left"></i>
                         <span>RESET DRAFT: ricomincia da capo</span>

@@ -170,20 +170,27 @@ function getStarsHtml() {
     return starsHtml;
 }
 
-function getDraftControlsBarHtml(isAllenamento = false) {
+function getSkipBarHtml() {
     const hasSkips = draftSkipsLeft > 0;
-    const skipText = hasSkips ? "SKIP: cambia giocatore" : "SKIP esauriti";
+    return `
+        <div class="skip-bar ${hasSkips ? "" : "esaurita"}">
+            <span id="draft-skip-stars" class="skip-stars">${getStarsHtml()}</span>
+            <div class="skip-txt">
+                <b>Stelline Skip</b>
+                <span id="draft-skip-label">${hasSkips ? `${draftSkipsLeft} rimast${draftSkipsLeft === 1 ? "a" : "e"} · scarta il lotto` : "Skip esauriti"}</span>
+            </div>
+            <button type="button" id="btn-draft-skip" class="skip-btn" onclick="usaSkipDraft()" title="${hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti"}" ${hasSkips ? "" : "disabled"}>SKIP →</button>
+        </div>
+    `;
+}
+
+function getDraftControlsBarHtml(isAllenamento = false) {
     const resetLabel = isAllenamento
         ? "RESET ALLENAMENTO: ricomincia da capo"
         : "RESET DRAFT: ricomincia da capo";
 
     return `
-        <div id="draft-bottom-actions" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:14px;">
-            <button type="button" id="btn-draft-skip" onclick="usaSkipDraft()" title="${hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti"}" ${hasSkips ? "" : "disabled"} style="display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:10px 14px; border-radius:12px; font-size:12px; font-weight:800; cursor:${hasSkips ? "pointer" : "not-allowed"}; background:${hasSkips ? "rgba(251,191,36,0.14)" : "rgba(148,163,184,0.08)"}; border:1px solid ${hasSkips ? "rgba(251,191,36,0.5)" : "rgba(148,163,184,0.22)"}; color:${hasSkips ? "#fbbf24" : "#64748b"}; width:100%;">
-                <span id="draft-skip-label">${skipText}</span>
-                <span id="draft-skip-stars" style="display:inline-flex; gap:3px; font-size:12px;">${getStarsHtml()}</span>
-            </button>
-
+        <div id="draft-bottom-actions" style="margin-top:14px;">
             <button type="button" id="btn-draft-reset" onclick="annullaERicominciaDraft()" class="btn-action-danger" style="display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:10px 14px; border-radius:12px; font-size:12px; font-weight:800; width:100%;">
                 <i class="fa-solid fa-arrow-rotate-left"></i>
                 <span>${resetLabel}</span>
@@ -200,6 +207,7 @@ function renderDraftPanelShell(title, subtitle, isAllenamento = false) {
             <h2 style="margin:0;">${title}</h2>
             <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">${subtitle}</span>
         </div>
+        ${getSkipBarHtml()}
         <div id="players" class="players-container"></div>
         ${getDraftControlsBarHtml(isAllenamento)}
     `;
@@ -210,17 +218,17 @@ function renderSkipStars() {
     const btn = document.getElementById("btn-draft-skip");
     const labelEl = document.getElementById("draft-skip-label");
     const starsContainer = document.getElementById("draft-skip-stars");
+    const bar = document.querySelector(".skip-bar");
 
-    if (labelEl) labelEl.textContent = hasSkips ? "SKIP: cambia giocatore" : "SKIP esauriti";
+    if (labelEl) labelEl.textContent = hasSkips
+        ? `${draftSkipsLeft} rimast${draftSkipsLeft === 1 ? "a" : "e"} · scarta il lotto`
+        : "Skip esauriti";
     if (starsContainer) starsContainer.innerHTML = getStarsHtml();
+    if (bar) bar.classList.toggle("esaurita", !hasSkips);
 
     if (btn) {
         btn.disabled = !hasSkips;
         btn.title = hasSkips ? "Usa una stellina per cambiare le 5 opzioni" : "Skip esauriti";
-        btn.style.background = hasSkips ? "rgba(251,191,36,0.14)" : "rgba(148,163,184,0.08)";
-        btn.style.borderColor = hasSkips ? "rgba(251,191,36,0.5)" : "rgba(148,163,184,0.22)";
-        btn.style.color = hasSkips ? "#fbbf24" : "#64748b";
-        btn.style.cursor = hasSkips ? "pointer" : "not-allowed";
     }
 }
 
@@ -3032,7 +3040,7 @@ function renderPlayers() {
                 <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
                 <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}">${partitaLabel || "-"}</div>
             </div>
-            <div class="valore-badge-draft">Cr. ${p.valore}</div>
+            <div class="valore-badge-draft"><i class="fa-solid fa-sack-dollar"></i> ${p.valore}</div>
         `;
         container.appendChild(card);
     });

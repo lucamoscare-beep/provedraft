@@ -4383,3 +4383,142 @@ h1, h2, h3, h4 {
 .podio-lbl b { display: block; font-size: 15px; color: #ffffff; }
 .podio-lbl span { color: var(--text-muted); font-size: 11px; }
 .podio-val { font-size: 28px; font-weight: 900; color: #ffffff; position: relative; z-index: 1; }
+
+/* Fascia Stelline Skip del draft */
+.skip-bar {
+    margin: 12px 0 14px;
+    border-radius: 16px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.05));
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+}
+.skip-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+}
+.skip-bar.esaurita {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.25);
+}
+.skip-stars {
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: #fbbf24;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.7);
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+}
+.skip-txt { flex: 1; position: relative; z-index: 1; min-width: 0; }
+.skip-txt b { display: block; font-size: 14px; color: #ffffff; }
+.skip-txt span { color: var(--text-muted); font-size: 11px; }
+.skip-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    min-height: 48px;
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #231a02;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    flex: none;
+}
+.skip-btn:disabled {
+    background: rgba(148, 163, 184, 0.18);
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+/* Carte draft: cornice colore ruolo, doppia cornice, giro di carta */
+#main-app .players-container { padding-top: 18px; }
+#main-app .player-card {
+    position: relative;
+    border-radius: 14px;
+    padding: 10px 4px 12px;
+    min-height: 158px;
+    animation: draftCardFlip 0.65s ease both;
+}
+#main-app .player-card:nth-child(2) { animation-delay: 0.09s; }
+#main-app .player-card:nth-child(3) { animation-delay: 0.18s; }
+#main-app .player-card:nth-child(4) { animation-delay: 0.27s; }
+#main-app .player-card:nth-child(5) { animation-delay: 0.36s; }
+@keyframes draftCardFlip {
+    from { opacity: 0; transform: perspective(500px) rotateY(90deg); }
+    to { opacity: 1; transform: perspective(500px) rotateY(0); }
+}
+#main-app .player-card::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 11px;
+    background: rgba(6, 15, 34, 0.55);
+    pointer-events: none;
+}
+#main-app .player-card::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 11px;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+}
+#main-app .player-card > div,
+#main-app .player-card .valore-badge-draft { position: relative; z-index: 1; }
+#main-app .player-card.Portiere {
+    border: none;
+    background: linear-gradient(170deg, #fbbf24, #b45309 60%, #2a1802);
+}
+#main-app .player-card.Difensore {
+    border: none;
+    background: linear-gradient(170deg, #34d399, #065f46 60%, #06231a);
+}
+#main-app .player-card.Centrocampista {
+    border: none;
+    background: linear-gradient(170deg, #38bdf8, #1d4ed8 60%, #0a1628);
+}
+#main-app .player-card.Attaccante {
+    border: none;
+    background: linear-gradient(170deg, #f87171, #991b1b 60%, #1f0a0a);
+}
+#main-app .player-card.super-player {
+    border: none;
+    box-shadow: 0 0 18px rgba(255, 210, 63, 0.55);
+    animation: draftCardFlip 0.65s ease both, superPlayerAura 1.8s ease-in-out 0.7s infinite alternate;
+}
+#main-app .player-card .player-match-badge {
+    background: none;
+    border: none;
+    color: #e2e8f0;
+    font-size: 10px;
+    font-weight: 900;
+    margin-top: auto;
+    padding-top: 8px;
+}
+#main-app .valore-badge-draft,
+#main-app .player-card.super-player .valore-badge-draft {
+    background: none;
+    border: none;
+    box-shadow: none;
+    color: #ffd23f;
+    font-size: 16px;
+    height: auto;
+    margin-top: 4px;
+    gap: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+    #main-app .player-card { animation: none; }
+}
