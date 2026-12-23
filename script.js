@@ -4870,6 +4870,13 @@ function mostraTappaTour() {
                 }
             }
         }, 320);
+        setTimeout(() => {
+            const r2 = el.getBoundingClientRect();
+            spot.style.left = (r2.left - 6) + "px";
+            spot.style.top = (r2.top - 6) + "px";
+            spot.style.width = (r2.width + 12) + "px";
+            spot.style.height = (r2.height + 12) + "px";
+        }, 750);
     } else if (spot) {
         spot.style.display = "none";
     }
