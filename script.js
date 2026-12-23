@@ -4857,7 +4857,11 @@ function mostraTappaTour() {
             const bubble = document.getElementById("tour-bubble");
             if (bubble) {
                 const bubbleH = bubble.offsetHeight || 220;
-                if (r.top - bubbleH - 24 > 8) {
+                if (tappa.sel === "#budget-card-row") {
+                    // Tappa crediti: fumetto in basso, crediti scoperti in alto.
+                    bubble.style.top = "auto";
+                    bubble.style.bottom = "118px";
+                } else if (r.top - bubbleH - 24 > 8) {
                     // Spazio sopra l'elemento: fumetto sopra, senza coprirlo.
                     bubble.style.top = Math.max(8, r.top - bubbleH - 24) + "px";
                     bubble.style.bottom = "auto";
