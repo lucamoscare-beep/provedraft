@@ -4346,3 +4346,40 @@ h1, h2, h3, h4 {
     color: #ffffff;
     border-color: rgba(196, 181, 253, 0.7);
 }
+
+/* Bacheca Podi a righe eleganti */
+.podi-rows { display: grid; gap: 9px; }
+.podio-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 16px;
+    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    position: relative;
+    overflow: hidden;
+}
+.podio-row::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    pointer-events: none;
+}
+.podio-row.oro {
+    border-color: rgba(255, 210, 63, 0.65);
+    background: linear-gradient(120deg, rgba(255, 210, 63, 0.16), rgba(255, 210, 63, 0.04));
+}
+.podio-row.argento { border-color: rgba(203, 213, 225, 0.45); }
+.podio-row.bronzo { border-color: rgba(217, 119, 6, 0.45); }
+.podio-pos { font-size: 26px; font-weight: 900; position: relative; z-index: 1; }
+.podio-row.oro .podio-pos { color: #ffd23f; }
+.podio-row.argento .podio-pos { color: #e2e8f0; }
+.podio-row.bronzo .podio-pos { color: #f59e0b; }
+.podio-cup { height: 32px; position: relative; z-index: 1; }
+.podio-lbl { flex: 1; position: relative; z-index: 1; }
+.podio-lbl b { display: block; font-size: 15px; color: #ffffff; }
+.podio-lbl span { color: var(--text-muted); font-size: 11px; }
+.podio-val { font-size: 28px; font-weight: 900; color: #ffffff; position: relative; z-index: 1; }
