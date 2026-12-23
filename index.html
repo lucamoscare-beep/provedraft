@@ -787,6 +787,16 @@
         </button>
     </div>
 
+
+    <!-- FILTRO PER RARITA' -->
+    <div class="missioni-filter-bar missioni-rarita-filter-bar" role="tablist" aria-label="Filtra per rarità">
+        <button type="button" class="mission-rarity-btn active" data-rarity="tutte" onclick="impostaFiltroRarita('tutte')">Tutte</button>
+        <button type="button" class="mission-rarity-btn rarita-comune" data-rarity="COMUNE" onclick="impostaFiltroRarita('COMUNE')">◆ Comuni</button>
+        <button type="button" class="mission-rarity-btn rarita-rara" data-rarity="RARA" onclick="impostaFiltroRarita('RARA')">◆ Rare</button>
+        <button type="button" class="mission-rarity-btn rarita-epica" data-rarity="EPICA" onclick="impostaFiltroRarita('EPICA')">◆ Epiche</button>
+        <button type="button" class="mission-rarity-btn rarita-leggendaria" data-rarity="LEGGENDARIA" onclick="impostaFiltroRarita('LEGGENDARIA')">◆ Leggendarie</button>
+    </div>
+
     <!-- GRIGLIA BOXINI MISSIONI -->
     <div id="badge-grid-container" class="missioni-cards-grid"></div>
 </div>

@@ -4322,3 +4322,27 @@ h1, h2, h3, h4 {
 .mini-collectible-inner {
     background: rgba(6, 15, 34, 0.55);
 }
+
+/* Filtro missioni per rarita' */
+.missioni-rarita-filter-bar { margin-top: 8px; flex-wrap: wrap; }
+.mission-rarity-btn {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 8px 4px;
+}
+.mission-rarity-btn.rarita-comune { color: #e5e7eb; }
+.mission-rarity-btn.rarita-rara { color: #99f6e4; }
+.mission-rarity-btn.rarita-epica { color: #ddd6fe; }
+.mission-rarity-btn.rarita-leggendaria { color: #fde68a; }
+.mission-rarity-btn.active {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #ffffff;
+    border-color: rgba(196, 181, 253, 0.7);
+}

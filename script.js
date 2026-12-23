@@ -2271,7 +2271,16 @@ async function apriProfiloUtente(targetUserId) {
 }
 
 let filtroMissioniCorrente = "tutte";
+let filtroRaritaCorrente = "tutte";
 let ultimiDatiUtenteMissioni = {};
+
+function impostaFiltroRarita(nuovaRarita) {
+    filtroRaritaCorrente = nuovaRarita;
+    document.querySelectorAll(".mission-rarity-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.rarity === nuovaRarita);
+    });
+    renderizzaTraguardi(ultimiDatiUtenteMissioni);
+}
 
 function impostaFiltroMissioni(nuovoFiltro) {
     filtroMissioniCorrente = nuovoFiltro;
@@ -2324,8 +2333,12 @@ async function apriSchermataMissioni(targetUserId) {
 
     const richiestaSeq = ++missioniRichiestaSeq;
     filtroMissioniCorrente = "tutte";
+    filtroRaritaCorrente = "tutte";
     document.querySelectorAll(".mission-filter-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.filter === "tutte");
+    });
+    document.querySelectorAll(".mission-rarity-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.rarity === "tutte");
     });
 
     nascondiTutteLeSchermate();
@@ -4153,6 +4166,9 @@ function renderizzaTraguardi(uData) {
     let listaFiltrata = traguardi;
     if (filtroMissioniCorrente === "da_completare") listaFiltrata = daCompletare;
     else if (filtroMissioniCorrente === "completate") listaFiltrata = completate;
+    if (filtroRaritaCorrente !== "tutte") {
+        listaFiltrata = listaFiltrata.filter(t => raritaMissione(t) === filtroRaritaCorrente);
+    }
 
     grid.innerHTML = "";
 
