@@ -2073,7 +2073,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
         if (gruppo.length === 0) return;
 
         const sezioneGruppo = document.createElement("div");
-        sezioneGruppo.className = "profilo-rarita-gruppo";
+        sezioneGruppo.className = `profilo-rarita-gruppo rarita-${cat.chiave.toLowerCase()}`;
         sezioneGruppo.innerHTML = `<div class="profilo-rarita-titolo">◆ ${cat.titolo} · ${gruppo.length}</div>`;
 
         const griglia = document.createElement("div");
@@ -4171,7 +4171,23 @@ function renderizzaTraguardi(uData) {
         return;
     }
 
+    const ordineRarita = { COMUNE: 0, RARA: 1, EPICA: 2, LEGGENDARIA: 3 };
+    const titoliRarita = { COMUNE: "Comuni", RARA: "Rare", EPICA: "Epiche", LEGGENDARIA: "Leggendarie" };
+    listaFiltrata = [...listaFiltrata].sort((a, b) =>
+        (ordineRarita[raritaMissione(a)] ?? 1) - (ordineRarita[raritaMissione(b)] ?? 1)
+    );
+    let raritaPrecedente = null;
+
     listaFiltrata.forEach(t => {
+        const raritaCorrente = raritaMissione(t);
+        if (raritaCorrente !== raritaPrecedente) {
+            raritaPrecedente = raritaCorrente;
+            const header = document.createElement("div");
+            header.className = `missioni-rarita-header rarita-${raritaCorrente.toLowerCase()}`;
+            const quante = listaFiltrata.filter(x => raritaMissione(x) === raritaCorrente).length;
+            header.textContent = `◆ ${titoliRarita[raritaCorrente]} · ${quante}`;
+            grid.appendChild(header);
+        }
         const target = Math.max(Number(t.target) || 1, 1);
         const attuale = Math.max(Number(t.attuale) || 0, 0);
         const percent = Math.min(100, Math.round((attuale / target) * 100));
@@ -4181,7 +4197,7 @@ function renderizzaTraguardi(uData) {
         const rarita = raritaMissione(t);
 
         const card = document.createElement("article");
-        card.className = `mission-card-box collectible-card ${statoClasse}`;
+        card.className = `mission-card-box collectible-card ${statoClasse} rarita-${rarita.toLowerCase()}`;
         card.style.setProperty("--mission-color", colore);
 
         card.innerHTML = `
@@ -4196,8 +4212,8 @@ function renderizzaTraguardi(uData) {
                 </div>
                 <div class="collectible-title">${t.titolo}</div>
                 <div class="collectible-desc">${t.descrizione}</div>
-                ${t.sbloccato ? `<div class="collectible-donebar">✓ COMPLETATA</div>` : ""}
                 <div class="collectible-progress">
+                    ${t.sbloccato ? `<div class="collectible-donebar">✓ COMPLETATA</div>` : ""}
                     <div class="mission-progress-track">
                         <div class="mission-progress-fill" style="width:${percent}%;"></div>
                     </div>

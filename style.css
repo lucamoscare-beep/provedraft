@@ -4251,3 +4251,40 @@ h1, h2, h3, h4 {
 .collectible-card.completed .mission-progress-fill {
     background: linear-gradient(90deg, #4ade80, #22c55e) !important;
 }
+
+/* Colori per rarita': Comuni grigio chiaro, Rare blu, Epiche viola, Leggendarie oro */
+.missioni-rarita-header {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 10px;
+}
+.missioni-rarita-header.rarita-comune { color: #d1d5db; }
+.missioni-rarita-header.rarita-rara { color: #38bdf8; }
+.missioni-rarita-header.rarita-epica { color: #c4b5fd; }
+.missioni-rarita-header.rarita-leggendaria { color: #ffd23f; }
+.collectible-card.rarita-comune .collectible-art,
+.collectible-card.rarita-comune .collectible-title,
+.collectible-card.rarita-comune .collectible-rarity,
+.mini-collectible-card.rarita-comune .mini-collectible-art { color: #d1d5db !important; }
+.collectible-card.rarita-rara .collectible-art,
+.collectible-card.rarita-rara .collectible-title,
+.collectible-card.rarita-rara .collectible-rarity,
+.mini-collectible-card.rarita-rara .mini-collectible-art { color: #38bdf8 !important; }
+.collectible-card.rarita-epica .collectible-art,
+.collectible-card.rarita-epica .collectible-title,
+.collectible-card.rarita-epica .collectible-rarity,
+.mini-collectible-card.rarita-epica .mini-collectible-art { color: #c4b5fd !important; }
+.collectible-card.rarita-leggendaria .collectible-art,
+.collectible-card.rarita-leggendaria .collectible-title,
+.collectible-card.rarita-leggendaria .collectible-rarity,
+.mini-collectible-card.rarita-leggendaria .mini-collectible-art { color: #ffd23f !important; }
+.profilo-rarita-gruppo .profilo-rarita-titolo { color: inherit; }
+
+.profilo-rarita-gruppo.rarita-comune .profilo-rarita-titolo { color: #d1d5db; }
+.profilo-rarita-gruppo.rarita-rara .profilo-rarita-titolo { color: #38bdf8; }
+.profilo-rarita-gruppo.rarita-epica .profilo-rarita-titolo { color: #c4b5fd; }
+.profilo-rarita-gruppo.rarita-leggendaria .profilo-rarita-titolo { color: #ffd23f; }
+.collectible-progress .collectible-donebar { margin: 0 0 8px; }
