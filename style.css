@@ -4288,3 +4288,37 @@ h1, h2, h3, h4 {
 .profilo-rarita-gruppo.rarita-epica .profilo-rarita-titolo { color: #c4b5fd; }
 .profilo-rarita-gruppo.rarita-leggendaria .profilo-rarita-titolo { color: #ffd23f; }
 .collectible-progress .collectible-donebar { margin: 0 0 8px; }
+
+/* Colori tenui per rarita': Rare verde acqua invece del blu */
+.missioni-rarita-header.rarita-rara,
+.profilo-rarita-gruppo.rarita-rara .profilo-rarita-titolo { color: #99f6e4; }
+.collectible-card.rarita-rara .collectible-art,
+.collectible-card.rarita-rara .collectible-title,
+.collectible-card.rarita-rara .collectible-rarity,
+.mini-collectible-card.rarita-rara .mini-collectible-art,
+.mini-collectible-card.rarita-rara .mini-collectible-num { color: #99f6e4 !important; }
+.mini-collectible-card.rarita-comune {
+    background: linear-gradient(160deg, #6b7280, #374151 55%, #111827);
+    box-shadow: none;
+}
+.mini-collectible-card.rarita-comune .mini-collectible-art,
+.mini-collectible-card.rarita-comune .mini-collectible-num { color: #e5e7eb !important; }
+.mini-collectible-card.rarita-rara {
+    background: linear-gradient(160deg, #2dd4bf, #0f766e 55%, #042f2e);
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.35);
+}
+.mini-collectible-card.rarita-epica {
+    background: linear-gradient(160deg, #a78bfa, #6d28d9 55%, #2e1065);
+    box-shadow: 0 0 16px rgba(167, 139, 250, 0.45);
+}
+.mini-collectible-card.rarita-epica .mini-collectible-art,
+.mini-collectible-card.rarita-epica .mini-collectible-num { color: #ddd6fe !important; }
+.mini-collectible-card.rarita-leggendaria {
+    background: linear-gradient(160deg, #fbbf24, #b45309 55%, #451a03);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+}
+.mini-collectible-card.rarita-leggendaria .mini-collectible-art,
+.mini-collectible-card.rarita-leggendaria .mini-collectible-num { color: #fde68a !important; }
+.mini-collectible-inner {
+    background: rgba(6, 15, 34, 0.55);
+}

@@ -2059,10 +2059,10 @@ function renderizzaBadgeMissioniProfilo(uData) {
 
     const tutti = ottieniListaTraguardi(uData);
     const categorie = [
-        { chiave: "LEGGENDARIA", titolo: "Leggendarie" },
-        { chiave: "EPICA", titolo: "Epiche" },
+        { chiave: "COMUNE", titolo: "Comuni" },
         { chiave: "RARA", titolo: "Rare" },
-        { chiave: "COMUNE", titolo: "Comuni" }
+        { chiave: "EPICA", titolo: "Epiche" },
+        { chiave: "LEGGENDARIA", titolo: "Leggendarie" }
     ];
 
     grid.innerHTML = "";
