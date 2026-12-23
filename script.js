@@ -4792,15 +4792,21 @@ const TAPPE_TOUR = [
 ];
 let tappaTourCorrente = 0;
 
+let tourInAvvio = false;
 function avviaTourGuidato(forzato) {
+    if (tourInAvvio) return;
     if (!forzato) {
         try { if (localStorage.getItem(STORAGE_KEY_TOUR_VISTO)) return; } catch (e) {}
     }
+    tourInAvvio = true;
     tornaAllaHome();
     tappaTourCorrente = 0;
-    const overlay = document.getElementById("tour-overlay");
-    if (overlay) overlay.style.display = "block";
-    setTimeout(mostraTappaTour, 350);
+    setTimeout(() => {
+        tourInAvvio = false;
+        const overlay = document.getElementById("tour-overlay");
+        if (overlay) overlay.style.display = "block";
+        mostraTappaTour();
+    }, 450);
 }
 
 function mostraTappaTour() {

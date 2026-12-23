@@ -4801,3 +4801,6 @@ h1, h2, h3, h4 {
     z-index: 1;
     padding: 8px;
 }
+#tour-overlay { z-index: 9999 !important; }
+#tour-spotlight { z-index: 10000 !important; }
+#tour-bubble { z-index: 10001 !important; }
