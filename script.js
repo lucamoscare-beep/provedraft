@@ -4470,7 +4470,12 @@ let isCurrentUserAdmin = false;
 
 function controllaRuoloAdmin(userData) {
     const btnAdmin = document.getElementById("admin-nav-button");
-    isCurrentUserAdmin = !!(userData && userData.role === "admin");
+    isCurrentUserAdmin = !!(userData && (
+        userData.role === "admin" ||
+        userData.ruolo === "admin" ||
+        userData.admin === true ||
+        userData.isAdmin === true
+    ));
     if (btnAdmin) btnAdmin.style.display = isCurrentUserAdmin ? "flex" : "none";
 }
 
