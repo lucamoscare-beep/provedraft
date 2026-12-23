@@ -4833,6 +4833,16 @@ function mostraTappaTour() {
             spot.style.top = (r.top - 6) + "px";
             spot.style.width = (r.width + 12) + "px";
             spot.style.height = (r.height + 12) + "px";
+            const bubble = document.getElementById("tour-bubble");
+            if (bubble) {
+                if (r.top > window.innerHeight * 0.42) {
+                    bubble.style.top = "16px";
+                    bubble.style.bottom = "auto";
+                } else {
+                    bubble.style.top = "auto";
+                    bubble.style.bottom = "118px";
+                }
+            }
         }, 320);
     } else if (spot) {
         spot.style.display = "none";
