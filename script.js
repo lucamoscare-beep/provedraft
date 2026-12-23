@@ -4800,7 +4800,13 @@ function avviaTourGuidato(forzato) {
     if (!forzato) {
         try { if (localStorage.getItem(STORAGE_KEY_TOUR_VISTO)) return; } catch (e) {}
     }
+    // Se una modale e' in corso o in coda, il tour aspetta: niente conflitti.
+    if (!forzato && (modaleInCorso || codaModali.length > 0)) {
+        setTimeout(() => avviaTourGuidato(false), 1200);
+        return;
+    }
     tourInAvvio = true;
+    try { localStorage.setItem(STORAGE_KEY_TOUR_VISTO, "1"); } catch (e) {}
     tornaAllaHome();
     tappaTourCorrente = 0;
     setTimeout(() => {
