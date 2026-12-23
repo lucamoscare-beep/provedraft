@@ -4691,3 +4691,15 @@ h1, h2, h3, h4 {
     #main-app .player-team { font-size: 11px; }
     #main-app .valore-badge-draft { font-size: 15px; }
 }
+
+/* Nome scorrevole contenuto dentro i bordi della carta */
+#main-app .player-card .player-name {
+    width: calc(100% - 10px);
+    margin-left: auto;
+    margin-right: auto;
+    overflow: hidden;
+}
+#main-app .player-card .marquee-container {
+    overflow: hidden;
+    max-width: 100%;
+}
