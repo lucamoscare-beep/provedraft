@@ -4767,10 +4767,10 @@ async function adminForzaStatoMercato(apri) {
 // TOUR GUIDATO PRIMA APERTURA
 const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto";
 const TAPPE_TOUR = [
-    { sel: "#new-team-creation-area", titolo: "Qui inizia tutto", testo: "Scrivi il nome della squadra e tocca INIZIA DRAFT. Hai 3 gettoni, quindi puoi fare fino a 3 squadre per giornata." },
+    { sel: "#new-team-creation-area", titolo: "Qui inizia tutto", testo: "Scrivi il nome della squadra e tocca INIZIA DRAFT. Hai 3 gettoni, quindi puoi schierare 3 squadre per ogni giornata." },
     { sel: "#players", azione: "allenati", titolo: "Scegli 1 carta su 5", testo: "A ogni scelta ti vengono proposte 5 carte: tocca il giocatore che vuoi. Nome, squadra, ruolo, prossima partita e costo in crediti sono sulla carta." },
     { sel: ".skip-bar", titolo: "Le stelline skip", testo: "Se il lotto di 5 non ti convince, scartalo con una stellina: ne hai 3 per draft e ricevi 5 carte nuove." },
-    { sel: "#budget-card-row", titolo: "Budget e ruoli", testo: "Hai 800 crediti per 24 giocatori: 3 portieri, 7 difensori, 8 centrocampisti, 6 attaccanti. I box colorati contano quanti ne hai scelti." },
+    { sel: "#budget-card-row", titolo: "Budget e ruoli", testo: "Hai 800 crediti per 24 giocatori: 3 portieri, 7 difensori, 8 centrocampisti, 6 attaccanti. I box colorati ti aiutano a capire quanti giocatori hai scelto e quanti ne mancano per quel ruolo." },
     { sel: "#nav-footer-missioni", azione: "home", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
     { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
     { sel: "#nav-footer-statistiche", titolo: "Le tue statistiche", testo: "Podio, punti, giocatore piu' scelto e le missioni che hai completato." },
