@@ -323,8 +323,8 @@
 
     <!-- 3. AZIONE PRINCIPALE: CREAZIONE NUOVA SQUADRA -->
     <div class="welcome-card hero-draft-card">
-        <h3 class="hero-draft-title">
-            <i class="fa-solid fa-shirt"></i> Nuova Squadra &bull; Avvia Draft
+        <h3 class="hero-draft-title hero-call-title">
+            Tocca a te, <span>Mister!</span>
         </h3>
         <p class="hero-draft-sub">
             Inserisci il nome del club e scegli i migliori 24 giocatori per la giornata in corso.
@@ -337,10 +337,15 @@
                         <i class="fa-solid fa-signature input-icon"></i>
                         <input type="text" id="new-team-name-input" class="styled-input" placeholder="Es. Real Fanta 1" maxlength="26">
                     </div>
-                    <button onclick="preparaEAvviaDraft()" class="btn-action-primary hero-draft-btn">
-                        <i class="fa-solid fa-play"></i> INIZIA DRAFT
+                    <button onclick="preparaEAvviaDraft()" class="btn-action-primary hero-draft-btn" id="hero-draft-btn">
+                        <i class="fa-solid fa-play"></i> Schiera la tua prima squadra di giornata<br>INIZIA IL DRAFT
                     </button>
                 </div>
+            </div>
+            <div class="hero-team-steps" id="hero-team-steps">
+                <div class="hero-step on">1ª squadra</div>
+                <div class="hero-step">2ª squadra</div>
+                <div class="hero-step">3ª squadra</div>
             </div>
             <div id="tokens-exhausted-msg" style="display:none; color:var(--accent-gold); font-weight:700; font-size:13px; text-align: center;">
                 ⚠️ Hai utilizzato tutti i 3 gettoni a disposizione per questa giornata!

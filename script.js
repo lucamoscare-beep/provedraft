@@ -1219,6 +1219,15 @@ function renderWelcomeScreen() {
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
     let gettoniRimasti = 3 - squadreGiornataCorrente.length;
     document.getElementById("tokens-count-display-inline").innerText = `${gettoniRimasti} / 3`;
+    const ordinali = ["prima", "seconda", "terza"];
+    const btnHero = document.getElementById("hero-draft-btn");
+    if (btnHero && squadreGiornataCorrente.length < 3) {
+        btnHero.innerHTML = `<i class="fa-solid fa-play"></i> Schiera la tua ${ordinali[squadreGiornataCorrente.length]} squadra di giornata<br>INIZIA IL DRAFT`;
+    }
+    document.querySelectorAll("#hero-team-steps .hero-step").forEach((el, i) => {
+        el.classList.toggle("on", i === squadreGiornataCorrente.length);
+        el.classList.toggle("done", i < squadreGiornataCorrente.length);
+    });
 
     if (!isMarketOpen()) {
         document.getElementById("new-team-creation-area").style.display = "none";
