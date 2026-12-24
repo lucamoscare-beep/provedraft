@@ -3995,93 +3995,68 @@ function getRiservePerRuolo(sq, ruolo) {
 
 function mostraTabellinoVoti(sq) {
     const container = document.getElementById("tabellino-container");
-    let html = `<table class="voti-table">
-        <thead>
-            <tr>
-                <th class="voti-col-ruolo">R.</th>
-                <th>Calciatore</th>
-                <th class="voti-col-stato">Stato</th>
-                <th class="voti-col-voto">Voto</th>
-                <th class="voti-col-bonus">+/-</th>
-                <th class="voti-col-fanta">FV</th>
-            </tr>
-        </thead>
-        <tbody>`;
     let totale = 0;
     let riserveGiaSubentrate = new Set();
+    const righe = [];
+    const abbr = { Portiere: "POR", Difensore: "DIF", Centrocampista: "CEN", Attaccante: "ATT" };
 
     (sq.schierati || []).forEach(tit => {
         const vInfo = getVotoGiocatore(sq.votiGiornata, tit.nome);
         const votoTit = vInfo ? parseVotoNum(vInfo.voto) : 0;
         const isSenzaVoto = !vInfo || vInfo.sv === true || votoTit <= 0;
-
         let eff = vInfo;
-        let note = "<span style='color:var(--accent-green)' title='Titolare'>T</span>";
-        let calciatoreLabel = `<strong>${tit.nome}</strong>`;
+        let nomeEff = tit.nome;
+        let subentrato = false;
+        let senzaVoto = false;
 
         if (isSenzaVoto) {
             const riserveRuolo = getRiservePerRuolo(sq, tit.ruolo);
             let riservaValida = null;
-
             for (const ris of riserveRuolo) {
                 const nomeRis = ris.nome || ris.calciatore || "";
                 if (!nomeRis || riserveGiaSubentrate.has(nomeRis)) continue;
-
                 const risInfo = getVotoGiocatore(sq.votiGiornata, nomeRis);
                 const votoRis = risInfo ? parseVotoNum(risInfo.voto) : 0;
-
                 if (risInfo && risInfo.sv !== true && votoRis > 0) {
-                    riservaValida = {
-                        obj: { ...ris, nome: nomeRis },
-                        info: {
-                            ...risInfo,
-                            voto: votoRis,
-                            fantavoto: parseVotoNum(risInfo.fantavoto)
-                        }
-                    };
+                    riservaValida = { nome: nomeRis, info: { ...risInfo, voto: votoRis, fantavoto: parseVotoNum(risInfo.fantavoto) } };
                     riserveGiaSubentrate.add(nomeRis);
                     break;
                 }
             }
-
             if (riservaValida) {
                 eff = riservaValida.info;
-                note = `<span style='color:var(--accent-gold)' title='Subentra: ${riservaValida.obj.nome}'>R</span>`;
-                calciatoreLabel = `<strong>${tit.nome}</strong> <span style="color:#ef4444; font-weight:700;">(${riservaValida.obj.nome})</span>`;
+                nomeEff = riservaValida.nome;
+                subentrato = true;
             } else {
-                note = "<span style='color:var(--accent-red)' title='Senza voto'>S.V.</span>";
-                eff = { voto: 0, fantavoto: 0, sv: true, gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0 };
+                senzaVoto = true;
+                eff = { voto: 0, fantavoto: 0, sv: true };
             }
         } else {
-            eff = {
-                ...vInfo,
-                voto: votoTit,
-                fantavoto: parseVotoNum(vInfo.fantavoto)
-            };
+            eff = { ...vInfo, voto: votoTit, fantavoto: parseVotoNum(vInfo.fantavoto) };
         }
 
         const fantaEff = eff.sv ? 0 : (eff.fantavoto > 0 ? eff.fantavoto : eff.voto);
         totale += fantaEff;
-        const iconeHtml = generaIconeBonusMalus(eff);
-        const ruoloAbbr = (tit.ruolo || "?").charAt(0).toUpperCase();
-
-        html += `<tr>
-            <td class="voti-col-ruolo"><span class="voti-role-badge" title="${tit.ruolo}">${ruoloAbbr}</span></td>
-            <td class="voti-col-player"><div class="marquee-container"><span class="marquee-text">${calciatoreLabel}</span></div></td>
-            <td class="voti-col-stato">${note}</td>
-            <td class="voti-col-voto">${eff.sv ? 'S.V.' : eff.voto}</td>
-            <td class="voti-col-bonus">${iconeHtml}</td>
-            <td class="voti-col-fanta" style="color:var(--accent-blue); font-weight:800;">${fantaEff}</td>
-        </tr>`;
+        const diff = Math.round((fantaEff - eff.voto) * 10) / 10;
+        const diffHtml = (!eff.sv && diff !== 0)
+            ? `<span class="voti-row-diff ${diff > 0 ? "plus" : "minus"}">${diff > 0 ? "+" : ""}${String(diff).replace(".", ",")}</span>`
+            : "";
+        righe.push(`
+            <div class="voti-row ${subentrato ? "voti-row-sub" : ""} ${senzaVoto ? "voti-row-sv" : ""}">
+                <span class="voti-row-role role-${(abbr[tit.ruolo] || "cen").toLowerCase()}">${abbr[tit.ruolo] || "?"}</span>
+                <div class="voti-row-who">
+                    <b>${nomeEff}</b>
+                    <small>${subentrato ? `▲ Subentrato a ${tit.nome}` : (senzaVoto ? "Senza voto" : (tit.squadra || ""))}</small>
+                </div>
+                <div class="voti-row-icons">${generaIconeBonusMalus(eff)}${diffHtml}</div>
+                <div class="voti-row-vote"><b>${eff.sv ? "—" : String(fantaEff).replace(".", ",")}</b><small>${eff.sv ? "sv" : "voto " + String(eff.voto).replace(".", ",")}</small></div>
+            </div>`);
     });
 
     const totaleArrotondato = Math.round(totale * 100) / 100;
-    html += `<tr class="voti-total-row">
-        <td colspan="5" style="text-align:right; color:var(--accent-gold); font-size:12px;">TOTALE:</td>
-        <td style="color:var(--accent-gold); font-size:14px; text-align:center;">${totaleArrotondato}</td>
-    </tr></tbody></table>`;
-    container.innerHTML = html;
-    refreshAllMarquees();
+    container.innerHTML = `
+        <div class="voti-total-banner"><span>PUNTEGGIO FINALE</span><b>${String(totaleArrotondato).replace(".", ",")}</b></div>
+        ${righe.join("")}`;
 }
 
 let isEditingExistingTeam = false;
@@ -4794,7 +4769,7 @@ const TAPPE_TOUR = [
     { sel: "#nav-footer-missioni", azione: "home", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
     { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
     { sel: "#nav-footer-statistiche", titolo: "Le tue statistiche", testo: "Podio, punti, giocatore piu' scelto e le missioni che hai completato." },
-    { sel: "#nav-footer-regolamento", titolo: "Regole sempre a portata", testo: "Nel Regolamento trovi tutto: crediti, stelline skip, tiebreak e questo tour da rivedere." },
+    { sel: "#nav-footer-regolamento", titolo: "Regole sempre a portata", testo: "Nel Regolamento trovi tutto: crediti, stelline skip e tiebreak. Questo tour puoi rivederlo dal Regolamento o dalle Istruzioni in Home." },
     { sel: "#nav-footer-home", titolo: "Pronto a giocare?", testo: "Torna in Home e tocca INIZIA DRAFT. Buon draft, Mister!" }
 ];
 let tappaTourCorrente = 0;
@@ -4909,3 +4884,4 @@ window.addEventListener("resize", () => {
     const overlay = document.getElementById("tour-overlay");
     if (overlay && overlay.style.display !== "none") mostraTappaTour();
 });
+

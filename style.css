@@ -4811,3 +4811,24 @@ h1, h2, h3, h4 {
     background: transparent;
     box-shadow: 0 0 0 3px #ffd23f, 0 0 30px rgba(255, 210, 63, 0.85), 0 0 0 9999px rgba(2, 6, 18, 0.78) !important;
 }
+
+/* Resoconto squadra: dettaglio voti a righe */
+.voti-total-banner{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(255,255,255,.04));border:1.5px solid rgba(251,191,36,.55);border-radius:16px;padding:12px 15px;margin-bottom:12px}
+.voti-total-banner span{font-size:13px;font-weight:900;color:#fff}
+.voti-total-banner b{font-size:28px;font-weight:1000;color:#fbbf24}
+.voti-row{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:10px 11px;margin-bottom:6px}
+.voti-row-sub{border-color:rgba(56,189,248,.55);background:rgba(56,189,248,.1)}
+.voti-row-sv{opacity:.55}
+.voti-row-role{flex:none;width:40px;text-align:center;padding:4px 0;border-radius:8px;font-size:9px;font-weight:1000;color:#081426}
+.voti-row-role.role-por{background:#facc15}.voti-row-role.role-dif{background:#22c55e}
+.voti-row-role.role-cen{background:#38bdf8}.voti-row-role.role-att{background:#ef4444;color:#fff}
+.voti-row-who{flex:1;min-width:0}
+.voti-row-who b{display:block;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voti-row-who small{color:#94a3b8;font-size:10.5px}
+.voti-row-icons{display:flex;align-items:center;gap:5px;flex:none}
+.voti-row-diff{font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:7px}
+.voti-row-diff.plus{background:rgba(34,197,94,.18);color:#4ade80}
+.voti-row-diff.minus{background:rgba(239,68,68,.18);color:#f87171}
+.voti-row-vote{flex:none;width:48px;text-align:right}
+.voti-row-vote b{font-size:18px;color:#fff}
+.voti-row-vote small{display:block;color:#94a3b8;font-size:9px}
