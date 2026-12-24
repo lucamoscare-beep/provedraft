@@ -4832,3 +4832,19 @@ h1, h2, h3, h4 {
 .voti-row-vote{flex:none;width:48px;text-align:right}
 .voti-row-vote b{font-size:18px;color:#fff}
 .voti-row-vote small{display:block;color:#94a3b8;font-size:9px}
+
+/* Scelta giocatore dal campo: sfondo pulito, niente puntini */
+#selection-modal .custom-modal-card,
+#selection-modal .modal-player-item {
+    background-image: none !important;
+}
+#selection-modal .custom-modal-card::after,
+#selection-modal .modal-player-item::after {
+    display: none !important;
+}
+#selection-modal .custom-modal-card {
+    background-color: #0d1d38;
+}
+#selection-modal .modal-player-item {
+    background-color: rgba(255, 255, 255, 0.04);
+}

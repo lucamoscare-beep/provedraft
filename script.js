@@ -3326,7 +3326,12 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
             <div style="max-height: 250px; overflow-y: auto; text-align: left; margin-bottom: 12px;">
     `;
 
-    giocatoriRuolo.forEach(p => {
+    const giocatoriOrdinati = [...giocatoriRuolo].sort((a, b) => {
+        const stato = (p) => schierati.some(s => s.nome === p.nome) ? 2
+            : (riserveSelezionate[ruolo].some(r => r.nome === p.nome) ? 1 : 0);
+        return stato(a) - stato(b);
+    });
+    giocatoriOrdinati.forEach(p => {
         const isTitolarissimo = schierati.some(s => s.nome === p.nome);
         const isRiserva = riserveSelezionate[ruolo].some(r => r.nome === p.nome);
         const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
