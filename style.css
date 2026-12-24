@@ -4848,3 +4848,8 @@ h1, h2, h3, h4 {
 #selection-modal .modal-player-item {
     background-color: rgba(255, 255, 255, 0.04);
 }
+#selection-modal .custom-modal-card::before,
+#selection-modal .modal-player-item::before {
+    display: none !important;
+    background-image: none !important;
+}
