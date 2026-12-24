@@ -2743,7 +2743,7 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
         recapBadge.style.background = "rgba(16, 185, 129, 0.2)";
         recapBadge.style.borderColor = "var(--accent-neon-green)";
         recapBadge.style.color = "var(--accent-neon-green)";
-        recapBadge.innerText = `🔒 SQUADRA SALVATA (GIORNATA ${giornataSquadra})`;
+        recapBadge.innerText = `GIORNATA ${giornataSquadra}`;
     }
 
     const recapCampo = document.getElementById("recap-campo");
@@ -4055,7 +4055,7 @@ function mostraTabellinoVoti(sq) {
 
     const totaleArrotondato = Math.round(totale * 100) / 100;
     container.innerHTML = `
-        <div class="voti-total-banner"><span>PUNTEGGIO FINALE</span><b>${String(totaleArrotondato).replace(".", ",")}</b></div>
+        <div class="voti-total-banner"><span>TOTALE</span><b>${String(totaleArrotondato).replace(".", ",")}</b></div>
         ${righe.join("")}`;
 }
 
