@@ -353,13 +353,6 @@
         </div>
     </div>
 
-    <!-- 3b. LE TUE STANZE (solo se l'utente ha stanze) -->
-    <div id="home-stanze-box" class="welcome-card home-stanze-card" style="display:none;">
-        <h3 class="section-heading-compact"><i class="fa-solid fa-users"></i> Le tue stanze</h3>
-        <div id="home-stanze-list"></div>
-        <button type="button" class="stanze-home-all-btn" onclick="apriSchermataStanze()">Tutte le stanze <i class="fa-solid fa-chevron-right"></i></button>
-    </div>
-
     <!-- 4. KPI AFFIANCATI (GETTONI & SQUADRE ISCRITTE) -->
     <div class="top-info-row">
         <div class="top-info-card tokens-box-inline">
@@ -464,6 +457,14 @@
         <div id="created-teams-container" class="created-teams-list">
             <p style="color:var(--text-muted); font-size:12px;">Nessuna squadra ancora creata per questo turno.</p>
         </div>
+    </div>
+
+    <!-- 7. LE TUE STANZE in fondo (solo se l'utente ha stanze):
+         non disturba draft, gettoni e squadre iscritte -->
+    <div id="home-stanze-box" class="welcome-card home-stanze-card" style="display:none;">
+        <h3 class="section-heading-compact"><i class="fa-solid fa-users"></i> Le tue stanze</h3>
+        <div id="home-stanze-list"></div>
+        <button type="button" class="stanze-home-all-btn" onclick="apriSchermataStanze()">Tutte le stanze <i class="fa-solid fa-chevron-right"></i></button>
     </div>
 </div>
 
