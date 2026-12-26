@@ -388,6 +388,15 @@ function verificaModaleVoti() {
 
     let vista = 0;
     try { vista = Number(localStorage.getItem(chiaveModaleVotiVista(currentUser.uid))) || 0; } catch (e) {}
+    // Controllo anche sul documento utente in Firestore: la modale deve
+    // comparire una sola volta, al primo login dopo la giornata, anche
+    // cambiando telefono/browser o se localStorage viene cancellato.
+    if (Array.isArray(allUsersSnapshotCache)) {
+        const mioDoc = allUsersSnapshotCache.find(u => u.userId === currentUser.uid);
+        if (mioDoc && Number(mioDoc.modaleVotiVistaGiornata) > vista) {
+            vista = Number(mioDoc.modaleVotiVistaGiornata);
+        }
+    }
     if (vista >= giornata) return;
 
     // Serve lo snapshot di tutti gli utenti per calcolare le posizioni.
@@ -479,11 +488,26 @@ function mostraModaleVoti(giornata, migliore, altreSulPodio) {
     }
     generaEffettoPodio(migliore && migliore.rank <= 3 ? migliore.rank : 0);
     modal.style.display = "flex";
+    // Segnata come vista appena compare: e' il messaggio del primo login
+    // dopo la giornata, una volta sola anche se l'utente chiude l'app
+    // senza premere nessun pulsante.
+    segnaModaleVotiComeVista();
 }
 
 function segnaModaleVotiComeVista() {
     if (modaleVotiGiornataCorrente === null) return;
     try { localStorage.setItem(chiaveModaleVotiVista(modaleVotiUidCorrente), String(modaleVotiGiornataCorrente)); } catch (e) {}
+    // Salvataggio anche sul documento utente: cosi' la modale non
+    // ricompare ai login successivi, su nessun dispositivo.
+    if (modaleVotiUidCorrente && typeof db !== "undefined") {
+        db.collection("utenti").doc(modaleVotiUidCorrente)
+            .update({ modaleVotiVistaGiornata: modaleVotiGiornataCorrente })
+            .catch(() => {});
+        if (Array.isArray(allUsersSnapshotCache)) {
+            const mioDoc = allUsersSnapshotCache.find(u => u.userId === modaleVotiUidCorrente);
+            if (mioDoc) mioDoc.modaleVotiVistaGiornata = modaleVotiGiornataCorrente;
+        }
+    }
 }
 
 function chiudiModaleVoti() {
@@ -1065,6 +1089,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
                 userId: doc.id,
                 username: getRealUsername(uData, null),
                 photoURL: uData.photoURL || null,
+                modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
                 squadre: squadreArr
             });
             squadreArr.forEach(sq => {
@@ -1877,6 +1902,7 @@ async function apriSchermataClassifica(giornata) {
                 userId: doc.id,
                 username,
                 photoURL: uData.photoURL || null,
+                modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
                 squadre: squadreArr
             });
 
@@ -2450,6 +2476,7 @@ async function ottieniPodiStats(uid) {
             userId: doc.id,
             username: getRealUsername(uData, null),
             photoURL: uData.photoURL || null,
+            modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
             squadre: uData.squadre || []
         });
     });
