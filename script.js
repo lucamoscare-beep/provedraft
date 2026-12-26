@@ -5479,6 +5479,7 @@ async function invitaConLinkStanza() {
         const codice = new URLSearchParams(location.search).get("stanza");
         if (codice) {
             sessionStorage.setItem("1di5_stanza_invito", codice.trim().toUpperCase());
+            sessionStorage.setItem("1di5_tour_rimandato_invito", "1");
             const url = new URL(location.href);
             url.searchParams.delete("stanza");
             history.replaceState(null, "", url.pathname + url.search + url.hash);
@@ -5696,6 +5697,10 @@ function avviaTourGuidato(forzato) {
     if (tourInAvvio) return;
     if (!forzato) {
         try { if (localStorage.getItem(STORAGE_KEY_TOUR_VISTO)) return; } catch (e) {}
+        // Arrivo da invito stanza: niente tour in questa apertura,
+        // l'utente deve decidere sull'invito e fare il draft.
+        // Il tour partira' alla prossima apertura normale.
+        try { if (sessionStorage.getItem("1di5_tour_rimandato_invito")) return; } catch (e) {}
     }
     // Se una modale e' in corso o in coda, il tour aspetta: niente conflitti.
     if (!forzato && (modaleInCorso || codaModali.length > 0)) {
