@@ -4935,3 +4935,16 @@ h1, h2, h3, h4 {
 .home-stanza-row b { color:#fff; overflow-wrap:anywhere; }
 .home-stanza-row span { flex:0 0 auto; color:#fde68a; font-weight:900; }
 .stanze-home-all-btn { width:100%; min-height:44px; border:0; border-radius:12px; background:linear-gradient(135deg,#34d399,#059669); color:#052e16; font-weight:900; cursor:pointer; }
+
+/* Stanze: righe formazione cliccabili + invito link */
+.stanza-rank-click { width:100%; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+.stanza-rank-click:active { transform:scale(.99); }
+.stanza-rank-eye { flex:none; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:rgba(56,189,248,.16); border:1px solid rgba(56,189,248,.55); color:#7dd3fc; font-size:16px; }
+.stanza-share-btn { min-height:44px; padding:0 16px; border-radius:12px; border:0; background:linear-gradient(135deg,#4ade80,#16a34a); color:#052e16; font-weight:900; cursor:pointer; }
+.stanza-code-row { flex-wrap:wrap; }
+
+/* Modale invito stanza: stessa famiglia delle altre modali, accento teal stanze */
+.stanza-invite-card { border-color: rgba(52,211,153,.65) !important; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 34px rgba(52,211,153,.35) !important; }
+.stanza-invite-card .new-mission-modal-icon { background: linear-gradient(135deg,#2dd4bf,#0e7490) !important; }
+.stanza-invite-card .new-mission-modal-go { background: linear-gradient(135deg,#34d399,#059669); color:#052e16; }
+#stanza-invite-text strong { color:#fff; }

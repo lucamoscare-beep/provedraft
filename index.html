@@ -435,6 +435,19 @@
         </div>
     </div>
 
+    <!-- MODALE INVITO STANZA (da link ?stanza=CODICE): l'utente decide -->
+    <div id="stanza-invite-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="stanza-invite-title">
+        <div class="new-mission-modal-card stanza-invite-card">
+            <div class="new-mission-modal-icon"><i class="fa-solid fa-users"></i></div>
+            <h2 id="stanza-invite-title" class="new-mission-modal-title">Sei stato invitato in una stanza!</h2>
+            <p id="stanza-invite-text" class="new-mission-modal-text"></p>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" id="stanza-invite-join" onclick="accettaInvitoStanza()">Entra nella stanza col Draft</button>
+                <button type="button" class="new-mission-modal-later" onclick="rifiutaInvitoStanza()">Non ora</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODALE VOTI / PODIO GIORNATA -->
     <div id="votes-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="votes-modal-title">
         <div id="votes-modal-card" class="new-mission-modal-card votes-modal-card green">
@@ -1049,7 +1062,7 @@
             <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
-            <button id="btn-recap-back-classifica" onclick="apriSchermataClassifica(currentSelectedMatchday)" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
+            <button id="btn-recap-back-classifica" onclick="tornaDaRecap()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
                 <i class="fa-solid fa-ranking-star"></i> Classifica
             </button>
         </div>

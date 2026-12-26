@@ -1037,6 +1037,7 @@ auth.onAuthStateChanged(async (user) => {
         await verificaDisponibilitaVotiOk();
         await verificaECalcolaVotiAutomaticamente();
         await caricaDatiUtenteCloud();
+        if (typeof gestisciInvitoStanzaPendente === "function") gestisciInvitoStanzaPendente();
     } else {
         currentUser = null;
         if (modal) modal.style.display = 'flex';
@@ -2711,7 +2712,9 @@ async function apriRecapSquadraUtenteCorrente(index) {
     renderRecapScreenReadOnly(sq, username, false, ownerId);
 }
 
-async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata) {
+let recapOrigine = "classifica";
+async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata, origine) {
+    recapOrigine = origine === "stanza" ? "stanza" : "classifica";
     try {
         const doc = await db.collection("utenti").doc(userId).get();
         if (!doc.exists) {
@@ -2739,6 +2742,14 @@ async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata) {
     }
 }
 
+function tornaDaRecap() {
+    if (recapOrigine === "stanza" && typeof stanzaCorrente !== "undefined" && stanzaCorrente) {
+        apriSchermataStanze().then(() => apriDettaglioStanza(stanzaCorrente.id));
+    } else {
+        apriSchermataClassifica(currentSelectedMatchday);
+    }
+}
+
 function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ownerUserId = null) {
     nascondiTutteLeSchermate();
     setActiveFooterNav(null);
@@ -2753,6 +2764,9 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
 
     const btnBackClassifica = document.getElementById("btn-recap-back-classifica");
     btnBackClassifica.style.display = fromClassifica ? "inline-flex" : "none";
+    btnBackClassifica.innerHTML = recapOrigine === "stanza"
+        ? '<i class="fa-solid fa-users"></i> Torna alla stanza'
+        : '<i class="fa-solid fa-ranking-star"></i> Classifica';
 
     const btnModifica = document.getElementById("btn-recap-modifica-formazione");
     const isOwner = currentUser && ownerUserId === currentUser.uid;
@@ -5068,7 +5082,6 @@ async function creaStanza() {
 }
 
 async function entraInStanza() {
-    if (!currentUser) return;
     const codice = (document.getElementById("stanza-codice-input").value || "").trim().toUpperCase();
     if (!codice) {
         mostraNotifica("Codice mancante", "Inserisci il codice invito che ti hanno dato.", "warning");
@@ -5076,6 +5089,14 @@ async function entraInStanza() {
     }
     const btn = document.getElementById("stanza-join-confirm");
     if (btn) btn.disabled = true;
+    try { await entraInStanzaConCodice(codice, false); }
+    finally { if (btn) btn.disabled = false; }
+}
+
+async function entraInStanzaConCodice(codice, daLink) {
+    if (!currentUser) return;
+    codice = String(codice || "").trim().toUpperCase();
+    if (!codice) return;
     try {
         const snap = await db.collection("stanze").where("codice", "==", codice).get();
         if (snap.empty) {
@@ -5102,12 +5123,23 @@ async function entraInStanza() {
         aggiornaBoxStanzeHome();
         mostraNotifica(giaDentro ? "Sei già dentro" : "Benvenuto nella stanza!",
             "Stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong>, giornate " +
-            stanza.giornataInizio + "–" + stanza.giornataFine + ".", "success");
-        apriDettaglioStanza(stanza.id);
+            stanza.giornataInizio + "–" + stanza.giornataFine + "." +
+            (daLink ? " Ora scegli il nome della squadra e fai il Draft: varra' per la classifica generale e per la stanza." : ""), "success");
+        if (daLink) {
+            // Da invito: dritto al Draft in Home, con scelta del nome squadra.
+            codaModaliInPausa = false;
+            tornaAllaHome();
+            setTimeout(() => {
+                const box = document.getElementById("new-team-creation-area");
+                const input = document.getElementById("new-team-name-input");
+                if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+                if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+            }, 350);
+        } else {
+            apriDettaglioStanza(stanza.id);
+        }
     } catch (e) {
         mostraNotifica("Errore", "Impossibile entrare nella stanza: " + escapeHtmlStanze(e.message), "error");
-    } finally {
-        if (btn) btn.disabled = false;
     }
 }
 
@@ -5143,6 +5175,122 @@ async function apriDettaglioStanza(stanzaId) {
     renderDettaglioStanza();
 }
 
+function linkInvitoStanza(codice) {
+    return location.origin + location.pathname + "?stanza=" + encodeURIComponent(codice);
+}
+
+async function invitaConLinkStanza() {
+    if (!stanzaCorrente) return;
+    const link = linkInvitoStanza(stanzaCorrente.codice);
+    const testo = "Entra nella mia stanza \"" + stanzaCorrente.nome + "\" su 1di5! " +
+        "Apri il link, fai login e decidi se entrare. Codice stanza: " + stanzaCorrente.codice;
+    if (navigator.share) {
+        try { await navigator.share({ title: "Stanza 1di5: " + stanzaCorrente.nome, text: testo, url: link }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try {
+        await navigator.clipboard.writeText(testo + "\n" + link);
+        mostraNotifica("Link copiato", "Link di invito copiato: incollalo su WhatsApp o dove vuoi.<br><strong>" + escapeHtmlStanze(link) + "</strong>", "success");
+    } catch (e) {
+        mostraNotifica("Link di invito", "Copia questo link e mandalo ai tuoi amici:<br><strong>" + escapeHtmlStanze(link) + "</strong>", "info");
+    }
+}
+
+// Codice stanza arrivato da link (?stanza=CODICE): salvato subito e
+// tolto dall'URL, cosi' sopravvive al login e non rientra a ogni ricarica.
+(function catturaCodiceStanzaDaUrl() {
+    try {
+        const codice = new URLSearchParams(location.search).get("stanza");
+        if (codice) {
+            sessionStorage.setItem("1di5_stanza_invito", codice.trim().toUpperCase());
+            const url = new URL(location.href);
+            url.searchParams.delete("stanza");
+            history.replaceState(null, "", url.pathname + url.search + url.hash);
+        }
+    } catch (e) {}
+})();
+
+let invitoStanzaInGestione = false;
+let invitoStanzaCorrente = null;
+
+// Invito da link: NIENTE ingresso automatico. L'utente atterra in Home,
+// vede chi lo ha invitato e decide lui con la modale. Il codice viene
+// tolto da sessionStorage subito: se chiude senza decidere, vale come
+// "Non ora" e l'invito non ricompare a ogni ricarica.
+async function gestisciInvitoStanzaPendente() {
+    if (!currentUser || invitoStanzaInGestione) return;
+    let codice = null;
+    try { codice = sessionStorage.getItem("1di5_stanza_invito"); } catch (e) {}
+    if (!codice) return;
+    invitoStanzaInGestione = true;
+    try { sessionStorage.removeItem("1di5_stanza_invito"); } catch (e) {}
+    try {
+        const snap = await db.collection("stanze").where("codice", "==", codice).get();
+        if (snap.empty) {
+            mostraNotifica("Invito non valido",
+                "Nessuna stanza con codice <strong>" + escapeHtmlStanze(codice) +
+                "</strong>. Chiedi a chi ti ha invitato di rimandarti il link.", "error");
+            return;
+        }
+        const doc = snap.docs[0];
+        const stanza = Object.assign({ id: doc.id }, doc.data());
+        const giaDentro = (stanza.membri || []).some(m => m && m.uid === currentUser.uid);
+        if (giaDentro) {
+            mostraNotifica("Sei già dentro",
+                "Fai già parte della stanza <strong>" + escapeHtmlStanze(stanza.nome) +
+                "</strong>: la trovi in Stanze e nel box in fondo alla Home.", "success");
+            return; // resta in Home
+        }
+        invitoStanzaCorrente = stanza;
+        // Priorita' nella coda modali: dopo la modale voti/podio (risultato
+        // di giornata), prima di missioni/completate. Il tour aspetta la coda.
+        if (tipoModaleInCorso !== "invito-stanza" && !codaModali.some(m => m.tipo === "invito-stanza")) {
+            const posVoti = codaModali.findIndex(m => m.tipo === "voti");
+            const voce = { tipo: "invito-stanza", mostraFn: mostraModaleInvitoStanza };
+            if (posVoti >= 0) codaModali.splice(posVoti + 1, 0, voce);
+            else codaModali.unshift(voce);
+            processaCodaModali();
+        }
+    } catch (e) {
+        mostraNotifica("Errore", "Impossibile verificare l'invito: " + escapeHtmlStanze(e.message), "error");
+    } finally {
+        invitoStanzaInGestione = false;
+    }
+}
+
+function mostraModaleInvitoStanza() {
+    const stanza = invitoStanzaCorrente;
+    const modal = document.getElementById("stanza-invite-modal");
+    const text = document.getElementById("stanza-invite-text");
+    if (!stanza || !modal || !text) { rilasciaCodaModali(); return; }
+    const partecipanti = (stanza.membri || []).length;
+    text.innerHTML = "Sei stato invitato nella stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong>" +
+        (stanza.creatoreUsername ? ", creata da <strong>" + escapeHtmlStanze(stanza.creatoreUsername) + "</strong>" : "") +
+        ".<br>Giornate " + stanza.giornataInizio + "\u2013" + stanza.giornataFine +
+        " \u00b7 " + partecipanti + (partecipanti === 1 ? " partecipante" : " partecipanti") +
+        ".<br>Le squadre che crei dalla Home conteranno anche in questa stanza.";
+    modal.style.display = "flex";
+}
+
+function chiudiModaleInvitoStanza() {
+    const modal = document.getElementById("stanza-invite-modal");
+    if (modal) modal.style.display = "none";
+}
+
+async function accettaInvitoStanza() {
+    const stanza = invitoStanzaCorrente;
+    invitoStanzaCorrente = null;
+    chiudiModaleInvitoStanza();
+    rilasciaCodaModali();
+    if (stanza) await entraInStanzaConCodice(stanza.codice, true);
+}
+
+function rifiutaInvitoStanza() {
+    invitoStanzaCorrente = null;
+    chiudiModaleInvitoStanza();
+    rilasciaCodaModali(); // resta in Home, non entra
+}
+
 function copiaCodiceStanza() {
     if (!stanzaCorrente) return;
     const codice = stanzaCorrente.codice;
@@ -5173,7 +5321,8 @@ function renderDettaglioStanza() {
             '<div class="stanza-card-meta">Giornate ' + stanza.giornataInizio + '–' + stanza.giornataFine +
             ' · ' + (stanza.membri || []).length + ' partecipanti · creata da ' + escapeHtmlStanze(stanza.creatoreUsername || "") + '</div>' +
             '<div class="stanza-code-row"><span class="stanza-code-badge">' + escapeHtmlStanze(stanza.codice) + '</span>' +
-            '<button type="button" class="stanza-copy-btn" onclick="copiaCodiceStanza()"><i class="fa-solid fa-copy"></i> Copia codice invito</button></div>' +
+            '<button type="button" class="stanza-copy-btn" onclick="copiaCodiceStanza()"><i class="fa-solid fa-copy"></i> Copia codice</button>' +
+            '<button type="button" class="stanza-share-btn" onclick="invitaConLinkStanza()"><i class="fa-solid fa-share-nodes"></i> Invita con link</button></div>' +
             '</div>';
     }
     const pills = document.getElementById("stanza-giornata-pills");
@@ -5194,12 +5343,13 @@ function renderDettaglioStanza() {
             html += '<div class="stanze-empty">Nessuna squadra dei partecipanti per questa giornata.</div>';
         } else {
             html += lista.map(r =>
-                '<div class="stanza-rank-row' + (currentUser && r.uid === currentUser.uid ? " me" : "") + '">' +
+                '<button type="button" class="stanza-rank-row stanza-rank-click" title="Vedi formazione" aria-label="Vedi formazione di ' + escapeHtmlStanze(r.nomeSquadra) + '" onclick="visualizzaSquadraGenerica(\'' + r.uid + '\', \'' + String(r.nomeSquadra).replace(/'/g, "\\'") + '\', ' + giornataStanzaSelezionata + ', \'stanza\')">' +
                 '<div class="stanza-rank-pos">' + r.rank + '°</div>' +
                 '<div class="stanza-rank-main"><div class="stanza-rank-nome">' + escapeHtmlStanze(r.nomeSquadra) + '</div>' +
                 '<div class="stanza-rank-sub">' + escapeHtmlStanze(r.username) + ' · budget residuo ' + r.budgetResiduo + ' cr</div></div>' +
                 '<div class="stanza-rank-pts">' + (r.punteggio === null ? "—" : formattaPuntiStanze(r.punteggio)) +
-                '<small>' + (r.punteggio === null ? "in attesa di voti" : "punti") + '</small></div></div>'
+                '<small>' + (r.punteggio === null ? "in attesa di voti" : "punti") + '</small></div>' +
+                '<div class="stanza-rank-eye"><i class="fa-solid fa-eye"></i></div></button>'
             ).join("");
         }
         boxGiornata.innerHTML = html;
