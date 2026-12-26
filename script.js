@@ -4515,6 +4515,141 @@ function apriPannelloAdmin() {
     if (gInput) gInput.value = ACTIVE_MATCHDAY;
 
     caricaStatisticheAdmin();
+    caricaStanzeAdmin();
+}
+
+// ===== BACKOFFICE: GESTIONE STANZE =====
+let stanzeAdminCache = [];
+let stanzaAdminApertaId = null;
+
+async function caricaStanzeAdmin() {
+    const box = document.getElementById("admin-stanze-elenco");
+    if (!box) return;
+    box.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">Caricamento stanze...</p>';
+    try {
+        const snap = await db.collection("stanze").get();
+        stanzeAdminCache = snap.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
+        stanzeAdminCache.sort((a, b) => (b.creataIl || 0) - (a.creataIl || 0));
+        renderStanzeAdmin();
+    } catch (e) {
+        box.innerHTML = '<p style="font-size:12px; color:#f87171;">Errore nel caricamento delle stanze: ' +
+            escapeHtmlStanze(e.message) + '</p>';
+    }
+}
+
+function renderStanzeAdmin() {
+    const box = document.getElementById("admin-stanze-elenco");
+    if (!box) return;
+    const cercaEl = document.getElementById("admin-stanze-cerca");
+    const cerca = cercaEl ? cercaEl.value.trim().toLowerCase() : "";
+    const lista = stanzeAdminCache.filter(st =>
+        !cerca || String(st.nome || "").toLowerCase().includes(cerca) ||
+        String(st.codice || "").toLowerCase().includes(cerca));
+    if (!lista.length) {
+        box.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">' +
+            (stanzeAdminCache.length ? "Nessuna stanza corrisponde alla ricerca." : "Nessuna stanza creata finora.") + '</p>';
+        return;
+    }
+    box.innerHTML = lista.map(st => {
+        const membri = Array.isArray(st.membri) ? st.membri : [];
+        const aperta = stanzaAdminApertaId === st.id;
+        const data = st.creataIl ? new Date(st.creataIl).toLocaleDateString("it-IT") : "";
+        let html = '<div style="background:rgba(15,23,42,.65); border:1px solid rgba(52,211,153,.3); border-radius:12px; padding:12px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start;">' +
+            '<div style="min-width:0;">' +
+            '<div style="color:#fff; font-weight:900; font-size:15px; overflow-wrap:anywhere;">' + escapeHtmlStanze(st.nome || "Stanza senza nome") + '</div>' +
+            '<div style="font-size:12px; color:var(--text-muted); margin-top:3px; line-height:1.5;">' +
+            'Codice <strong style="color:#fde68a;">' + escapeHtmlStanze(st.codice || "-") + '</strong>' +
+            ' · creata da ' + escapeHtmlStanze(st.creatoreUsername || "-") +
+            ' · giornate ' + st.giornataInizio + '–' + st.giornataFine +
+            ' · ' + membri.length + (membri.length === 1 ? " partecipante" : " partecipanti") +
+            (data ? ' · ' + data : '') + '</div></div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn-action-primary" style="padding:9px 13px; font-size:12px; flex:none;" onclick="toggleStanzaAdmin(\'' + st.id + '\')">' +
+            '<i class="fa-solid fa-users"></i> ' + (aperta ? "Chiudi" : "Partecipanti") + '</button>' +
+            '<button type="button" class="btn-action-danger" style="padding:9px 13px; font-size:12px; flex:none;" onclick="cancellaStanzaAdmin(\'' + st.id + '\')">' +
+            '<i class="fa-solid fa-trash"></i> Cancella stanza</button>' +
+            '</div></div>';
+        if (aperta) {
+            html += '<div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">';
+            if (!membri.length) {
+                html += '<p style="font-size:12px; color:var(--text-muted); margin:0;">Nessun partecipante.</p>';
+            } else {
+                html += membri.map(m =>
+                    '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:9px 12px;">' +
+                    '<div style="min-width:0;"><div style="color:#fff; font-weight:800; font-size:14px; overflow-wrap:anywhere;">' +
+                    escapeHtmlStanze(m.username || "Utente") +
+                    (m.uid === st.creatoreUid ? ' <span style="color:#fde68a; font-size:11px;">(creatore)</span>' : '') + '</div>' +
+                    '<div style="font-size:11px; color:var(--text-muted);">uid ' + escapeHtmlStanze(String(m.uid || "").slice(0, 8)) + '…</div></div>' +
+                    '<button type="button" class="btn-action-danger" style="padding:8px 12px; font-size:12px; flex:none;" onclick="rimuoviMembroStanzaAdmin(\'' + st.id + '\',\'' + m.uid + '\')">' +
+                    '<i class="fa-solid fa-user-minus"></i> Rimuovi</button></div>'
+                ).join("");
+            }
+            html += '</div>';
+        }
+        return html + '</div>';
+    }).join("");
+}
+
+function toggleStanzaAdmin(id) {
+    stanzaAdminApertaId = stanzaAdminApertaId === id ? null : id;
+    renderStanzeAdmin();
+}
+
+async function rimuoviMembroStanzaAdmin(stanzaId, uid) {
+    const st = stanzeAdminCache.find(x => x.id === stanzaId);
+    if (!st) return;
+    const membro = (st.membri || []).find(m => m.uid === uid);
+    const nomeUtente = membro ? (membro.username || "questo utente") : "questo utente";
+    const ok = await mostraConferma("Rimuovere dalla stanza?",
+        "Vuoi rimuovere <strong>" + escapeHtmlStanze(nomeUtente) + "</strong> dalla stanza <strong>" +
+        escapeHtmlStanze(st.nome || "") + "</strong>?<br><br>Le sue squadre e il suo account NON vengono cancellati: " +
+        "esce solo da questa stanza e non comparira' piu' nelle sue classifiche.",
+        "warning", "Sì, rimuovi", "Annulla");
+    if (!ok) return;
+    try {
+        const nuoviMembri = (st.membri || []).filter(m => m.uid !== uid);
+        const nuoviUids = (st.membriUids || []).filter(u => u !== uid);
+        await db.collection("stanze").doc(stanzaId).update({ membri: nuoviMembri, membriUids: nuoviUids });
+        st.membri = nuoviMembri; st.membriUids = nuoviUids;
+        if (typeof mieStanze !== "undefined") {
+            const mia = mieStanze.find(x => x.id === stanzaId);
+            if (mia) { mia.membri = nuoviMembri; mia.membriUids = nuoviUids; }
+        }
+        renderStanzeAdmin();
+        mostraNotifica("Utente rimosso", "<strong>" + escapeHtmlStanze(nomeUtente) +
+            "</strong> non fa piu' parte della stanza <strong>" + escapeHtmlStanze(st.nome || "") + "</strong>.", "success");
+    } catch (e) {
+        mostraNotifica("Errore", "Rimozione non riuscita: " + escapeHtmlStanze(e.message), "error");
+    }
+}
+
+async function cancellaStanzaAdmin(stanzaId) {
+    const st = stanzeAdminCache.find(x => x.id === stanzaId);
+    if (!st) return;
+    const n = (st.membri || []).length;
+    const ok = await mostraConferma("Cancellare la stanza?",
+        "Vuoi cancellare definitivamente la stanza <strong>" + escapeHtmlStanze(st.nome || "") +
+        "</strong> (codice " + escapeHtmlStanze(st.codice || "-") + ", " + n +
+        (n === 1 ? " partecipante" : " partecipanti") + ")?<br><br>" +
+        "La stanza sparisce per tutti i partecipanti. Le loro squadre e i loro account NON vengono cancellati, " +
+        "e la classifica generale non cambia.",
+        "error", "Sì, cancella", "Annulla");
+    if (!ok) return;
+    try {
+        await db.collection("stanze").doc(stanzaId).delete();
+        stanzeAdminCache = stanzeAdminCache.filter(x => x.id !== stanzaId);
+        if (stanzaAdminApertaId === stanzaId) stanzaAdminApertaId = null;
+        if (typeof mieStanze !== "undefined") {
+            mieStanze = mieStanze.filter(x => x.id !== stanzaId);
+            if (typeof aggiornaBoxStanzeHome === "function") aggiornaBoxStanzeHome();
+        }
+        renderStanzeAdmin();
+        mostraNotifica("Stanza cancellata", "La stanza <strong>" + escapeHtmlStanze(st.nome || "") +
+            "</strong> e' stata cancellata.", "success");
+    } catch (e) {
+        mostraNotifica("Errore", "Cancellazione non riuscita: " + escapeHtmlStanze(e.message), "error");
+    }
 }
 
 async function caricaStatisticheAdmin() {

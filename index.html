@@ -548,6 +548,27 @@
             </div>
         </div>
     </div>
+
+    <!-- STANZE: gestione completa da backoffice -->
+    <div class="profilo-section-card" style="border: 1px solid rgba(52, 211, 153, 0.35); margin-top: 15px;">
+        <h3 style="color: #34d399; font-size: 15px; margin-bottom: 6px;">
+            <i class="fa-solid fa-users"></i> Stanze
+        </h3>
+        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">
+            Tutte le stanze create dagli utenti. Apri una stanza per vedere i partecipanti,
+            rimuovere un utente dalla stanza o cancellare la stanza intera.
+            Rimuovere un utente non cancella le sue squadre ne' il suo account.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <input type="search" id="admin-stanze-cerca" class="styled-input" placeholder="Cerca per nome o codice stanza" style="flex:1; min-width:200px; padding:10px; font-size:14px;" oninput="renderStanzeAdmin()">
+            <button type="button" onclick="caricaStanzeAdmin()" class="btn-action-primary" style="padding:10px 16px; font-size:12px; flex:none;">
+                <i class="fa-solid fa-rotate"></i> Aggiorna
+            </button>
+        </div>
+        <div id="admin-stanze-elenco" style="display:flex; flex-direction:column; gap:10px;">
+            <p style="font-size:12px; color:var(--text-muted);">Caricamento stanze...</p>
+        </div>
+    </div>
 </div>
 
 <!-- PAGINA CLASSIFICA -->
