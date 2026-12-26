@@ -4974,7 +4974,7 @@ function mostraFormCreaStanza() {
     if (form) form.style.display = "block";
     aggiornaNotaDurataStanza();
     const sel = document.getElementById("stanza-durata-select");
-    if (sel) sel.onchange = aggiornaNotaDurataStanza;
+    if (sel) { sel.onchange = aggiornaNotaDurataStanza; sel.oninput = aggiornaNotaDurataStanza; }
     const input = document.getElementById("stanza-nome-input");
     if (input) input.focus();
 }
@@ -4998,10 +4998,15 @@ function aggiornaNotaDurataStanza() {
     const sel = document.getElementById("stanza-durata-select");
     const nota = document.getElementById("stanza-durata-note");
     if (!sel || !nota) return;
-    const durata = Number(sel.value) || 5;
-    const fine = Math.min(38, ACTIVE_MATCHDAY + durata - 1);
+    const maxDurata = Math.max(1, 38 - ACTIVE_MATCHDAY + 1);
+    sel.max = maxDurata;
+    let durata = Math.floor(Number(sel.value)) || 1;
+    durata = Math.max(1, Math.min(maxDurata, durata));
+    const fine = ACTIVE_MATCHDAY + durata - 1;
     nota.textContent = "Da giornata " + ACTIVE_MATCHDAY + " a giornata " + fine +
-        ". Tutte le squadre che crei in questo periodo contano nella stanza e nella classifica generale.";
+        " (" + durata + (durata === 1 ? " giornata" : " giornate") +
+        "). Puoi scegliere da 1 a " + maxDurata + ", fino a fine campionato. " +
+        "Tutte le squadre che crei in questo periodo contano nella stanza e nella classifica generale.";
 }
 
 function generaCodiceStanza() {
@@ -5020,7 +5025,8 @@ async function creaStanza() {
         mostraNotifica("Nome mancante", "Dai un nome alla stanza, es. <strong>Amici del bar</strong>.", "warning");
         return;
     }
-    const durata = Number(document.getElementById("stanza-durata-select").value) || 5;
+    const maxDurata = Math.max(1, 38 - ACTIVE_MATCHDAY + 1);
+    const durata = Math.max(1, Math.min(maxDurata, Math.floor(Number(document.getElementById("stanza-durata-select").value)) || 1));
     const btn = document.getElementById("stanza-create-confirm");
     if (btn) btn.disabled = true;
     try {

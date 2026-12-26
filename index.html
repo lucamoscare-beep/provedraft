@@ -1151,14 +1151,8 @@
             <h3><i class="fa-solid fa-door-open"></i> Nuova stanza</h3>
             <label class="stanze-label" for="stanza-nome-input">Nome della stanza</label>
             <input type="text" id="stanza-nome-input" class="styled-input stanze-input" placeholder="Es. Amici del bar" maxlength="40">
-            <label class="stanze-label" for="stanza-durata-select">Durata</label>
-            <select id="stanza-durata-select" class="styled-input stanze-input">
-                <option value="1">1 giornata</option>
-                <option value="3">3 giornate</option>
-                <option value="5" selected>5 giornate</option>
-                <option value="10">10 giornate</option>
-                <option value="19">19 giornate (mezzo campionato)</option>
-            </select>
+            <label class="stanze-label" for="stanza-durata-select">Quante giornate dura la stanza?</label>
+            <input type="number" id="stanza-durata-select" class="styled-input stanze-input" value="5" min="1" max="38" step="1" inputmode="numeric">
             <p class="stanze-form-note" id="stanza-durata-note"></p>
             <div class="stanze-form-actions">
                 <button type="button" class="stanze-btn-create" id="stanza-create-confirm" onclick="creaStanza()">Crea e genera codice</button>
