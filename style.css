@@ -296,6 +296,7 @@ h1, h2, h3, h4 {
 #classifica-screen,
 #profilo-screen,
 #missioni-screen,
+#stanze-screen,
 #admin-screen {
     flex: 1 1 auto;
     width: 100%;
@@ -314,6 +315,7 @@ h1, h2, h3, h4 {
 #classifica-screen::-webkit-scrollbar,
 #profilo-screen::-webkit-scrollbar,
 #missioni-screen::-webkit-scrollbar,
+#stanze-screen::-webkit-scrollbar,
 #admin-screen::-webkit-scrollbar {
     display: none;
 }
