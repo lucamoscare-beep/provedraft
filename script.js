@@ -5314,7 +5314,11 @@ async function apriDettaglioStanza(stanzaId) {
 }
 
 function linkInvitoStanza(codice) {
-    return location.origin + location.pathname + "?stanza=" + encodeURIComponent(codice);
+    // Base provvisoria Vercel con token di condivisione: senza questo
+    // parametro il sito di prova non si apre per gli invitati.
+    // Quando ci sara' il dominio definitivo, cambiare solo questa riga.
+    const base = "https://sitodiprovafantadraft.vercel.app?_vercel_share=pSRnb7qCWbrUjDVQwFHB0h8y7c3z1aXA";
+    return base + "&stanza=" + encodeURIComponent(codice);
 }
 
 async function invitaConLinkStanza() {
