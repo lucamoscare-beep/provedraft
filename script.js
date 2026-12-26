@@ -5204,9 +5204,12 @@ async function creaStanza() {
         document.getElementById("stanza-nome-input").value = "";
         renderElencoStanze();
         aggiornaBoxStanzeHome();
+        const linkInvito = linkInvitoStanza(codice);
         mostraNotifica("Stanza creata!",
             "La stanza <strong>" + escapeHtmlStanze(nome) + "</strong> è pronta.<br>" +
-            "Manda questo codice ai tuoi amici: <strong style=\"font-size:20px; letter-spacing:3px;\">" + codice + "</strong>",
+            "Codice: <strong style=\"font-size:20px; letter-spacing:3px;\">" + codice + "</strong><br>" +
+            "Link di invito da mandare ai tuoi amici:<br><strong style=\"word-break:break-all;\">" + escapeHtmlStanze(linkInvito) + "</strong><br>" +
+            "Nel dettaglio stanza trovi anche il pulsante <strong>Invita con link</strong> per condividerlo subito.",
             "success");
         apriDettaglioStanza(ref.id);
     } catch (e) {
