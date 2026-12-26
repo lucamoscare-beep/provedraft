@@ -15,6 +15,127 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 
 // ----------------------------------------------------
+// FILTRO NOMI: bestemmie, parolacce e insulti
+// Applicato a nome squadra, nome stanza e username.
+// Controllo lato client: aggirabile modificando il codice,
+// per il lancio pubblico va replicato lato server/Firestore.
+// ----------------------------------------------------
+// Radici con desinenze ammesse: cosi' "cazzaniga" (cognome),
+// "cazzuola" (attrezzo) e "puttanesca" (piatto) NON vengono
+// bloccati, mentre le forme offensive si'.
+const RADICI_VIETATE_NOMI = [
+    // Italiano: parolacce e insulti
+    ["cazz", ["o", "i", "ata", "ate", "ati", "otto", "otti", "one", "oni", "uto", "uta"]],
+    ["incazz", ["ato", "ata", "ati", "ate", "o", "a"]],
+    ["stronz", ["o", "a", "i", "e", "ata", "ate", "one", "oni"]],
+    ["coglion", ["e", "i", "ata", "ate", "azzo", "azza", "azzi"]],
+    ["minchi", ["a", "e", "one", "oni", "ata", "ate"]],
+    ["puttan", ["a", "e", "ata", "ate", "iere", "ieri", "ella", "elle"]],
+    ["troi", ["a", "e", "ata", "ate", "one", "oni", "accia", "acce"]],
+    ["merd", ["a", "e", "oso", "osa", "osi", "ose", "accia", "acce", "aio"]],
+    ["bastard", ["o", "a", "i", "e", "ata", "ate"]],
+    ["vaffancul", ["o"]], ["affancul", ["o"]], ["fancul", ["o"]],
+    ["cul", ["o", "i", "one", "ona", "oni", "one"]],
+    ["fig", ["a", "he"]], ["fic", ["a", "he"]],
+    ["zoccol", ["a", "e", "one", "oni"]],
+    ["mignott", ["a", "e", "one", "oni"]],
+    ["bagasci", ["a", "e"]],
+    ["segaiol", ["o", "i"]],
+    ["pompin", ["o", "i"]],
+    ["scopat", ["a", "e"]], ["chiavat", ["a", "e"]], ["trombat", ["a", "e"]],
+    ["inculat", ["o", "a", "i", "e"]],
+    ["sborr", ["a", "e", "ata", "ate"]],
+    ["tetton", ["a", "e"]],
+    ["froci", ["o", "i"]], ["culatton", ["e", "i"]],
+    ["mongoloid", ["e", "i"]], ["ritardat", ["o", "a", "i", "e"]],
+    ["deficient", ["e", "i"]], ["cretin", ["o", "a", "i", "e"]],
+    ["imbecill", ["e", "i"]], ["idiot", ["a", "i", "e", "o"]],
+    ["terron", ["e", "i"]],
+    ["negr", ["o", "i", "accio", "accia", "acci"]],
+    ["scroto", [""]], ["testicol", ["o", "i"]],
+    // English
+    ["fuck", ["", "s", "er", "ers", "ing", "ed", "face", "head", "off"]],
+    ["motherfuck", ["er", "ers", "ing"]],
+    ["shit", ["", "s", "ty", "head", "face"]], ["bullshit", ["", "s"]],
+    ["bitch", ["", "es", "y"]],
+    ["bastard", ["", "s"]],
+    ["asshol", ["e", "es"]], ["arsehol", ["e", "es"]],
+    ["ass", ["", "es"]],
+    ["dick", ["", "s", "head", "heads"]],
+    ["cock", ["", "s", "head"]],
+    ["puss", ["y", "ies"]],
+    ["cunt", ["", "s"]],
+    ["whor", ["e", "es"]], ["slut", ["", "s", "ty"]],
+    ["nigg", ["er", "ers", "a", "as"]],
+    ["faggot", ["", "s"]], ["wanker", ["", "s"]], ["bollocks", [""]],
+    ["retard", ["", "s", "ed"]]
+];
+// Sottostringhe forti nel nome compatto (senza spazi/punteggiatura,
+// lettere ripetute collassate): beccano anche "RealCazzoFC",
+// "c a z z o", "c.azzo", le bestemmie composte e le frasi ingiuriose.
+const SOTTOSTRINGHE_VIETATE_NOMI = [
+    // Bestemmie composte (forme collassate)
+    "dioporco", "porcodio", "diocane", "dioladro", "diomaiale",
+    "diobestia", "dioboia", "dioputana", "porcamadona", "madonaporca",
+    "porcocristo", "cristoporco", "gesuporco", "porcogesu",
+    "madonaputana", "putanamadona", "cristoputana",
+    // Frasi ingiuriose
+    "figliodiputana", "figlioditroia", "pezzodimerda",
+    "testadicazo", "faciadicazo",
+    // Parolacce inequivocabili anche attaccate ad altre parole
+    "cazo", "cazat", "stronzo", "stronza", "stronzi", "stronze",
+    "coglion", "putana", "putane", "troia", "troie", "merda", "merde",
+    "minchia", "fanculo", "inculat", "frocio", "froci",
+    "bastardo", "bastarda", "zocola", "mignota", "bagascia",
+    "segaiolo", "pompino", "scopata", "sborata",
+    "fuck", "bitch", "ashole", "cunt", "whore", "niger", "nigga",
+    "faggot", "wanker"
+];
+// Parole innocenti mai bloccate (controllo per parola intera)
+const PAROLE_CONSENTITE_NOMI = new Set([
+    "puttanesca", "cazzaniga", "cazzuola", "scarselli", "cassano",
+    "dickens", "cocktail", "shiitake", "negroni", "finocchio",
+    "figata", "figo", "sega", "scopa", "tromba", "madonna",
+    "porco", "assisi", "passione", "classic", "scudetto"
+]);
+
+function normalizzaNomePerFiltro(nome) {
+    const leet = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i" };
+    return String(nome || "")
+        .toLowerCase()
+        .replace(/ñ/g, "ny") // la ñ e' una lettera a se': "Pompiño" non e' un insulto
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .split("").map(c => leet[c] || c).join("");
+}
+function collassaLettereRipetute(s) {
+    return s.replace(/(.)\1+/g, "$1");
+}
+// true se il nome contiene bestemmie, parolacce o insulti
+function nomeNonConsentito(nome) {
+    const norm = normalizzaNomePerFiltro(nome);
+    const parole = norm.split(/[^a-z]+/).filter(Boolean);
+    for (const parola of parole) {
+        if (PAROLE_CONSENTITE_NOMI.has(parola)) continue;
+        const collassata = collassaLettereRipetute(parola);
+        for (const [radice, desinenze] of RADICI_VIETATE_NOMI) {
+            const radiceCollassata = collassaLettereRipetute(radice);
+            if (!collassata.startsWith(radiceCollassata)) continue;
+            const resto = collassata.slice(radiceCollassata.length);
+            if (desinenze.some(d => collassaLettereRipetute(d) === resto)) return true;
+        }
+    }
+    // Le parole consentite escono dal compatto prima del controllo
+    // per sottostringa (es. "Puttanesca FC" non deve scattare).
+    const compatto = collassaLettereRipetute(
+        parole.filter(p => !["puttanesca","cazzaniga","cazzuola","dickens","cocktail","shiitake","negroni"].includes(p)).join(""));
+    return SOTTOSTRINGHE_VIETATE_NOMI.some(s => compatto.includes(s));
+}
+function avvisaNomeNonConsentito() {
+    mostraNotifica("Nome non consentito",
+        "Questo nome non è consentito, scegline un altro.", "warning");
+}
+
+// ----------------------------------------------------
 // CALENDARIO MANUALE DI RIFERIMENTO (SENZA API ESTERNE)
 // ----------------------------------------------------
 const CALENDARIO_FALLBACK = {
@@ -950,6 +1071,8 @@ async function handleRegister(e) {
     const email = document.getElementById('reg-email').value.trim();
     const password = document.getElementById('reg-password').value;
     const privacyCheckbox = document.getElementById('reg-accept-privacy');
+
+    if (nomeNonConsentito(username)) { avvisaNomeNonConsentito(); return; }
 
     if (privacyCheckbox && !privacyCheckbox.checked) {
         mostraNotifica("Consenso Richiesto", "Devi accettare l'Informativa Privacy e il Regolamento di gioco per registrarti.", "warning");
@@ -2744,7 +2867,15 @@ async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata, origine)
 
 function tornaDaRecap() {
     if (recapOrigine === "stanza" && typeof stanzaCorrente !== "undefined" && stanzaCorrente) {
-        apriSchermataStanze().then(() => apriDettaglioStanza(stanzaCorrente.id));
+        // Torna DENTRO la stanza, non nell'elenco di tutte le stanze:
+        // niente apriSchermataStanze() (azzerava stanzaCorrente e
+        // mostrava la lista), si riapre direttamente il dettaglio.
+        const stanzaId = stanzaCorrente.id;
+        nascondiTutteLeSchermate();
+        setActiveFooterNav("nav-footer-stanze");
+        const screen = document.getElementById("stanze-screen");
+        if (screen) screen.style.display = "block";
+        apriDettaglioStanza(stanzaId);
     } else {
         apriSchermataClassifica(currentSelectedMatchday);
     }
@@ -2953,6 +3084,7 @@ async function preparaEAvviaDraft() {
         mostraNotifica("Nome Mancante", "Inserisci un nome per la tua nuova squadra prima di avviare il draft!", "warning");
         return;
     }
+    if (nomeNonConsentito(inputName)) { avvisaNomeNonConsentito(); return; }
 
     const nomiEsistentiLega = await ottieniNomiSquadreGlobaliGiornata(ACTIVE_MATCHDAY);
     if (nomiEsistentiLega.includes(inputName.toLowerCase())) {
@@ -5174,6 +5306,7 @@ async function creaStanza() {
         mostraNotifica("Nome mancante", "Dai un nome alla stanza, es. <strong>Amici del bar</strong>.", "warning");
         return;
     }
+    if (nomeNonConsentito(nome)) { avvisaNomeNonConsentito(); return; }
     const maxDurata = Math.max(1, 38 - ACTIVE_MATCHDAY + 1);
     const durata = Math.max(1, Math.min(maxDurata, Math.floor(Number(document.getElementById("stanza-durata-select").value)) || 1));
     const btn = document.getElementById("stanza-create-confirm");
