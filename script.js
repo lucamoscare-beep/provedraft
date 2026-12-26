@@ -690,6 +690,7 @@ function nascondiTutteLeSchermate() {
         "classifica-screen",
         "profilo-screen",
         "missioni-screen",
+        "stanze-screen",
         "admin-screen"
     ];
     ids.forEach(id => {
@@ -1222,7 +1223,7 @@ function apriIstruzioniRapide() {
 
 function apriSchermataRegolamento() {
     nascondiTutteLeSchermate();
-    setActiveFooterNav("nav-footer-regolamento");
+    setActiveFooterNav(null);
     const screen = document.getElementById("regolamento-screen");
     if (screen) {
         screen.style.display = "block";
@@ -1258,6 +1259,7 @@ function renderWelcomeScreen() {
     }
 
     updateHomeStatusBannerState();
+    aggiornaBoxStanzeHome();
     codaModaliInPausa = false;
     verificaModaleVoti();
     updateHomeNewMissionButton();
@@ -4790,6 +4792,458 @@ async function adminForzaStatoMercato(apri) {
         mostraNotifica("Errore Override", "❌ Impossibile aggiornare lo stato del mercato: " + err.message, "error");
     }
 }
+
+// ===== STANZE CON INVITO =====
+// Stanze private tra amici: codice invito, classifica di giornata e
+// classifica Mister cumulativa nel periodo della stanza. Tutte le
+// squadre create dai membri contano, anche nella classifica generale.
+let mieStanze = [];
+let stanzaCorrente = null;
+let giornataStanzaSelezionata = null;
+
+function escapeHtmlStanze(testo) {
+    return String(testo == null ? "" : testo)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function usernameCorrenteStanze() {
+    if (Array.isArray(allUsersSnapshotCache) && currentUser) {
+        const mio = allUsersSnapshotCache.find(u => u.userId === currentUser.uid);
+        if (mio && mio.username) return mio.username;
+    }
+    return getRealUsername(
+        (typeof ultimiDatiUtenteMissioni === "object" ? ultimiDatiUtenteMissioni : null),
+        currentUser
+    );
+}
+
+async function assicuraSnapshotUtentiStanze() {
+    const fresca = Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length > 0 &&
+        (Date.now() - allUsersSnapshotCacheAt) < 120000;
+    if (fresca) return;
+    const snap = await db.collection("utenti").get();
+    allUsersSnapshotCache = [];
+    snap.forEach(doc => {
+        const uData = doc.data();
+        allUsersSnapshotCache.push({
+            userId: doc.id,
+            username: getRealUsername(uData, null),
+            photoURL: uData.photoURL || null,
+            modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
+            squadre: uData.squadre || []
+        });
+    });
+    allUsersSnapshotCacheAt = Date.now();
+}
+
+async function caricaMieStanze() {
+    if (!currentUser) { mieStanze = []; return mieStanze; }
+    let docs = [];
+    try {
+        const snap = await db.collection("stanze")
+            .where("membriUids", "array-contains", currentUser.uid).get();
+        docs = snap.docs;
+    } catch (e) { docs = []; }
+    if (docs.length === 0) {
+        // Fallback: stanze create senza membriUids, filtro sui membri.
+        const snap = await db.collection("stanze").get();
+        docs = snap.docs.filter(doc => {
+            const d = doc.data();
+            return (d.membri || []).some(m => m && m.uid === currentUser.uid);
+        });
+    }
+    mieStanze = docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
+    mieStanze.sort((a, b) => (b.creataIl || 0) - (a.creataIl || 0));
+    return mieStanze;
+}
+
+function squadreMembriStanza(stanza) {
+    const membri = {};
+    (stanza.membri || []).forEach(m => { if (m && m.uid) membri[m.uid] = m.username || "Mister"; });
+    const righe = [];
+    (allUsersSnapshotCache || []).forEach(u => {
+        if (!membri.hasOwnProperty(u.userId)) return;
+        (u.squadre || []).forEach(sq => {
+            if (sq.isTest) return;
+            righe.push({
+                uid: u.userId,
+                username: u.username || membri[u.userId],
+                nomeSquadra: sq.nomeSquadra || "Squadra",
+                giornata: sq.giornata !== undefined ? Number(sq.giornata) : 8,
+                punteggio: (sq.punteggioTotale === null || sq.punteggioTotale === undefined)
+                    ? null : Number(sq.punteggioTotale) || 0,
+                budgetResiduo: (sq.budget === null || sq.budget === undefined) ? 0 : Number(sq.budget) || 0
+            });
+        });
+    });
+    return { membri, righe };
+}
+
+function classificaGiornataStanza(stanza, giornata) {
+    const { righe } = squadreMembriStanza(stanza);
+    const lista = righe.filter(r => r.giornata === giornata);
+    lista.sort((a, b) => {
+        const pa = a.punteggio === null ? -Infinity : a.punteggio;
+        const pb = b.punteggio === null ? -Infinity : b.punteggio;
+        if (pb !== pa) return pb - pa;
+        if (b.budgetResiduo !== a.budgetResiduo) return b.budgetResiduo - a.budgetResiduo;
+        return a.nomeSquadra.localeCompare(b.nomeSquadra);
+    });
+    lista.forEach((r, i) => { r.rank = i + 1; });
+    return lista;
+}
+
+function classificaMisterStanza(stanza) {
+    const { membri, righe } = squadreMembriStanza(stanza);
+    const perMister = {};
+    Object.keys(membri).forEach(uid => {
+        perMister[uid] = { uid, username: membri[uid], punti: 0, squadre: 0, migliore: null };
+    });
+    righe.forEach(r => {
+        if (r.giornata < stanza.giornataInizio || r.giornata > stanza.giornataFine) return;
+        if (r.punteggio === null) return;
+        const m = perMister[r.uid];
+        if (!m) return;
+        m.username = r.username;
+        m.punti += r.punteggio;
+        m.squadre += 1;
+        if (m.migliore === null || r.punteggio > m.migliore) m.migliore = r.punteggio;
+    });
+    const lista = Object.values(perMister);
+    // Come la Classifica Mister generale: a parita' di punti viene prima
+    // chi ha schierato meno squadre, poi migliore singola, poi alfabetico.
+    lista.sort((a, b) => {
+        if (b.punti !== a.punti) return b.punti - a.punti;
+        if (a.squadre !== b.squadre) return a.squadre - b.squadre;
+        const ma = a.migliore === null ? -Infinity : a.migliore;
+        const mb = b.migliore === null ? -Infinity : b.migliore;
+        if (mb !== ma) return mb - ma;
+        return a.username.localeCompare(b.username);
+    });
+    lista.forEach((r, i) => { r.rank = i + 1; });
+    return lista;
+}
+
+function formattaPuntiStanze(n) {
+    return (Math.round(n * 10) / 10).toString().replace(".", ",");
+}
+
+async function apriSchermataStanze() {
+    nascondiTutteLeSchermate();
+    setActiveFooterNav("nav-footer-stanze");
+    const screen = document.getElementById("stanze-screen");
+    if (screen) { screen.style.display = "block"; screen.scrollTop = 0; }
+    tornaElencoStanze();
+    const container = document.getElementById("stanze-list-container");
+    if (container) container.innerHTML = '<div class="stanze-empty">Caricamento stanze…</div>';
+    try {
+        await assicuraSnapshotUtentiStanze();
+        await caricaMieStanze();
+        renderElencoStanze();
+    } catch (e) {
+        if (container) container.innerHTML = '<div class="stanze-empty">Impossibile caricare le stanze. Controlla la connessione e riprova.</div>';
+    }
+}
+
+function renderElencoStanze() {
+    const container = document.getElementById("stanze-list-container");
+    if (!container) return;
+    if (!mieStanze.length) {
+        container.innerHTML = '<div class="stanze-empty"><i class="fa-solid fa-users" style="font-size:28px; display:block; margin-bottom:10px;"></i>' +
+            'Non sei ancora in nessuna stanza.<br>Creane una e manda il codice ai tuoi amici, oppure entra con il codice che ti hanno dato.</div>';
+        return;
+    }
+    container.innerHTML = mieStanze.map(stanza => {
+        const mister = classificaMisterStanza(stanza);
+        const mia = mister.find(m => currentUser && m.uid === currentUser.uid);
+        const posHtml = (mia && mia.squadre > 0)
+            ? '<span class="stanza-card-pos">Sei ' + mia.rank + '° · ' + formattaPuntiStanze(mia.punti) + ' pt</span>'
+            : '<span class="stanza-card-pos">In attesa dei primi voti</span>';
+        return '<button type="button" class="stanza-card" onclick="apriDettaglioStanza(\'' + stanza.id + '\')">' +
+            '<div class="stanza-card-nome"><i class="fa-solid fa-users"></i> ' + escapeHtmlStanze(stanza.nome) + '</div>' +
+            '<div class="stanza-card-meta">Giornate ' + stanza.giornataInizio + '–' + stanza.giornataFine +
+            ' · ' + (stanza.membri || []).length + ' partecipanti · codice ' + escapeHtmlStanze(stanza.codice) + '</div>' +
+            posHtml + '</button>';
+    }).join("");
+}
+
+function mostraFormCreaStanza() {
+    nascondiFormStanze();
+    const form = document.getElementById("stanze-create-form");
+    if (form) form.style.display = "block";
+    aggiornaNotaDurataStanza();
+    const sel = document.getElementById("stanza-durata-select");
+    if (sel) sel.onchange = aggiornaNotaDurataStanza;
+    const input = document.getElementById("stanza-nome-input");
+    if (input) input.focus();
+}
+
+function mostraFormEntraStanza() {
+    nascondiFormStanze();
+    const form = document.getElementById("stanze-join-form");
+    if (form) form.style.display = "block";
+    const input = document.getElementById("stanza-codice-input");
+    if (input) input.focus();
+}
+
+function nascondiFormStanze() {
+    ["stanze-create-form", "stanze-join-form"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+}
+
+function aggiornaNotaDurataStanza() {
+    const sel = document.getElementById("stanza-durata-select");
+    const nota = document.getElementById("stanza-durata-note");
+    if (!sel || !nota) return;
+    const durata = Number(sel.value) || 5;
+    const fine = Math.min(38, ACTIVE_MATCHDAY + durata - 1);
+    nota.textContent = "Da giornata " + ACTIVE_MATCHDAY + " a giornata " + fine +
+        ". Tutte le squadre che crei in questo periodo contano nella stanza e nella classifica generale.";
+}
+
+function generaCodiceStanza() {
+    const caratteri = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    let codice = "";
+    for (let i = 0; i < 6; i++) {
+        codice += caratteri[Math.floor(Math.random() * caratteri.length)];
+    }
+    return codice;
+}
+
+async function creaStanza() {
+    if (!currentUser) return;
+    const nome = (document.getElementById("stanza-nome-input").value || "").trim();
+    if (!nome) {
+        mostraNotifica("Nome mancante", "Dai un nome alla stanza, es. <strong>Amici del bar</strong>.", "warning");
+        return;
+    }
+    const durata = Number(document.getElementById("stanza-durata-select").value) || 5;
+    const btn = document.getElementById("stanza-create-confirm");
+    if (btn) btn.disabled = true;
+    try {
+        let codice = generaCodiceStanza();
+        for (let tentativo = 0; tentativo < 8; tentativo++) {
+            const esistente = await db.collection("stanze").where("codice", "==", codice).get();
+            if (esistente.empty) break;
+            codice = generaCodiceStanza();
+        }
+        const username = usernameCorrenteStanze();
+        const stanza = {
+            nome: nome,
+            codice: codice,
+            creatoreUid: currentUser.uid,
+            creatoreUsername: username,
+            giornataInizio: ACTIVE_MATCHDAY,
+            giornataFine: Math.min(38, ACTIVE_MATCHDAY + durata - 1),
+            membri: [{ uid: currentUser.uid, username: username }],
+            membriUids: [currentUser.uid],
+            creataIl: Date.now()
+        };
+        const ref = await db.collection("stanze").add(stanza);
+        stanza.id = ref.id;
+        mieStanze.unshift(stanza);
+        nascondiFormStanze();
+        document.getElementById("stanza-nome-input").value = "";
+        renderElencoStanze();
+        aggiornaBoxStanzeHome();
+        mostraNotifica("Stanza creata!",
+            "La stanza <strong>" + escapeHtmlStanze(nome) + "</strong> è pronta.<br>" +
+            "Manda questo codice ai tuoi amici: <strong style=\"font-size:20px; letter-spacing:3px;\">" + codice + "</strong>",
+            "success");
+        apriDettaglioStanza(ref.id);
+    } catch (e) {
+        mostraNotifica("Errore", "Impossibile creare la stanza: " + escapeHtmlStanze(e.message), "error");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function entraInStanza() {
+    if (!currentUser) return;
+    const codice = (document.getElementById("stanza-codice-input").value || "").trim().toUpperCase();
+    if (!codice) {
+        mostraNotifica("Codice mancante", "Inserisci il codice invito che ti hanno dato.", "warning");
+        return;
+    }
+    const btn = document.getElementById("stanza-join-confirm");
+    if (btn) btn.disabled = true;
+    try {
+        const snap = await db.collection("stanze").where("codice", "==", codice).get();
+        if (snap.empty) {
+            mostraNotifica("Codice non trovato",
+                "Nessuna stanza con codice <strong>" + escapeHtmlStanze(codice) + "</strong>. Controlla di averlo scritto bene.", "error");
+            return;
+        }
+        const doc = snap.docs[0];
+        const stanza = Object.assign({ id: doc.id }, doc.data());
+        const giaDentro = (stanza.membri || []).some(m => m && m.uid === currentUser.uid);
+        if (!giaDentro) {
+            const username = usernameCorrenteStanze();
+            await db.collection("stanze").doc(doc.id).update({
+                membri: firebase.firestore.FieldValue.arrayUnion({ uid: currentUser.uid, username: username }),
+                membriUids: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
+            });
+            stanza.membri = (stanza.membri || []).concat([{ uid: currentUser.uid, username: username }]);
+            stanza.membriUids = (stanza.membriUids || []).concat([currentUser.uid]);
+        }
+        if (!mieStanze.some(s => s.id === stanza.id)) mieStanze.unshift(stanza);
+        nascondiFormStanze();
+        document.getElementById("stanza-codice-input").value = "";
+        renderElencoStanze();
+        aggiornaBoxStanzeHome();
+        mostraNotifica(giaDentro ? "Sei già dentro" : "Benvenuto nella stanza!",
+            "Stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong>, giornate " +
+            stanza.giornataInizio + "–" + stanza.giornataFine + ".", "success");
+        apriDettaglioStanza(stanza.id);
+    } catch (e) {
+        mostraNotifica("Errore", "Impossibile entrare nella stanza: " + escapeHtmlStanze(e.message), "error");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function tornaElencoStanze() {
+    stanzaCorrente = null;
+    const lista = document.getElementById("stanze-list-view");
+    const dettaglio = document.getElementById("stanze-detail-view");
+    if (lista) lista.style.display = "block";
+    if (dettaglio) dettaglio.style.display = "none";
+}
+
+async function apriDettaglioStanza(stanzaId) {
+    let stanza = mieStanze.find(s => s.id === stanzaId);
+    if (!stanza) {
+        try {
+            const doc = await db.collection("stanze").doc(stanzaId).get();
+            if (!doc.exists) return;
+            stanza = Object.assign({ id: doc.id }, doc.data());
+            mieStanze.unshift(stanza);
+        } catch (e) { return; }
+    }
+    stanzaCorrente = stanza;
+    const ultimaConVoti = getUltimaGiornataConVoti();
+    giornataStanzaSelezionata = Math.max(stanza.giornataInizio,
+        Math.min(stanza.giornataFine, ultimaConVoti));
+    const lista = document.getElementById("stanze-list-view");
+    const dettaglio = document.getElementById("stanze-detail-view");
+    if (lista) lista.style.display = "none";
+    if (dettaglio) dettaglio.style.display = "block";
+    const screen = document.getElementById("stanze-screen");
+    if (screen) screen.scrollTop = 0;
+    try { await assicuraSnapshotUtentiStanze(); } catch (e) {}
+    renderDettaglioStanza();
+}
+
+function copiaCodiceStanza() {
+    if (!stanzaCorrente) return;
+    const codice = stanzaCorrente.codice;
+    const fatto = () => mostraNotifica("Codice copiato",
+        "Codice <strong>" + escapeHtmlStanze(codice) + "</strong> copiato: incollalo dove vuoi per invitare i tuoi amici.", "success");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codice).then(fatto).catch(() => {
+            mostraNotifica("Codice invito", "Il codice della stanza è <strong>" + escapeHtmlStanze(codice) + "</strong>.", "info");
+        });
+    } else {
+        mostraNotifica("Codice invito", "Il codice della stanza è <strong>" + escapeHtmlStanze(codice) + "</strong>.", "info");
+    }
+}
+
+function selezionaGiornataStanza(giornata) {
+    giornataStanzaSelezionata = giornata;
+    renderDettaglioStanza();
+}
+
+function renderDettaglioStanza() {
+    const stanza = stanzaCorrente;
+    if (!stanza) return;
+    const header = document.getElementById("stanza-detail-header");
+    if (header) {
+        header.innerHTML =
+            '<div class="stanza-detail-card">' +
+            '<div class="stanza-card-nome"><i class="fa-solid fa-users"></i> ' + escapeHtmlStanze(stanza.nome) + '</div>' +
+            '<div class="stanza-card-meta">Giornate ' + stanza.giornataInizio + '–' + stanza.giornataFine +
+            ' · ' + (stanza.membri || []).length + ' partecipanti · creata da ' + escapeHtmlStanze(stanza.creatoreUsername || "") + '</div>' +
+            '<div class="stanza-code-row"><span class="stanza-code-badge">' + escapeHtmlStanze(stanza.codice) + '</span>' +
+            '<button type="button" class="stanza-copy-btn" onclick="copiaCodiceStanza()"><i class="fa-solid fa-copy"></i> Copia codice invito</button></div>' +
+            '</div>';
+    }
+    const pills = document.getElementById("stanza-giornata-pills");
+    if (pills) {
+        let html = "";
+        for (let g = stanza.giornataInizio; g <= stanza.giornataFine; g++) {
+            html += '<button type="button" class="stanza-pill' + (g === giornataStanzaSelezionata ? " active" : "") +
+                '" onclick="selezionaGiornataStanza(' + g + ')">Giornata ' + g + '</button>';
+        }
+        pills.innerHTML = html;
+    }
+    const boxGiornata = document.getElementById("stanza-classifica-giornata");
+    if (boxGiornata) {
+        const lista = classificaGiornataStanza(stanza, giornataStanzaSelezionata);
+        let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-ranking-star"></i> Classifica Giornata ' +
+            giornataStanzaSelezionata + '</h3>';
+        if (!lista.length) {
+            html += '<div class="stanze-empty">Nessuna squadra dei partecipanti per questa giornata.</div>';
+        } else {
+            html += lista.map(r =>
+                '<div class="stanza-rank-row' + (currentUser && r.uid === currentUser.uid ? " me" : "") + '">' +
+                '<div class="stanza-rank-pos">' + r.rank + '°</div>' +
+                '<div class="stanza-rank-main"><div class="stanza-rank-nome">' + escapeHtmlStanze(r.nomeSquadra) + '</div>' +
+                '<div class="stanza-rank-sub">' + escapeHtmlStanze(r.username) + ' · budget residuo ' + r.budgetResiduo + ' cr</div></div>' +
+                '<div class="stanza-rank-pts">' + (r.punteggio === null ? "—" : formattaPuntiStanze(r.punteggio)) +
+                '<small>' + (r.punteggio === null ? "in attesa di voti" : "punti") + '</small></div></div>'
+            ).join("");
+        }
+        boxGiornata.innerHTML = html;
+    }
+    const boxMister = document.getElementById("stanza-classifica-mister");
+    if (boxMister) {
+        const lista = classificaMisterStanza(stanza);
+        let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-crown"></i> Classifica Mister della stanza</h3>' +
+            '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Somma di tutte le squadre nelle giornate ' +
+            stanza.giornataInizio + '–' + stanza.giornataFine +
+            '. A parità di punti viene prima chi ha schierato meno squadre.</p>';
+        html += lista.map(m =>
+            '<div class="stanza-rank-row' + (currentUser && m.uid === currentUser.uid ? " me" : "") + '">' +
+            '<div class="stanza-rank-pos">' + m.rank + '°</div>' +
+            '<div class="stanza-rank-main"><div class="stanza-rank-nome">' + escapeHtmlStanze(m.username) + '</div>' +
+            '<div class="stanza-rank-sub">' + m.squadre + (m.squadre === 1 ? " squadra conteggiata" : " squadre conteggiate") +
+            (m.migliore === null ? "" : " · migliore " + formattaPuntiStanze(m.migliore) + " pt") + '</div></div>' +
+            '<div class="stanza-rank-pts">' + formattaPuntiStanze(m.punti) + '<small>punti</small></div></div>'
+        ).join("");
+        boxMister.innerHTML = html;
+    }
+}
+
+async function aggiornaBoxStanzeHome() {
+    const box = document.getElementById("home-stanze-box");
+    const lista = document.getElementById("home-stanze-list");
+    if (!box || !lista || !currentUser) return;
+    try {
+        await caricaMieStanze();
+        if (!mieStanze.length) { box.style.display = "none"; return; }
+        try { await assicuraSnapshotUtentiStanze(); } catch (e) {}
+        lista.innerHTML = mieStanze.slice(0, 3).map(stanza => {
+            const mister = classificaMisterStanza(stanza);
+            const mia = mister.find(m => m.uid === currentUser.uid);
+            const pos = (mia && mia.squadre > 0) ? mia.rank + "° · " + formattaPuntiStanze(mia.punti) + " pt" : "—";
+            return '<button type="button" class="home-stanza-row" onclick="apriStanzaDaHome(\'' + stanza.id + '\')">' +
+                '<b>' + escapeHtmlStanze(stanza.nome) + '</b><span>' + pos + '</span></button>';
+        }).join("");
+        box.style.display = "block";
+    } catch (e) {
+        box.style.display = "none";
+    }
+}
+
+async function apriStanzaDaHome(stanzaId) {
+    await apriSchermataStanze();
+    apriDettaglioStanza(stanzaId);
+}
+
+
 // TOUR GUIDATO PRIMA APERTURA
 const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto";
 const TAPPE_TOUR = [
@@ -4800,7 +5254,7 @@ const TAPPE_TOUR = [
     { sel: "#nav-footer-missioni", azione: "home", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
     { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
     { sel: "#nav-footer-statistiche", titolo: "Le tue statistiche", testo: "Podio, punti, giocatore piu' scelto e le missioni che hai completato." },
-    { sel: "#nav-footer-regolamento", titolo: "Regole sempre a portata", testo: "Nel Regolamento trovi tutto: crediti, stelline skip e tiebreak. Questo tour puoi rivederlo dal Regolamento o dalle Istruzioni in Home." },
+    { sel: "#nav-footer-stanze", titolo: "Stanze con gli amici", testo: "Crea una stanza, manda il codice ai tuoi amici e sfidali in una classifica tutta vostra. Il Regolamento lo trovi in alto in Home, vicino alle Istruzioni: da lì puoi anche rivedere questo tour." },
     { sel: "#nav-footer-home", titolo: "Pronto a giocare?", testo: "Torna in Home e tocca INIZIA DRAFT. Buon draft, Mister!" }
 ];
 let tappaTourCorrente = 0;
