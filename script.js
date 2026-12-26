@@ -50,8 +50,9 @@ const RADICI_VIETATE_NOMI = [
     ["mongoloid", ["e", "i"]], ["ritardat", ["o", "a", "i", "e"]],
     ["deficient", ["e", "i"]], ["cretin", ["o", "a", "i", "e"]],
     ["imbecill", ["e", "i"]], ["idiot", ["a", "i", "e", "o"]],
-    ["terron", ["e", "i"]],
-    ["negr", ["o", "i", "accio", "accia", "acci"]],
+    ["terron", ["e", "a", "i"]],
+    ["zingar", ["o", "a", "i", "e", "accio", "accia"]],
+    ["negr", ["o", "a", "i", "e", "accio", "accia", "acci", "acce"]],
     ["scroto", [""]], ["testicol", ["o", "i"]],
     // English
     ["fuck", ["", "s", "er", "ers", "ing", "ed", "face", "head", "off"]],
