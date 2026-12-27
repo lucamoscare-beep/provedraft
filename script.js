@@ -632,6 +632,22 @@ function segnaModaleVotiComeVista() {
     }
 }
 
+// Segna i voti di una giornata come visti (localStorage + Firestore):
+// usato anche entrando in Classifiche, cosi' il pallino rosso non
+// ricompare tornando in Home.
+function segnaVotiGiornataVisti(giornata) {
+    if (!currentUser || !giornata) return;
+    try { localStorage.setItem(chiaveModaleVotiVista(currentUser.uid), String(giornata)); } catch (e) {}
+    if (typeof db !== "undefined") {
+        db.collection("utenti").doc(currentUser.uid)
+            .update({ modaleVotiVistaGiornata: giornata }).catch(() => {});
+        if (Array.isArray(allUsersSnapshotCache)) {
+            const mioDoc = allUsersSnapshotCache.find(u => u.userId === currentUser.uid);
+            if (mioDoc) mioDoc.modaleVotiVistaGiornata = giornata;
+        }
+    }
+}
+
 function chiudiModaleVoti() {
     segnaModaleVotiComeVista();
     const modal = document.getElementById("votes-modal");
@@ -694,6 +710,10 @@ function aggiornaPalliniNav(uData) {
         const giornata = getUltimaGiornataConVoti();
         let vista = 0;
         try { vista = Number(localStorage.getItem(chiaveModaleVotiVista(currentUser.uid))) || 0; } catch (e) {}
+        if (Array.isArray(allUsersSnapshotCache)) {
+            const mioDoc = allUsersSnapshotCache.find(u => u.userId === currentUser.uid);
+            if (mioDoc && Number(mioDoc.modaleVotiVistaGiornata) > vista) vista = Number(mioDoc.modaleVotiVistaGiornata);
+        }
         novitaClassifica = vista < giornata;
     }
     impostaPallinoNav("nav-footer-classifica", novitaClassifica);
@@ -1969,6 +1989,7 @@ function vaiAPaginaMister(page) {
 
 async function apriSchermataClassifica(giornata) {
     impostaPallinoNav("nav-footer-classifica", false);
+    if (isVotiOkAvailable) segnaVotiGiornataVisti(getUltimaGiornataConVoti());
     if (giornata === undefined || giornata === null) {
         giornata = getUltimaGiornataConVoti();
     }
