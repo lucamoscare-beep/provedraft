@@ -131,7 +131,9 @@ h1, h2, h3, h4 {
     flex-shrink: 0;
     width: calc(100% - 20px);
     max-width: 1100px;
-    margin: 10px auto 0 auto;
+    /* Safe area iPhone: nell'app installata la barra di stato e' sopra
+       il contenuto, l'header deve scendere sotto notch/Dynamic Island. */
+    margin: calc(10px + env(safe-area-inset-top, 0px)) auto 0 auto;
     background: linear-gradient(145deg, #162033 0%, #0b111e 100%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
@@ -5052,4 +5054,10 @@ h1, h2, h3, h4 {
     .album-figurina-fronte, .album-figurina-retro { transition:none; }
     .album-figurina-nuova, .album-figurina-nuova::after { animation:none; }
     .album-missioni-barra-fill { transition:none; }
+}
+
+/* Safe area superiore per modali a tutto schermo (app installata) */
+.new-mission-modal, .custom-modal-overlay {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
