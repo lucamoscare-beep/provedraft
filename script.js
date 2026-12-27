@@ -377,6 +377,12 @@ function usaSkipDraft() {
 }
 
 const STORAGE_KEY_MISSIONI_VISTE = "1di5_missioni_viste_ids";
+// Chiavi per account: sullo stesso telefono due account non devono
+// ereditarsi missioni viste/completate a vicenda.
+function chiaveMissioniViste() {
+    return STORAGE_KEY_MISSIONI_VISTE + "_" + ((typeof currentUser !== "undefined" && currentUser) ? currentUser.uid : "anon");
+}
+let datiUtenteCloudCaricati = false; // false se la lettura Firestore e' fallita
 
 function getIdMissioniAttuali(uData) {
     if (typeof ottieniListaTraguardi !== "function") return [];
@@ -386,7 +392,7 @@ function getIdMissioniAttuali(uData) {
 
 function getMissioniVisteSalvati() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE);
+        const raw = localStorage.getItem(chiaveMissioniViste());
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed.map(String) : [];
     } catch (e) {
@@ -397,7 +403,7 @@ function getMissioniVisteSalvati() {
 function salvaMissioniViste(ids) {
     const puliti = [...new Set(ids.map(String))];
     try {
-        localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify(puliti));
+        localStorage.setItem(chiaveMissioniViste(), JSON.stringify(puliti));
     } catch (e) {}
     // Anche su Firestore: Safari e app installata (PWA) hanno
     // localStorage separati, senza questo le missioni viste in un
@@ -415,7 +421,7 @@ function unisciMissioniVisteRemote(idsRemoti) {
     if (!Array.isArray(idsRemoti) || !idsRemoti.length) return;
     const locali = getMissioniVisteSalvati();
     const unite = [...new Set([...locali, ...idsRemoti.map(String)])];
-    try { localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify(unite)); } catch (e) {}
+    try { localStorage.setItem(chiaveMissioniViste(), JSON.stringify(unite)); } catch (e) {}
 }
 
 function ciSonoNuoveMissioni(uData) {
@@ -424,13 +430,17 @@ function ciSonoNuoveMissioni(uData) {
 
     const viste = getMissioniVisteSalvati();
 
-    if (localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE) === null) {
+    if (localStorage.getItem(chiaveMissioniViste()) === null) {
         // Prima apertura in questo contesto (es. app installata, che su
         // iOS ha localStorage separato da Safari). Utente nuovo senza
         // squadre: registra in silenzio. Utente esistente: NON segnare
         // tutto come visto, altrimenti le missioni appena aggiunte non
         // vengono mai notificate; la modale deve comparire.
-        const utenteEsistente = (typeof userSquadre !== "undefined" && Array.isArray(userSquadre) && userSquadre.length > 0);
+        // Lettura Firestore fallita: non sappiamo se e' nuovo o
+        // esistente, rimanda la decisione senza segnare nulla.
+        if (!datiUtenteCloudCaricati && !(uData && Array.isArray(uData.squadre))) return false;
+        const utenteEsistente = (uData && Array.isArray(uData.squadre) && uData.squadre.length > 0) ||
+            (typeof userSquadre !== "undefined" && Array.isArray(userSquadre) && userSquadre.length > 0);
         if (!utenteEsistente) {
             salvaMissioniViste(attuali);
             return false;
@@ -505,6 +515,7 @@ let tipoModaleInCorso = null;
 // In pausa quando l'utente lascia la homepage dalla modale voti
 // ("Vai alla classifica"): la modale successiva aspetta il ritorno in homepage.
 let codaModaliInPausa = false;
+let sospendiModaliPerDraft = false;
 
 function accodaModale(tipo, mostraFn) {
     if (tipo === tipoModaleInCorso) return;
@@ -703,15 +714,32 @@ let modaleNuovaMissioneMostrataPer = "";
 const STORAGE_KEY_MISSIONI_COMPLETATE_VISTE = "1di5_missioni_completate_viste_ids";
 let modaleCompletataMostrataPer = "";
 
+function chiaveCompletateViste() {
+    return STORAGE_KEY_MISSIONI_COMPLETATE_VISTE + "_" + ((typeof currentUser !== "undefined" && currentUser) ? currentUser.uid : "anon");
+}
 function getCompletateViste() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY_MISSIONI_COMPLETATE_VISTE);
+        const raw = localStorage.getItem(chiaveCompletateViste());
         return raw === null ? null : (JSON.parse(raw) || []);
     } catch (e) { return []; }
 }
 
 function salvaCompletateViste(ids) {
-    try { localStorage.setItem(STORAGE_KEY_MISSIONI_COMPLETATE_VISTE, JSON.stringify(ids)); } catch (e) {}
+    const puliti = [...new Set((ids || []).map(String))];
+    try { localStorage.setItem(chiaveCompletateViste(), JSON.stringify(puliti)); } catch (e) {}
+    // Anche su Firestore, come le viste: Safari e app installata
+    // hanno memorie separate e la celebrazione non deve ripetersi
+    // (o perdersi) cambiando contesto.
+    if (typeof currentUser !== "undefined" && currentUser && typeof db !== "undefined") {
+        db.collection("utenti").doc(currentUser.uid)
+            .update({ missioniCompletateVisteIds: puliti }).catch(() => {});
+    }
+}
+function unisciCompletateVisteRemote(idsRemoti) {
+    if (!Array.isArray(idsRemoti) || !idsRemoti.length) return;
+    const locali = getCompletateViste() || [];
+    const unite = [...new Set([...locali, ...idsRemoti.map(String)])];
+    try { localStorage.setItem(chiaveCompletateViste(), JSON.stringify(unite)); } catch (e) {}
 }
 
 function impostaPallinoNav(idBtn, visibile) {
@@ -1258,17 +1286,25 @@ async function caricaDatiUtenteCloud() {
     if (!currentUser) return;
     try {
         const doc = await db.collection("utenti").doc(currentUser.uid).get();
+        datiUtenteCloudCaricati = true;
         if (doc.exists) {
             const uData = doc.data();
             userSquadre = uData.squadre || [];
             unisciMissioniVisteRemote(uData.missioniVisteIds);
+            unisciCompletateVisteRemote(uData.missioniCompletateVisteIds);
+            // Dati missioni disponibili gia' in Home alla prima
+            // apertura: pallino, celebrazione completate e data
+            // album non devono aspettare l'ingresso in Missioni.
+            ultimiDatiUtenteMissioni = { ...uData, squadre: userSquadre, uid: currentUser.uid };
             if (uData.photoURL) aggiornaAvatarGrafica(uData.photoURL);
         } else {
             userSquadre = [];
+            ultimiDatiUtenteMissioni = { squadre: [], uid: currentUser.uid };
         }
         await calcolaEVisualizzaTotaleSquadreGlobali(ACTIVE_MATCHDAY);
         renderWelcomeScreen();
     } catch (err) {
+        datiUtenteCloudCaricati = false;
         console.error("Errore caricamento dati utente:", err);
         renderWelcomeScreen();
     }
@@ -1457,11 +1493,19 @@ function renderWelcomeScreen() {
 
     updateHomeStatusBannerState();
     aggiornaBoxStanzeHome();
-    codaModaliInPausa = false;
+    // Dopo un invito stanza accettato le altre modali aspettano il
+    // prossimo ritorno in Home: niente sopra il campo nome squadra.
+    codaModaliInPausa = sospendiModaliPerDraft;
+    sospendiModaliPerDraft = false;
     verificaModaleVoti();
     if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
-    updateHomeNewMissionButton();
-    aggiornaPalliniNav(ultimiDatiUtenteMissioni);
+    const datiMissioniHome = (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
+        Object.keys(ultimiDatiUtenteMissioni).length) ? ultimiDatiUtenteMissioni : undefined;
+    updateHomeNewMissionButton(datiMissioniHome);
+    aggiornaPalliniNav(datiMissioniHome);
+    if (currentUser && typeof caricaDatiStanzeMissioni === "function") {
+        caricaDatiStanzeMissioni(currentUser.uid);
+    }
     avviaTourGuidato(false);
     processaCodaModali();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
@@ -2329,6 +2373,19 @@ function statoMissioniStanze(uData) {
     // Dati espliciti (es. profilo di un altro utente): valgono solo
     // per l'utente a cui appartengono.
     const espliciti = uData && uData.stanzeMissioni;
+    // Per l'utente corrente, una cache stanze piu' fresca dei dati
+    // espliciti (es. sesto partecipante entrato dopo l'apertura di
+    // Missioni) deve vincere, altrimenti pallino/modale non scattano.
+    if (espliciti && currentUser && (espliciti.uid === currentUser.uid) &&
+        stanzeMissioniCachePerUid[currentUser.uid] &&
+        stanzeMissioniCachePerUid[currentUser.uid].pronto &&
+        (stanzeMissioniCachePerUid[currentUser.uid].caricatoIl || 0) > (espliciti.caricatoIl || 0)) {
+        const cacheFresca = stanzeMissioniCachePerUid[currentUser.uid];
+        return calcolaMissioniStanze(currentUser.uid, cacheFresca.stanze,
+            (Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length)
+                ? allUsersSnapshotCache : cacheFresca.utentiSnapshot,
+            getUltimaGiornataConVoti(), isVotiOkAvailable);
+    }
     if (espliciti && Array.isArray(espliciti.stanze)) {
         if (uData.uid && espliciti.uid && uData.uid !== espliciti.uid) return vuoto;
         return calcolaMissioniStanze(
@@ -2589,7 +2646,8 @@ function getDateMissioniLocali(uid) {
 // data: nell'album mostrano solo "Ottenuta", niente date inventate.
 function registraDateMissioniCompletate(nuove) {
     if (!currentUser || !nuove || !nuove.length) return;
-    const oggi = new Date().toISOString().slice(0, 10);
+    const ora = new Date();
+    const oggi = ora.getFullYear() + "-" + String(ora.getMonth() + 1).padStart(2, "0") + "-" + String(ora.getDate()).padStart(2, "0");
     const date = getDateMissioniLocali(currentUser.uid);
     let cambiato = false;
     nuove.forEach(t => {
@@ -4825,7 +4883,7 @@ function renderizzaTraguardi(uData) {
             grid.appendChild(header);
         }
         const target = Math.max(Number(t.target) || 1, 1);
-        const attuale = Math.max(Number(t.attuale) || 0, 0);
+        const attuale = Math.min(Math.max(Number(t.attuale) || 0, 0), target);
         const percent = Math.min(100, Math.round((attuale / target) * 100));
         const statoClasse = t.sbloccato ? "completed" : "pending";
         const colore = t.colore || "var(--accent-blue)";
@@ -5548,6 +5606,76 @@ function classificaMisterStanza(stanza, utentiSnapshot) {
     return lista;
 }
 
+// Numero massimo di partecipanti scelto alla creazione (2-50).
+// Stanze create prima di questa funzione: nessun limite.
+function maxPartecipantiStanza(stanza) {
+    const max = Math.floor(Number(stanza && stanza.maxPartecipanti));
+    return (Number.isFinite(max) && max >= 2) ? max : null;
+}
+
+function numeroPartecipantiStanza(stanza) {
+    const uids = new Set();
+    ((stanza && stanza.membri) || []).forEach(m => { if (m && m.uid) uids.add(m.uid); });
+    if (uids.size) return uids.size;
+    return new Set(((stanza && stanza.membriUids) || []).filter(Boolean)).size;
+}
+
+function stanzaAlCompleto(stanza) {
+    const max = maxPartecipantiStanza(stanza);
+    return max !== null && numeroPartecipantiStanza(stanza) >= max;
+}
+
+function testoPartecipantiStanza(stanza) {
+    const n = numeroPartecipantiStanza(stanza);
+    const max = maxPartecipantiStanza(stanza);
+    if (max !== null) return n + "/" + max + " partecipanti";
+    return n + (n === 1 ? " partecipante" : " partecipanti");
+}
+
+// Terza classifica: cumulativa "migliore squadra". Per ogni mister e
+// per ogni giornata del periodo conta SOLO la sua squadra migliore di
+// quella giornata; i punti delle giornate si sommano nel periodo.
+function classificaMisterMiglioreStanza(stanza, utentiSnapshot) {
+    const { membri, righe } = squadreMembriStanza(stanza, utentiSnapshot);
+    const perMister = {};
+    Object.keys(membri).forEach(uid => {
+        perMister[uid] = { uid, username: membri[uid], punti: 0, giornate: 0, migliore: null, miglioriPerGiornata: {} };
+    });
+    righe.forEach(r => {
+        if (r.giornata < stanza.giornataInizio || r.giornata > stanza.giornataFine) return;
+        if (r.punteggio === null) return;
+        const m = perMister[r.uid];
+        if (!m) return;
+        m.username = r.username;
+        const attuale = m.miglioriPerGiornata[r.giornata];
+        if (attuale === undefined || r.punteggio > attuale) {
+            m.miglioriPerGiornata[r.giornata] = r.punteggio;
+        }
+    });
+    const lista = Object.values(perMister).map(m => {
+        const valori = Object.values(m.miglioriPerGiornata);
+        return {
+            uid: m.uid,
+            username: m.username,
+            punti: valori.reduce((tot, v) => tot + v, 0),
+            giornate: valori.length,
+            migliore: valori.length ? Math.max.apply(null, valori) : null
+        };
+    });
+    // A parita' di punti: meno giornate conteggiate, poi migliore
+    // singola, poi alfabetico (coerente con la Classifica Mister).
+    lista.sort((a, b) => {
+        if (b.punti !== a.punti) return b.punti - a.punti;
+        if (a.giornate !== b.giornate) return a.giornate - b.giornate;
+        const ma = a.migliore === null ? -Infinity : a.migliore;
+        const mb = b.migliore === null ? -Infinity : b.migliore;
+        if (mb !== ma) return mb - ma;
+        return a.username.localeCompare(b.username);
+    });
+    lista.forEach((r, i) => { r.rank = i + 1; });
+    return lista;
+}
+
 function formattaPuntiStanze(n) {
     return (Math.round(n * 10) / 10).toString().replace(".", ",");
 }
@@ -5574,7 +5702,7 @@ function renderElencoStanze() {
     if (!container) return;
     if (!mieStanze.length) {
         container.innerHTML = '<div class="stanze-empty"><i class="fa-solid fa-users" style="font-size:28px; display:block; margin-bottom:10px;"></i>' +
-            'Non sei ancora in nessuna stanza.<br>Creane una e manda il codice ai tuoi amici, oppure entra con il codice che ti hanno dato.</div>';
+            'Non sei ancora in nessuna stanza.<br>Creane una e invita i tuoi amici, oppure entra in una stanza a cui sei stato invitato.</div>';
         return;
     }
     container.innerHTML = mieStanze.map(stanza => {
@@ -5586,7 +5714,7 @@ function renderElencoStanze() {
         return '<button type="button" class="stanza-card" onclick="apriDettaglioStanza(\'' + stanza.id + '\')">' +
             '<div class="stanza-card-nome"><i class="fa-solid fa-users"></i> ' + escapeHtmlStanze(stanza.nome) + '</div>' +
             '<div class="stanza-card-meta">Giornate ' + stanza.giornataInizio + '–' + stanza.giornataFine +
-            ' · ' + (stanza.membri || []).length + ' partecipanti · codice ' + escapeHtmlStanze(stanza.codice) + '</div>' +
+            ' · ' + testoPartecipantiStanza(stanza) + '</div>' +
             posHtml + '</button>';
     }).join("");
 }
@@ -5651,6 +5779,8 @@ async function creaStanza() {
     if (nomeNonConsentito(nome)) { avvisaNomeNonConsentito(); return; }
     const maxDurata = Math.max(1, 38 - ACTIVE_MATCHDAY + 1);
     const durata = Math.max(1, Math.min(maxDurata, Math.floor(Number(document.getElementById("stanza-durata-select").value)) || 1));
+    const maxPartecipanti = Math.max(2, Math.min(50,
+        Math.floor(Number(document.getElementById("stanza-max-partecipanti-input").value)) || 10));
     const btn = document.getElementById("stanza-create-confirm");
     if (btn) btn.disabled = true;
     try {
@@ -5668,6 +5798,7 @@ async function creaStanza() {
             creatoreUsername: username,
             giornataInizio: ACTIVE_MATCHDAY,
             giornataFine: Math.min(38, ACTIVE_MATCHDAY + durata - 1),
+            maxPartecipanti: maxPartecipanti,
             membri: [{ uid: currentUser.uid, username: username }],
             membriUids: [currentUser.uid],
             creataIl: Date.now()
@@ -5684,7 +5815,8 @@ async function creaStanza() {
             "La stanza <strong>" + escapeHtmlStanze(nome) + "</strong> è pronta.<br>" +
             "Codice: <strong style=\"font-size:20px; letter-spacing:3px;\">" + codice + "</strong><br>" +
             "Link di invito da mandare ai tuoi amici:<br><strong style=\"word-break:break-all;\">" + escapeHtmlStanze(linkInvito) + "</strong><br>" +
-            "Nel dettaglio stanza trovi anche il pulsante <strong>Invita con link</strong> per condividerlo subito.",
+            "Partecipanti massimi: <strong>" + maxPartecipanti + "</strong>.<br>" +
+            "<strong>Salva ora codice e link:</strong> dentro la stanza non verranno mostrati.",
             "success");
         apriDettaglioStanza(ref.id);
     } catch (e) {
@@ -5715,11 +5847,17 @@ async function entraInStanzaConCodice(codice, daLink) {
         if (snap.empty) {
             mostraNotifica("Codice non trovato",
                 "Nessuna stanza con codice <strong>" + escapeHtmlStanze(codice) + "</strong>. Controlla di averlo scritto bene.", "error");
-            return;
+            return false;
         }
         const doc = snap.docs[0];
         const stanza = Object.assign({ id: doc.id }, doc.data());
         const giaDentro = (stanza.membri || []).some(m => m && m.uid === currentUser.uid);
+        if (!giaDentro && stanzaAlCompleto(stanza)) {
+            mostraNotifica("Stanza al completo",
+                "La stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong> ha già raggiunto il numero massimo di partecipanti (" +
+                testoPartecipantiStanza(stanza) + ") e non accetta nuovi ingressi.", "warning");
+            return false;
+        }
         if (!giaDentro) {
             const username = usernameCorrenteStanze();
             await db.collection("stanze").doc(doc.id).update({
@@ -5740,7 +5878,6 @@ async function entraInStanzaConCodice(codice, daLink) {
             (daLink ? " Ora scegli il nome della squadra e fai il Draft: varra' per la classifica generale e per la stanza." : ""), "success");
         if (daLink) {
             // Da invito: dritto al Draft in Home, con scelta del nome squadra.
-            codaModaliInPausa = false;
             tornaAllaHome();
             setTimeout(() => {
                 const box = document.getElementById("new-team-creation-area");
@@ -5751,8 +5888,10 @@ async function entraInStanzaConCodice(codice, daLink) {
         } else {
             apriDettaglioStanza(stanza.id);
         }
+        return true;
     } catch (e) {
         mostraNotifica("Errore", "Impossibile entrare nella stanza: " + escapeHtmlStanze(e.message), "error");
+        return false;
     }
 }
 
@@ -5796,22 +5935,6 @@ function linkInvitoStanza(codice) {
     return base + "&stanza=" + encodeURIComponent(codice);
 }
 
-async function invitaConLinkStanza() {
-    if (!stanzaCorrente) return;
-    const link = linkInvitoStanza(stanzaCorrente.codice);
-    const testo = "Entra nella mia stanza \"" + stanzaCorrente.nome + "\" su 1di5! " +
-        "Apri il link, fai login e decidi se entrare. Codice stanza: " + stanzaCorrente.codice;
-    if (navigator.share) {
-        try { await navigator.share({ title: "Stanza 1di5: " + stanzaCorrente.nome, text: testo, url: link }); return; }
-        catch (e) { if (e && e.name === "AbortError") return; }
-    }
-    try {
-        await navigator.clipboard.writeText(testo + "\n" + link);
-        mostraNotifica("Link copiato", "Link di invito copiato: incollalo su WhatsApp o dove vuoi.<br><strong>" + escapeHtmlStanze(link) + "</strong>", "success");
-    } catch (e) {
-        mostraNotifica("Link di invito", "Copia questo link e mandalo ai tuoi amici:<br><strong>" + escapeHtmlStanze(link) + "</strong>", "info");
-    }
-}
 
 // Codice stanza arrivato da link (?stanza=CODICE): salvato subito e
 // tolto dall'URL, cosi' sopravvive al login e non rientra a ogni ricarica.
@@ -5861,6 +5984,13 @@ async function gestisciInvitoStanzaPendente() {
             if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
             return; // resta in Home
         }
+        if (stanzaAlCompleto(stanza)) {
+            mostraNotifica("Stanza al completo",
+                "La stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong> ha già raggiunto il numero massimo di partecipanti (" +
+                testoPartecipantiStanza(stanza) + ") e non accetta nuovi ingressi.", "warning");
+            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+            return;
+        }
         invitoStanzaCorrente = stanza;
         // Priorita' nella coda modali: dopo la modale voti/podio (risultato
         // di giornata), prima di missioni/completate. Il tour aspetta la coda.
@@ -5883,11 +6013,10 @@ function mostraModaleInvitoStanza() {
     const modal = document.getElementById("stanza-invite-modal");
     const text = document.getElementById("stanza-invite-text");
     if (!stanza || !modal || !text) { rilasciaCodaModali(); return; }
-    const partecipanti = (stanza.membri || []).length;
     text.innerHTML = "Sei stato invitato nella stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong>" +
         (stanza.creatoreUsername ? ", creata da <strong>" + escapeHtmlStanze(stanza.creatoreUsername) + "</strong>" : "") +
         ".<br>Giornate " + stanza.giornataInizio + "\u2013" + stanza.giornataFine +
-        " \u00b7 " + partecipanti + (partecipanti === 1 ? " partecipante" : " partecipanti") +
+        " \u00b7 " + testoPartecipantiStanza(stanza) +
         ".<br>Le squadre che crei dalla Home conteranno anche in questa stanza.";
     modal.style.display = "flex";
 }
@@ -5904,8 +6033,22 @@ async function accettaInvitoStanza() {
     // Niente modale installazione in mezzo al percorso invito -> draft:
     // se era in coda, salta questa apertura, tornera' alla prossima.
     codaModali = codaModali.filter(m => m.tipo !== "installa-app");
+    // Anche le altre modali in coda (nuova missione, completata)
+    // aspettano: si va dritti al Draft.
+    sospendiModaliPerDraft = true;
+    codaModaliInPausa = true;
     rilasciaCodaModali();
-    if (stanza) await entraInStanzaConCodice(stanza.codice, true);
+    if (stanza) {
+        const entrato = await entraInStanzaConCodice(stanza.codice, true);
+        if (!entrato) {
+            // Es. stanza diventata al completo: niente draft, le modali
+            // in coda possono tornare a comparire in Home.
+            sospendiModaliPerDraft = false;
+            codaModaliInPausa = false;
+            processaCodaModali();
+            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+        }
+    }
 }
 
 function rifiutaInvitoStanza() {
@@ -5916,19 +6059,6 @@ function rifiutaInvitoStanza() {
     if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
 }
 
-function copiaCodiceStanza() {
-    if (!stanzaCorrente) return;
-    const codice = stanzaCorrente.codice;
-    const fatto = () => mostraNotifica("Codice copiato",
-        "Codice <strong>" + escapeHtmlStanze(codice) + "</strong> copiato: incollalo dove vuoi per invitare i tuoi amici.", "success");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(codice).then(fatto).catch(() => {
-            mostraNotifica("Codice invito", "Il codice della stanza è <strong>" + escapeHtmlStanze(codice) + "</strong>.", "info");
-        });
-    } else {
-        mostraNotifica("Codice invito", "Il codice della stanza è <strong>" + escapeHtmlStanze(codice) + "</strong>.", "info");
-    }
-}
 
 function selezionaGiornataStanza(giornata) {
     giornataStanzaSelezionata = giornata;
@@ -5944,10 +6074,7 @@ function renderDettaglioStanza() {
             '<div class="stanza-detail-card">' +
             '<div class="stanza-card-nome"><i class="fa-solid fa-users"></i> ' + escapeHtmlStanze(stanza.nome) + '</div>' +
             '<div class="stanza-card-meta">Giornate ' + stanza.giornataInizio + '–' + stanza.giornataFine +
-            ' · ' + (stanza.membri || []).length + ' partecipanti · creata da ' + escapeHtmlStanze(stanza.creatoreUsername || "") + '</div>' +
-            '<div class="stanza-code-row"><span class="stanza-code-badge">' + escapeHtmlStanze(stanza.codice) + '</span>' +
-            '<button type="button" class="stanza-copy-btn" onclick="copiaCodiceStanza()"><i class="fa-solid fa-copy"></i> Copia codice</button>' +
-            '<button type="button" class="stanza-share-btn" onclick="invitaConLinkStanza()"><i class="fa-solid fa-share-nodes"></i> Invita con link</button></div>' +
+            ' · ' + testoPartecipantiStanza(stanza) + ' · creata da ' + escapeHtmlStanze(stanza.creatoreUsername || "") + '</div>' +
             '</div>';
     }
     const pills = document.getElementById("stanza-giornata-pills");
@@ -5983,7 +6110,7 @@ function renderDettaglioStanza() {
     if (boxMister) {
         const lista = classificaMisterStanza(stanza);
         const nGiornateStanza = stanza.giornataFine - stanza.giornataInizio + 1;
-        let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-crown"></i> Classifica Mister della stanza</h3>' +
+        let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-crown"></i> Classifica Mister della stanza (tutte le squadre)</h3>' +
             '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Somma tutti i punti delle squadre di ogni allenatore per decretare il vincitore al termine delle giornate (' +
             nGiornateStanza + (nGiornateStanza === 1 ? ' giornata' : ' giornate') +
             '). A parità di punti vincerà l\'allenatore che ha schierato meno squadre.</p>';
@@ -5996,6 +6123,24 @@ function renderDettaglioStanza() {
             '<div class="stanza-rank-pts">' + formattaPuntiStanze(m.punti) + '<small>punti</small></div></div>'
         ).join("");
         boxMister.innerHTML = html;
+    }
+    const boxMigliore = document.getElementById("stanza-classifica-migliore");
+    if (boxMigliore) {
+        const lista = classificaMisterMiglioreStanza(stanza);
+        const nGiornateStanza = stanza.giornataFine - stanza.giornataInizio + 1;
+        let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-star"></i> Classifica Mister \u2014 migliore squadra</h3>' +
+            '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Per ogni giornata conta solo la squadra migliore di ogni allenatore: i punti si sommano nel periodo (' +
+            nGiornateStanza + (nGiornateStanza === 1 ? ' giornata' : ' giornate') +
+            '). A parità di punti vincerà l\'allenatore con meno giornate conteggiate.</p>';
+        html += lista.map(m =>
+            '<div class="stanza-rank-row' + (currentUser && m.uid === currentUser.uid ? " me" : "") + '">' +
+            '<div class="stanza-rank-pos">' + m.rank + '°</div>' +
+            '<div class="stanza-rank-main"><div class="stanza-rank-nome">' + escapeHtmlStanze(m.username) + '</div>' +
+            '<div class="stanza-rank-sub">' + m.giornate + (m.giornate === 1 ? " giornata conteggiata" : " giornate conteggiate") +
+            (m.migliore === null ? "" : " · migliore " + formattaPuntiStanze(m.migliore) + " pt") + '</div></div>' +
+            '<div class="stanza-rank-pts">' + formattaPuntiStanze(m.punti) + '<small>punti</small></div></div>'
+        ).join("");
+        boxMigliore.innerHTML = html;
     }
 }
 

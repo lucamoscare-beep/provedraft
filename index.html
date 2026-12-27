@@ -1212,8 +1212,11 @@
             <label class="stanze-label" for="stanza-durata-select">Quante giornate dura la stanza?</label>
             <input type="number" id="stanza-durata-select" class="styled-input stanze-input" value="5" min="1" max="38" step="1" inputmode="numeric">
             <p class="stanze-form-note" id="stanza-durata-note"></p>
+            <label class="stanze-label" for="stanza-max-partecipanti-input">Numero massimo di partecipanti</label>
+            <input type="number" id="stanza-max-partecipanti-input" class="styled-input stanze-input" value="10" min="2" max="50" step="1" inputmode="numeric">
+            <p class="stanze-form-note">Da 2 a 50 partecipanti, te compreso. Quando la stanza è al completo, nessun altro potrà entrare.</p>
             <div class="stanze-form-actions">
-                <button type="button" class="stanze-btn-create" id="stanza-create-confirm" onclick="creaStanza()">Crea e genera codice</button>
+                <button type="button" class="stanze-btn-create" id="stanza-create-confirm" onclick="creaStanza()">Crea stanza</button>
                 <button type="button" class="stanze-btn-cancel" onclick="nascondiFormStanze()">Annulla</button>
             </div>
         </div>
@@ -1237,6 +1240,7 @@
         <div id="stanza-giornata-pills" class="stanze-pills-row"></div>
         <div id="stanza-classifica-giornata"></div>
         <div id="stanza-classifica-mister"></div>
+        <div id="stanza-classifica-migliore"></div>
     </div>
 </div>
 
