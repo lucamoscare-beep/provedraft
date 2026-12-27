@@ -5807,3 +5807,73 @@ window.addEventListener("resize", () => {
     if (overlay && overlay.style.display !== "none") mostraTappaTour();
 });
 
+
+
+// ===== PWA: service worker + installazione =====
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+}
+let promptInstallazionePWA = null;
+function appGiaInstallata() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+function mostraBoxInstallaApp() {
+    if (appGiaInstallata()) return;
+    try {
+        // "Non ora" rimanda di 14 giorni, non nasconde il box per sempre:
+        // chi lo tocca per sbaglio puo' installare l'app piu' avanti.
+        const nascostoFinoA = parseInt(localStorage.getItem("1di5_installa_nascosto") || "0", 10);
+        if (nascostoFinoA > Date.now()) return;
+    } catch (e) {}
+    const box = document.getElementById("installa-app-box");
+    const btn = document.getElementById("installa-app-btn");
+    const testo = document.getElementById("installa-app-testo");
+    if (!box) return;
+    const ua = navigator.userAgent || "";
+    const isIOS = /iphone|ipad|ipod/i.test(ua);
+    // Browser interno di WhatsApp/Instagram/Facebook/Telegram: da li'
+    // l'installazione non e' possibile, va prima aperto nel browser vero.
+    // Capita spesso a chi arriva dal link di invito a una stanza.
+    const browserInterno = /FBAN|FBAV|Instagram|WhatsApp|Telegram|Messenger|Line\//i.test(ua);
+    if (browserInterno) {
+        if (btn) btn.style.display = "none";
+        if (testo) testo.innerHTML = "Per installare 1di5 apri prima questa pagina in <strong>" +
+            (isIOS ? "Safari" : "Chrome") + "</strong> (menu <strong>⋯</strong> in alto, " +
+            "<strong>Apri nel browser</strong>), poi torna qui in fondo alla Home: " +
+            "da WhatsApp e dalle altre app l'installazione non funziona.";
+        box.style.display = "block";
+    } else if (promptInstallazionePWA) {
+        if (btn) btn.style.display = "block";
+        box.style.display = "block";
+    } else if (isIOS) {
+        if (testo) testo.innerHTML = "Su iPhone: tocca <strong>Condividi</strong> (il quadrato con la freccia) e poi <strong>Aggiungi alla schermata Home</strong>. 1di5 si aprira' a tutto schermo, come un'app vera.";
+        box.style.display = "block";
+    }
+}
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    promptInstallazionePWA = e;
+    mostraBoxInstallaApp();
+});
+window.addEventListener("appinstalled", () => {
+    promptInstallazionePWA = null;
+    const box = document.getElementById("installa-app-box");
+    if (box) box.style.display = "none";
+});
+async function installaApp1di5() {
+    if (!promptInstallazionePWA) return;
+    promptInstallazionePWA.prompt();
+    try { await promptInstallazionePWA.userChoice; } catch (e) {}
+    promptInstallazionePWA = null;
+    const box = document.getElementById("installa-app-box");
+    if (box) box.style.display = "none";
+}
+function nascondiBoxInstallaApp() {
+    try { localStorage.setItem("1di5_installa_nascosto", String(Date.now() + 14 * 24 * 60 * 60 * 1000)); } catch (e) {}
+    const box = document.getElementById("installa-app-box");
+    if (box) box.style.display = "none";
+}
+window.addEventListener("load", () => setTimeout(mostraBoxInstallaApp, 1500));

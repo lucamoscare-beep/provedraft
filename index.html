@@ -2,7 +2,16 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- PWA 1di5: installabile su Android e iPhone -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000a32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="1di5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Draft Serie A – Ultimate Edition</title>
 
 <!-- Google Fonts: Poppins -->
@@ -478,6 +487,13 @@
         <h3 class="section-heading-compact"><i class="fa-solid fa-users"></i> Le tue stanze</h3>
         <div id="home-stanze-list"></div>
         <button type="button" class="stanze-home-all-btn" onclick="apriSchermataStanze()">Tutte le stanze <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <!-- INSTALLA APP (PWA): in fondo, non disturba draft/gettoni -->
+    <div id="installa-app-box" class="welcome-card installa-app-card" style="display:none;">
+        <h3 class="section-heading-compact"><i class="fa-solid fa-mobile-screen-button"></i> Installa l'app 1di5</h3>
+        <p id="installa-app-testo" style="font-size:13px; color:#cbd5e1; line-height:1.5; margin:6px 0 12px;">Metti 1di5 sulla schermata Home del telefono: si apre a tutto schermo, come un'app vera.</p>
+        <button type="button" id="installa-app-btn" class="stanze-btn-create" style="display:none; width:100%;" onclick="installaApp1di5()"><i class="fa-solid fa-download"></i> Installa l'app</button>
+        <button type="button" class="stanze-home-all-btn" onclick="nascondiBoxInstallaApp()">Non ora</button>
     </div>
 </div>
 
