@@ -257,6 +257,12 @@ let misterRankingMode = "generale";   // "generale" | "giornata"
 let misterCurrentPage = 1;
 let allUsersSnapshotCache = [];
 let allUsersSnapshotCacheAt = 0; // quando la cache utenti e' stata scaricata
+// Dati stanze per le missioni N° 22-23, caricati da Firestore e
+// tenuti in memoria per utente. Finche' non sono pronti, le due
+// missioni restano a progresso 0: niente falsi completamenti.
+let stanzeMissioniCachePerUid = {};
+let stanzeMissioniPromessePerUid = {};
+let stanzeMissioniErroriPerUid = {};
 let profiloRichiestaSeq = 0;
 let missioniRichiestaSeq = 0;
 let misterDataCache = {
@@ -721,6 +727,17 @@ function aggiornaPalliniNav(uData) {
 
 function verificaMissioniCompletate(uData) {
     if (!uData) return;
+    // Missioni stanze: finche' i dati Firestore non sono arrivati,
+    // non celebrare e non inizializzare le completate viste senza
+    // di loro (altrimenti al loro arrivo sembrerebbero nuove).
+    // Se il caricamento e' fallito, si procede con le altre.
+    if (currentUser && !datiStanzeMissioniPronti(currentUser.uid) &&
+        !stanzeMissioniErroriPerUid[currentUser.uid]) {
+        caricaDatiStanzeMissioni(currentUser.uid).then(() => {
+            verificaMissioniCompletate(uData);
+        });
+        return;
+    }
     const completate = ottieniListaTraguardi(uData).filter(t => t.sbloccato);
     const ids = completate.map(t => t.id);
     const viste = getCompletateViste();
@@ -758,7 +775,11 @@ function mostraModaleMissioneCompletata(nuove, idsCompletate) {
 function chiudiModaleMissioneCompletata(vaiAlleMissioni) {
     const modal = document.getElementById("mission-done-modal");
     if (modal) {
-        try { salvaCompletateViste(JSON.parse(modal.dataset.idsCompletate || "[]")); } catch (e) {}
+        try {
+            const ids = JSON.parse(modal.dataset.idsCompletate || "[]");
+            const giaViste = getCompletateViste() || [];
+            salvaCompletateViste([...new Set([...giaViste, ...ids])]);
+        } catch (e) {}
         modal.style.display = "none";
     }
     rilasciaCodaModali();
@@ -2225,6 +2246,159 @@ function calcolaPodiUtenteDaSnapshot(targetUserId, allDocs) {
     };
 }
 
+// ===== MISSIONI STANZE (N° 22-23) =====
+function numeroMembriStanza(stanza) {
+    const uids = new Set();
+    (stanza && stanza.membri || []).forEach(m => { if (m && m.uid) uids.add(m.uid); });
+    if (uids.size) return uids.size;
+    (stanza && stanza.membriUids || []).forEach(uid => { if (uid) uids.add(uid); });
+    return uids.size;
+}
+
+function utenteMembroStanza(stanza, uid) {
+    if (!stanza || !uid) return false;
+    if ((stanza.membri || []).some(m => m && m.uid === uid)) return true;
+    return (stanza.membriUids || []).includes(uid);
+}
+
+// Stanza terminata per la missione: l'ultima giornata della stanza
+// deve avere i voti definitivi. Se e' precedente all'ultima giornata
+// con voti, i suoi voti sono gia' chiusi; se coincide con essa,
+// serve che il file voti di quella giornata sia disponibile.
+function stanzaTerminataPerMissione(stanza, ultimaGiornataVoti, votiDisponibili) {
+    const fine = Number(stanza && stanza.giornataFine);
+    const ultima = Number(ultimaGiornataVoti);
+    if (!Number.isFinite(fine) || !Number.isFinite(ultima)) return false;
+    if (fine < ultima) return true;
+    return fine === ultima && !!votiDisponibili;
+}
+
+// Logica pura (testabile): stanze e snapshot utenti passati esplicitamente.
+function calcolaMissioniStanze(uid, stanze, utentiSnapshot, ultimaGiornataVoti, votiDisponibili) {
+    const esito = { signoreDelleStanze: false, creatoreDiStanze: false, datiPronti: false };
+    if (!uid || !Array.isArray(stanze)) return esito;
+    esito.datiPronti = true;
+    esito.creatoreDiStanze = stanze.some(stanza =>
+        stanza && stanza.creatoreUid === uid && numeroMembriStanza(stanza) >= 6
+    );
+    esito.signoreDelleStanze = stanze.some(stanza => {
+        if (!stanza || !utenteMembroStanza(stanza, uid)) return false;
+        if (!stanzaTerminataPerMissione(stanza, ultimaGiornataVoti, votiDisponibili)) return false;
+        const classifica = classificaMisterStanza(stanza, utentiSnapshot || []);
+        const vincitore = classifica[0];
+        // Squadre conteggiate > 0: senza voti/punteggi non si vince
+        // per ordine alfabetico a 0 punti.
+        return !!vincitore && vincitore.uid === uid && vincitore.squadre > 0;
+    });
+    return esito;
+}
+
+function statoMissioniStanze(uData) {
+    const vuoto = { signoreDelleStanze: false, creatoreDiStanze: false, datiPronti: false };
+    // Dati espliciti (es. profilo di un altro utente): valgono solo
+    // per l'utente a cui appartengono.
+    const espliciti = uData && uData.stanzeMissioni;
+    if (espliciti && Array.isArray(espliciti.stanze)) {
+        if (uData.uid && espliciti.uid && uData.uid !== espliciti.uid) return vuoto;
+        return calcolaMissioniStanze(
+            espliciti.uid || uData.uid,
+            espliciti.stanze,
+            espliciti.utentiSnapshot || allUsersSnapshotCache,
+            espliciti.ultimaGiornataVoti,
+            espliciti.votiDisponibili
+        );
+    }
+    const uid = (uData && uData.uid) || (currentUser ? currentUser.uid : null);
+    if (!uid) return vuoto;
+    // Profilo altrui senza dati stanze caricati: mai attribuire
+    // all'altro utente le stanze dell'utente corrente.
+    if (uData && uData.uid && currentUser && uData.uid !== currentUser.uid) return vuoto;
+    const cache = stanzeMissioniCachePerUid[uid];
+    if (!cache || !cache.pronto) return vuoto;
+    return calcolaMissioniStanze(
+        uid,
+        cache.stanze,
+        (Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length)
+            ? allUsersSnapshotCache : cache.utentiSnapshot,
+        getUltimaGiornataConVoti(),
+        isVotiOkAvailable
+    );
+}
+
+function datiStanzeMissioniPronti(uid) {
+    const cache = uid ? stanzeMissioniCachePerUid[uid] : null;
+    return !!(cache && cache.pronto);
+}
+
+// Carica (o riusa) le stanze di un utente per le missioni, insieme
+// allo snapshot utenti necessario alla Classifica Mister e allo
+// stato dei voti. Cache in memoria 2 minuti, richieste deduplicate.
+async function caricaDatiStanzeMissioni(uid, forzaAggiornamento) {
+    if (!uid) return null;
+    const cache = stanzeMissioniCachePerUid[uid];
+    if (!forzaAggiornamento && cache && cache.pronto &&
+        (Date.now() - cache.caricatoIl) < 120000) {
+        return cache;
+    }
+    if (stanzeMissioniPromessePerUid[uid]) return stanzeMissioniPromessePerUid[uid];
+    const promessa = (async () => {
+        try {
+            const [, stanze] = await Promise.all([
+                Promise.all([
+                    assicuraSnapshotUtentiStanze(),
+                    verificaDisponibilitaVotiOk()
+                ]),
+                caricaStanzeUtente(uid)
+            ]);
+            const dati = {
+                uid: uid,
+                stanze: stanze,
+                utentiSnapshot: allUsersSnapshotCache,
+                ultimaGiornataVoti: getUltimaGiornataConVoti(),
+                votiDisponibili: isVotiOkAvailable,
+                caricatoIl: Date.now(),
+                pronto: true
+            };
+            stanzeMissioniCachePerUid[uid] = dati;
+            delete stanzeMissioniErroriPerUid[uid];
+            if (currentUser && uid === currentUser.uid) {
+                aggiornaInterfacciaMissioniStanze();
+            }
+            return dati;
+        } catch (e) {
+            // Errore registrato: le missioni stanze restano a 0 e la
+            // modale completata non le celebra a vuoto, ma le altre
+            // missioni non restano bloccate per sempre.
+            stanzeMissioniErroriPerUid[uid] = Date.now();
+            return null;
+        } finally {
+            delete stanzeMissioniPromessePerUid[uid];
+        }
+    })();
+    stanzeMissioniPromessePerUid[uid] = promessa;
+    return promessa;
+}
+
+// Quando i dati stanze arrivano, aggiorna cio' che e' a schermo e
+// ricontrolla pallino/modale completata a dato ormai certo.
+function aggiornaInterfacciaMissioniStanze() {
+    const schermoMissioni = document.getElementById("missioni-screen");
+    if (schermoMissioni && schermoMissioni.style.display === "block" &&
+        ultimiDatiUtenteMissioni && Object.keys(ultimiDatiUtenteMissioni).length) {
+        renderizzaTraguardi(ultimiDatiUtenteMissioni);
+    }
+    const schermoProfilo = document.getElementById("profilo-screen");
+    if (schermoProfilo && schermoProfilo.style.display === "block" &&
+        ultimiDatiProfiloMissioni && currentUser &&
+        ultimiDatiProfiloMissioni.uid === currentUser.uid) {
+        renderizzaBadgeMissioniProfilo(ultimiDatiProfiloMissioni);
+    }
+    aggiornaPalliniNav(ultimiDatiUtenteMissioni);
+    if (ultimiDatiUtenteMissioni && Object.keys(ultimiDatiUtenteMissioni).length) {
+        verificaMissioniCompletate(ultimiDatiUtenteMissioni);
+    }
+}
+
 function ottieniListaTraguardi(uData) {
     const squadre = (uData && uData.squadre) ? uData.squadre : [];
     const numSquadre = squadre.length;
@@ -2275,6 +2449,8 @@ function ottieniListaTraguardi(uData) {
     const giornateTriplice = Object.values(squadrePerGiornata)
         .filter(n => n >= 3).length;
 
+    const missioniStanze = statoMissioniStanze(uData);
+
     const haPrimoPosto = ori >= 1;
     const haAlmenoSecondoPosto = (ori + argenti) >= 1;
     const haAlmenoTerzoPosto = (ori + argenti + bronzi) >= 1;
@@ -2300,7 +2476,9 @@ function ottieniListaTraguardi(uData) {
         { id: "triplice_impegno_1", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente ad una giornata", icona: "fa-solid fa-ticket", colore: "#d1d5db", sbloccato: giornateTriplice >= 1, attuale: giornateTriplice, target: 1 },
         { id: "triplice_impegno_5", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 5 giornate", icona: "fa-solid fa-ticket", colore: "#99f6e4", sbloccato: giornateTriplice >= 5, attuale: giornateTriplice, target: 5 },
         { id: "triplice_impegno_10", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 10 giornate", icona: "fa-solid fa-ticket", colore: "#c4b5fd", sbloccato: giornateTriplice >= 10, attuale: giornateTriplice, target: 10 },
-        { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-ticket", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 }
+        { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-ticket", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 },
+        { id: "signore_delle_stanze", titolo: "Signore delle Stanze", descrizione: "Vinci come Mister all'interno di una stanza creata o a cui sei invitato", icona: "fa-solid fa-crown", colore: "#c4b5fd", sbloccato: missioniStanze.signoreDelleStanze, attuale: missioniStanze.signoreDelleStanze ? 1 : 0, target: 1 },
+        { id: "creatore_di_stanze", titolo: "Creatore di Stanze", descrizione: "Crea una stanza con almeno 6 partecipanti", icona: "fa-solid fa-door-open", colore: "#d1d5db", sbloccato: missioniStanze.creatoreDiStanze, attuale: missioniStanze.creatoreDiStanze ? 1 : 0, target: 1 }
     ];
 }
 
@@ -2353,7 +2531,9 @@ const RARITA_MISSIONI = {
     triplice_impegno_1: "COMUNE",
     triplice_impegno_5: "RARA",
     triplice_impegno_10: "EPICA",
-    triplice_impegno_15: "LEGGENDARIA"
+    triplice_impegno_15: "LEGGENDARIA",
+    signore_delle_stanze: "EPICA",
+    creatore_di_stanze: "COMUNE"
 };
 function raritaMissione(t) {
     return RARITA_MISSIONI[t && t.id] || "RARA";
@@ -2582,7 +2762,10 @@ async function apriProfiloUtente(targetUserId) {
             if (count > maxScelteModulo) { maxScelteModulo = count; moduloPreferito = mod; }
         }
 
-        const podiStats = await ottieniPodiStats(targetUserId);
+        const [podiStats, stanzeMissioni] = await Promise.all([
+            ottieniPodiStats(targetUserId),
+            caricaDatiStanzeMissioni(targetUserId, true)
+        ]);
         if (richiestaSeq !== profiloRichiestaSeq) return;
 
         document.getElementById("stat-squadre-create").innerText = squadreCreateCount;
@@ -2597,7 +2780,8 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-podi-argento").innerText = podiStats.argenti;
         document.getElementById("stat-podi-bronzo").innerText = podiStats.bronzi;
 
-        renderizzaBadgeMissioniProfilo({ ...uData, podiStats });
+        ultimiDatiProfiloMissioni = { ...uData, podiStats, uid: targetUserId, stanzeMissioni };
+        renderizzaBadgeMissioniProfilo(ultimiDatiProfiloMissioni);
     } catch (err) {
         if (richiestaSeq !== profiloRichiestaSeq) return;
         mostraNotifica("Errore Statistiche", "Si è verificato un problema nel caricamento delle statistiche utente.", "error");
@@ -2608,6 +2792,7 @@ async function apriProfiloUtente(targetUserId) {
 let filtroMissioniCorrente = "tutte";
 let filtroRaritaCorrente = "tutte";
 let ultimiDatiUtenteMissioni = {};
+let ultimiDatiProfiloMissioni = null;
 
 function impostaFiltroRarita(nuovaRarita) {
     filtroRaritaCorrente = nuovaRarita;
@@ -2688,19 +2873,21 @@ async function apriSchermataMissioni(targetUserId) {
     if (subMissioni) subMissioni.innerText = "Completa gli obiettivi per sbloccare i badge del tuo profilo";
 
     try {
-        const [userDoc, podiStats] = await Promise.all([
+        const [userDoc, podiStats, stanzeMissioni] = await Promise.all([
             db.collection("utenti").doc(uid).get(),
-            ottieniPodiStats(uid)
+            ottieniPodiStats(uid),
+            caricaDatiStanzeMissioni(uid, true)
         ]);
         if (richiestaSeq !== missioniRichiestaSeq) return; // schermata riaperta nel frattempo
         const baseData = userDoc.exists ? userDoc.data() : {};
-        const uData = { ...baseData, podiStats };
+        const uData = { ...baseData, podiStats, uid, stanzeMissioni };
         ultimiDatiUtenteMissioni = uData;
         segnaMissioniComeViste(uData);
         const username = getRealUsername(uData, currentUser);
         const subEl = document.getElementById("missioni-sottotitolo");
         if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
         renderizzaTraguardi(uData);
+        if (currentUser && uid === currentUser.uid) verificaMissioniCompletate(uData);
     } catch (e) {
         if (richiestaSeq !== missioniRichiestaSeq) return;
         ultimiDatiUtenteMissioni = {};
@@ -5162,12 +5349,12 @@ async function assicuraSnapshotUtentiStanze() {
     allUsersSnapshotCacheAt = Date.now();
 }
 
-async function caricaMieStanze() {
-    if (!currentUser) { mieStanze = []; return mieStanze; }
+async function caricaStanzeUtente(uid) {
+    if (!uid) return [];
     let docs = [];
     try {
         const snap = await db.collection("stanze")
-            .where("membriUids", "array-contains", currentUser.uid).get();
+            .where("membriUids", "array-contains", uid).get();
         docs = snap.docs;
     } catch (e) { docs = []; }
     if (docs.length === 0) {
@@ -5175,19 +5362,37 @@ async function caricaMieStanze() {
         const snap = await db.collection("stanze").get();
         docs = snap.docs.filter(doc => {
             const d = doc.data();
-            return (d.membri || []).some(m => m && m.uid === currentUser.uid);
+            return (d.membri || []).some(m => m && m.uid === uid);
         });
     }
-    mieStanze = docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
-    mieStanze.sort((a, b) => (b.creataIl || 0) - (a.creataIl || 0));
+    const stanze = docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
+    stanze.sort((a, b) => (b.creataIl || 0) - (a.creataIl || 0));
+    return stanze;
+}
+
+async function caricaMieStanze() {
+    if (!currentUser) { mieStanze = []; return mieStanze; }
+    mieStanze = await caricaStanzeUtente(currentUser.uid);
+    // Cache missioni stanze allineata a ogni apertura Home/Stanze.
+    stanzeMissioniCachePerUid[currentUser.uid] = {
+        uid: currentUser.uid,
+        stanze: mieStanze,
+        utentiSnapshot: allUsersSnapshotCache,
+        ultimaGiornataVoti: getUltimaGiornataConVoti(),
+        votiDisponibili: isVotiOkAvailable,
+        caricatoIl: Date.now(),
+        pronto: true
+    };
+    delete stanzeMissioniErroriPerUid[currentUser.uid];
+    aggiornaInterfacciaMissioniStanze();
     return mieStanze;
 }
 
-function squadreMembriStanza(stanza) {
+function squadreMembriStanza(stanza, utentiSnapshot) {
     const membri = {};
     (stanza.membri || []).forEach(m => { if (m && m.uid) membri[m.uid] = m.username || "Mister"; });
     const righe = [];
-    (allUsersSnapshotCache || []).forEach(u => {
+    (utentiSnapshot || allUsersSnapshotCache || []).forEach(u => {
         if (!membri.hasOwnProperty(u.userId)) return;
         (u.squadre || []).forEach(sq => {
             if (sq.isTest) return;
@@ -5219,8 +5424,8 @@ function classificaGiornataStanza(stanza, giornata) {
     return lista;
 }
 
-function classificaMisterStanza(stanza) {
-    const { membri, righe } = squadreMembriStanza(stanza);
+function classificaMisterStanza(stanza, utentiSnapshot) {
+    const { membri, righe } = squadreMembriStanza(stanza, utentiSnapshot);
     const perMister = {};
     Object.keys(membri).forEach(uid => {
         perMister[uid] = { uid, username: membri[uid], punti: 0, squadre: 0, migliore: null };
@@ -5707,8 +5912,9 @@ async function aggiornaBoxStanzeHome() {
     if (!box || !lista || !currentUser) return;
     try {
         await caricaMieStanze();
-        if (!mieStanze.length) { box.style.display = "none"; return; }
+        if (!mieStanze.length) { box.style.display = "none"; aggiornaInterfacciaMissioniStanze(); return; }
         try { await assicuraSnapshotUtentiStanze(); } catch (e) {}
+        aggiornaInterfacciaMissioniStanze();
         lista.innerHTML = mieStanze.slice(0, 3).map(stanza => {
             const mister = classificaMisterStanza(stanza);
             const mia = mister.find(m => m.uid === currentUser.uid);
