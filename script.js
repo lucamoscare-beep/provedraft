@@ -5928,12 +5928,12 @@ function mostraModaleInstallaApp() {
             "Poi 1di5 si aprira' a tutto schermo, come un'app vera.";
         btn.textContent = "Ho capito";
     } else if (tipo === "ios") {
-        testo.innerHTML = "Metti 1di5 sulla schermata Home del telefono: tocca <strong>Condividi</strong> " +
+        testo.innerHTML = "Metti 1di5 sulla home del tuo telefono: clicca <strong>CONDIVIDI</strong> " +
             "(il quadrato con la freccia) e poi <strong>Aggiungi alla schermata Home</strong>. " +
-            "Si aprira' a tutto schermo, come un'app vera.";
+            "L'icona di 1di5 sara' sul tuo telefono e si aprira' a tutto schermo. Grazie per giocare con noi!";
         btn.textContent = "Ho capito";
     } else {
-        testo.innerHTML = "Metti 1di5 sulla schermata Home del telefono: si apre a tutto schermo, come un'app vera, senza passare dal browser.";
+        testo.innerHTML = "Metti 1di5 sulla home del tuo telefono: l'icona di 1di5 sara' sul tuo telefono e si aprira' a tutto schermo. Grazie per giocare con noi!";
         btn.innerHTML = '<i class="fa-solid fa-download"></i> Installa l\'app';
     }
     modal.style.display = "flex";
