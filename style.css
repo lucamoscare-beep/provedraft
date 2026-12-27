@@ -4968,3 +4968,80 @@ h1, h2, h3, h4 {
 /* Nome app in blu grassetto (modale installazione) */
 .nome-app-blu { color: #38bdf8; font-weight: 800; }
 #installa-app-modal-text strong { color: #ffffff; font-weight: 800; }
+
+/* ALBUM MISSIONI (Statistiche): figurine collezionabili */
+.album-missioni-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.album-missioni-header h3 { color:#fff; font-size:16px; margin:0; }
+.album-missioni-header h3 i { color:#38bdf8; }
+.album-missioni-conteggio { color:#38bdf8; font-weight:900; font-size:16px; }
+.album-missioni-barra { height:8px; background:#1e2a5a; border-radius:99px; margin:10px 0 6px; overflow:hidden; }
+.album-missioni-barra-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#38bdf8,#a78bfa,#fbbf24); transition:width .6s ease; }
+.album-missioni-hint { font-size:11px; color:var(--text-muted); margin:0 0 4px; }
+.album-missioni-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+.album-figurina { background:none; border:none; padding:0; cursor:pointer; perspective:600px; min-height:44px; -webkit-tap-highlight-color:transparent; }
+.album-figurina-inner { position:relative; display:block; width:100%; height:132px; transform-style:preserve-3d; transition:transform .55s ease; }
+.album-figurina.girata .album-figurina-inner { transform:rotateY(180deg); }
+.album-figurina-fronte, .album-figurina-retro {
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:5px; padding:8px 5px; border-radius:13px; text-align:center; overflow:hidden;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden; box-sizing:border-box;
+}
+.album-figurina-fronte::before, .album-figurina-retro::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.4px);
+    background-size:9px 9px; opacity:.5;
+}
+.album-figurina-retro { transform:rotateY(180deg); justify-content:flex-start; padding-top:10px; }
+.album-figurina-art { font-size:27px; line-height:1; position:relative; z-index:1; }
+.album-figurina-punto { font-weight:900; color:#64748b; }
+.album-figurina-nome { font-size:10.5px; font-weight:800; color:#fff; line-height:1.2; overflow-wrap:anywhere; position:relative; z-index:1; }
+.album-figurina-num { font-size:9.5px; font-weight:800; position:relative; z-index:1; }
+.album-figurina-retro-rarita { font-size:9px; font-weight:900; letter-spacing:.06em; position:relative; z-index:1; }
+.album-figurina-retro-desc { font-size:10px; line-height:1.3; color:#e2e8f0; overflow-wrap:anywhere; position:relative; z-index:1; }
+.album-figurina-retro-data { margin-top:auto; font-size:9.5px; font-weight:800; color:#4ade80; position:relative; z-index:1; }
+.album-figurina.mancante .album-figurina-retro-data { color:#94a3b8; }
+.album-figurina.completata.rarita-comune .album-figurina-fronte,
+.album-figurina.completata.rarita-comune .album-figurina-retro { background:linear-gradient(160deg,#475569,#0f172a); border:2px solid #cbd5e1; }
+.album-figurina.completata.rarita-rara .album-figurina-fronte,
+.album-figurina.completata.rarita-rara .album-figurina-retro { background:linear-gradient(160deg,#134e4a,#0f172a); border:2px solid #2dd4bf; box-shadow:0 0 12px rgba(45,212,191,.35); }
+.album-figurina.completata.rarita-epica .album-figurina-fronte,
+.album-figurina.completata.rarita-epica .album-figurina-retro { background:linear-gradient(160deg,#4c1d95,#0f172a); border:2px solid #a78bfa; box-shadow:0 0 15px rgba(167,139,250,.45); }
+.album-figurina.completata.rarita-leggendaria .album-figurina-fronte,
+.album-figurina.completata.rarita-leggendaria .album-figurina-retro { background:linear-gradient(160deg,#78350f,#0f172a); border:2px solid #fbbf24; box-shadow:0 0 18px rgba(251,191,36,.55); }
+.album-figurina.rarita-comune .album-figurina-art, .album-figurina.rarita-comune .album-figurina-num,
+.album-figurina.rarita-comune .album-figurina-retro-rarita { color:#e5e7eb; }
+.album-figurina.rarita-rara .album-figurina-art, .album-figurina.rarita-rara .album-figurina-num,
+.album-figurina.rarita-rara .album-figurina-retro-rarita { color:#99f6e4; }
+.album-figurina.rarita-epica .album-figurina-art, .album-figurina.rarita-epica .album-figurina-num,
+.album-figurina.rarita-epica .album-figurina-retro-rarita { color:#ddd6fe; }
+.album-figurina.rarita-leggendaria .album-figurina-art, .album-figurina.rarita-leggendaria .album-figurina-num,
+.album-figurina.rarita-leggendaria .album-figurina-retro-rarita { color:#fde68a; }
+.album-figurina.mancante .album-figurina-fronte,
+.album-figurina.mancante .album-figurina-retro { background:#0b1238; border:2px dashed #475569; opacity:.92; }
+.album-figurina.mancante .album-figurina-nome { color:#64748b; }
+/* Effetto incollaggio: nuova figurina entra con scala e bagliore */
+@keyframes albumIncolla {
+    0% { transform:scale(.4) rotate(-7deg); opacity:0; }
+    55% { transform:scale(1.14) rotate(2deg); opacity:1; }
+    75% { transform:scale(.96) rotate(0deg); }
+    100% { transform:scale(1) rotate(0deg); opacity:1; }
+}
+.album-figurina-nuova { animation:albumIncolla .9s ease both; z-index:2; }
+.album-figurina-nuova.rarita-epica .album-figurina-fronte,
+.album-figurina-nuova.rarita-leggendaria .album-figurina-fronte { box-shadow:0 0 26px rgba(251,191,36,.85); }
+.album-figurina-nuova.rarita-epica::after, .album-figurina-nuova.rarita-leggendaria::after {
+    content:"✦ ✦ ✦"; position:absolute; top:-8px; left:0; right:0; text-align:center;
+    color:#fde68a; font-size:13px; pointer-events:none; animation:albumIncolla .9s ease both;
+}
+.album-figurina { position:relative; }
+@media (max-width:380px) {
+    .album-missioni-grid { gap:6px; }
+    .album-figurina-inner { height:124px; }
+    .album-figurina-nome { font-size:9.5px; }
+    .album-figurina-art { font-size:23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .album-figurina-inner { transition:none; }
+    .album-figurina-nuova, .album-figurina-nuova::after { animation:none; }
+    .album-missioni-barra-fill { transition:none; }
+}

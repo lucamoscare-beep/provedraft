@@ -748,6 +748,7 @@ function verificaMissioniCompletate(uData) {
     }
     const nuove = completate.filter(t => !viste.includes(t.id));
     if (!nuove.length) return;
+    registraDateMissioniCompletate(nuove);
     const chiave = nuove.map(t => t.id).sort().join("|");
     if (chiave === modaleCompletataMostrataPer) return;
     modaleCompletataMostrataPer = chiave;
@@ -2539,92 +2540,154 @@ function raritaMissione(t) {
     return RARITA_MISSIONI[t && t.id] || "RARA";
 }
 
+
+// ----------------------------------------------------
+// ALBUM DELLE MISSIONI (Statistiche): figurine collezionabili.
+// Completata = carta piena colore rarita'; mancante = sagoma
+// tratteggiata con "?" e nome nascosto. Tocca: flip 3D, retro
+// con descrizione, rarita' e data ottenuta (se registrata).
+// Retro mancante: descrizione come indizio + progresso, senza nome.
+// ----------------------------------------------------
+function chiaveDateMissioni(uid) { return "1di5_missioni_completate_il_" + (uid || "anon"); }
+function getDateMissioniLocali(uid) {
+    try { return JSON.parse(localStorage.getItem(chiaveDateMissioni(uid)) || "{}") || {}; }
+    catch (e) { return {}; }
+}
+// Da ora in poi: quando una missione risulta completata per la
+// prima volta, registra la data (localStorage + Firestore sul
+// documento utente). Le gia' completate in passato non hanno
+// data: nell'album mostrano solo "Ottenuta", niente date inventate.
+function registraDateMissioniCompletate(nuove) {
+    if (!currentUser || !nuove || !nuove.length) return;
+    const oggi = new Date().toISOString().slice(0, 10);
+    const date = getDateMissioniLocali(currentUser.uid);
+    let cambiato = false;
+    nuove.forEach(t => {
+        if (!date[t.id]) { date[t.id] = oggi; cambiato = true; }
+    });
+    if (!cambiato) return;
+    try { localStorage.setItem(chiaveDateMissioni(currentUser.uid), JSON.stringify(date)); } catch (e) {}
+    if (typeof db !== "undefined") {
+        const aggiornamento = {};
+        nuove.forEach(t => { aggiornamento["missioniCompletateIl." + t.id] = date[t.id]; });
+        db.collection("utenti").doc(currentUser.uid).update(aggiornamento).catch(() => {});
+    }
+}
+function formattaDataMissione(iso) {
+    if (!iso) return "";
+    const parti = String(iso).slice(0, 10).split("-");
+    if (parti.length !== 3) return "";
+    return parti[2] + "/" + parti[1] + "/" + parti[0];
+}
+
 function renderizzaBadgeMissioniProfilo(uData) {
     const profiloScreen = document.getElementById("profilo-screen");
-    if (!profiloScreen) return;
+    if (!profiloScreen || !uData) return;
+    const uidProfilo = uData.uid || (currentUser ? currentUser.uid : null);
+    const proprioProfilo = !!(currentUser && uidProfilo === currentUser.uid);
 
     let sezione = document.getElementById("profilo-missioni-completate-section");
-    if (sezione) sezione.style.display = "";
     if (!sezione) {
         sezione = document.createElement("div");
         sezione.id = "profilo-missioni-completate-section";
         sezione.className = "profilo-section-card";
         sezione.style.marginTop = "20px";
-        sezione.innerHTML = `
-            <h3 style="color: var(--accent-neon-green); font-size: 15px; margin-bottom: 12px;">
-                Missioni completate
-            </h3>
-            <div id="profilo-badge-riuscite-grid" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;"></div>
-            <div id="profilo-missione-boxino" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent-neon-green);"></div>
-        `;
         profiloScreen.appendChild(sezione);
     }
+    sezione.style.display = "";
 
-    nascondiBoxinoMissioneProfilo();
+    const tutte = ottieniListaTraguardi(uData);
+    const completate = tutte.filter(t => t.sbloccato);
+    const dateMissioni = Object.assign({},
+        (uData.missioniCompletateIl && typeof uData.missioniCompletateIl === "object") ? uData.missioniCompletateIl : {},
+        proprioProfilo ? getDateMissioniLocali(uidProfilo) : {});
 
-    const grid = document.getElementById("profilo-badge-riuscite-grid");
-    if (!grid) return;
-
-    const riusciti = ottieniListaTraguardi(uData).filter(t => t.sbloccato);
-
-    if (riusciti.length === 0) {
-        grid.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Nessuna missione completata.</span>`;
-        return;
+    // Figurine nuove da "incollare" con animazione, una volta sola:
+    // solo sul proprio album. Prima apertura dell'album: le gia'
+    // completate vengono registrate senza animazione a raffica.
+    let figurineNuove = new Set();
+    if (proprioProfilo) {
+        const chiaveViste = "1di5_album_figurine_viste_" + uidProfilo;
+        let viste = null;
+        try {
+            const raw = localStorage.getItem(chiaveViste);
+            viste = raw === null ? null : (JSON.parse(raw) || []);
+        } catch (e) { viste = []; }
+        const idsCompletate = completate.map(t => t.id);
+        if (viste === null) {
+            try { localStorage.setItem(chiaveViste, JSON.stringify(idsCompletate)); } catch (e) {}
+        } else {
+            figurineNuove = new Set(idsCompletate.filter(id => !viste.includes(id)));
+            if (figurineNuove.size) {
+                try { localStorage.setItem(chiaveViste, JSON.stringify([...new Set([...viste, ...idsCompletate])])); } catch (e) {}
+            }
+        }
     }
 
-    const tutti = ottieniListaTraguardi(uData);
     const categorie = [
         { chiave: "COMUNE", titolo: "Comuni" },
         { chiave: "RARA", titolo: "Rare" },
         { chiave: "EPICA", titolo: "Epiche" },
         { chiave: "LEGGENDARIA", titolo: "Leggendarie" }
     ];
+    const percentuale = tutte.length ? Math.round(completate.length / tutte.length * 100) : 0;
 
-    grid.innerHTML = "";
-    grid.style.display = "block";
+    let html = '<div class="album-missioni-header">' +
+        '<h3><i class="fa-solid fa-book-open"></i> Album Missioni</h3>' +
+        '<span class="album-missioni-conteggio">' + completate.length + '/' + tutte.length + '</span></div>' +
+        '<div class="album-missioni-barra"><div class="album-missioni-barra-fill" style="width:' + percentuale + '%"></div></div>' +
+        '<p class="album-missioni-hint">Tocca una figurina per girarla.</p>';
 
     categorie.forEach(cat => {
-        const gruppo = riusciti.filter(t => raritaMissione(t) === cat.chiave);
-        if (gruppo.length === 0) return;
-
-        const sezioneGruppo = document.createElement("div");
-        sezioneGruppo.className = `profilo-rarita-gruppo rarita-${cat.chiave.toLowerCase()}`;
-        sezioneGruppo.innerHTML = `<div class="profilo-rarita-titolo">◆ ${cat.titolo} · ${gruppo.length}</div>`;
-
-        const griglia = document.createElement("div");
-        griglia.className = "profilo-rarita-grid";
-
+        const gruppo = tutte.filter(t => raritaMissione(t) === cat.chiave);
+        if (!gruppo.length) return;
+        const fatte = gruppo.filter(t => t.sbloccato).length;
+        html += '<div class="profilo-rarita-gruppo rarita-' + cat.chiave.toLowerCase() + '">' +
+            '<div class="profilo-rarita-titolo">◆ ' + cat.titolo + ' · ' + fatte + '/' + gruppo.length + '</div>' +
+            '<div class="album-missioni-grid">';
         gruppo.forEach(t => {
-            const numeroCarta = tutti.findIndex(x => x.id === t.id) + 1;
-            const card = document.createElement("button");
-            card.type = "button";
-            card.className = `mini-collectible-card rarita-${cat.chiave.toLowerCase()}`;
-            card.setAttribute("aria-label", `${t.titolo} - Completata`);
-            card.innerHTML = `
-                <span class="mini-collectible-inner">
-                    <span class="mini-collectible-art" style="color:${t.colore || "var(--accent-blue)"};" aria-hidden="true">
-                        <i class="${t.icona}"></i>
-                    </span>
-                    <span class="mini-collectible-num">N° ${String(numeroCarta).padStart(2, "0")}</span>
-                </span>
-            `;
-            card.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const box = document.getElementById("profilo-missione-boxino");
-                const giaVisibile = box && box.style.display === "block" && box.dataset.activeId === t.id;
-                document.querySelectorAll(".mini-collectible-card.active").forEach(el => el.classList.remove("active"));
-                if (giaVisibile) {
-                    nascondiBoxinoMissioneProfilo();
-                } else {
-                    card.classList.add("active");
-                    mostraBoxinoMissioneProfilo(t.id, `${t.titolo} · ◆ ${cat.chiave}`, t.descrizione, t.colore, t.target);
-                }
-            });
-            griglia.appendChild(card);
+            const numero = tutte.findIndex(x => x.id === t.id) + 1;
+            const numeroTesto = "N° " + String(numero).padStart(2, "0");
+            const nuova = figurineNuove.has(t.id);
+            if (t.sbloccato) {
+                const data = formattaDataMissione(dateMissioni[t.id]);
+                html += '<button type="button" class="album-figurina rarita-' + cat.chiave.toLowerCase() + ' completata' +
+                    (nuova ? ' album-figurina-nuova' : '') + '" data-missione="' + t.id + '" ' +
+                    'aria-label="' + escapeHtmlStanze(t.titolo) + ', completata">' +
+                    '<span class="album-figurina-inner">' +
+                    '<span class="album-figurina-fronte">' +
+                    '<span class="album-figurina-art"><i class="' + t.icona + '"></i></span>' +
+                    '<span class="album-figurina-nome">' + escapeHtmlStanze(t.titolo) + '</span>' +
+                    '<span class="album-figurina-num">' + numeroTesto + ' ✓</span>' +
+                    '</span>' +
+                    '<span class="album-figurina-retro">' +
+                    '<span class="album-figurina-retro-rarita">◆ ' + cat.chiave + ' · ' + numeroTesto + '</span>' +
+                    '<span class="album-figurina-retro-desc">' + escapeHtmlStanze(t.descrizione) + '</span>' +
+                    '<span class="album-figurina-retro-data">' + (data ? 'Ottenuta il ' + data : '✓ Ottenuta') + '</span>' +
+                    '</span></span></button>';
+            } else {
+                const attuale = Math.min(Number(t.attuale) || 0, Number(t.target) || 1);
+                html += '<button type="button" class="album-figurina rarita-' + cat.chiave.toLowerCase() + ' mancante" ' +
+                    'data-missione="' + t.id + '" aria-label="Figurina ' + numeroTesto + ' mancante">' +
+                    '<span class="album-figurina-inner">' +
+                    '<span class="album-figurina-fronte">' +
+                    '<span class="album-figurina-art album-figurina-punto">?</span>' +
+                    '<span class="album-figurina-nome">???</span>' +
+                    '<span class="album-figurina-num">' + numeroTesto + '</span>' +
+                    '</span>' +
+                    '<span class="album-figurina-retro">' +
+                    '<span class="album-figurina-retro-rarita">◆ ' + cat.chiave + ' · ' + numeroTesto + '</span>' +
+                    '<span class="album-figurina-retro-desc">' + escapeHtmlStanze(t.descrizione) + '</span>' +
+                    '<span class="album-figurina-retro-data">Progresso ' + attuale + '/' + t.target + '</span>' +
+                    '</span></span></button>';
+            }
         });
+        html += '</div></div>';
+    });
 
-        sezioneGruppo.appendChild(griglia);
-        grid.appendChild(sezioneGruppo);
+    sezione.innerHTML = html;
+    sezione.querySelectorAll(".album-figurina").forEach(card => {
+        card.addEventListener("click", () => card.classList.toggle("girata"));
     });
 }
 
