@@ -395,9 +395,27 @@ function getMissioniVisteSalvati() {
 }
 
 function salvaMissioniViste(ids) {
+    const puliti = [...new Set(ids.map(String))];
     try {
-        localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify([...new Set(ids.map(String))]));
+        localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify(puliti));
     } catch (e) {}
+    // Anche su Firestore: Safari e app installata (PWA) hanno
+    // localStorage separati, senza questo le missioni viste in un
+    // contesto risultano mai viste (o gia' viste) nell'altro.
+    if (typeof currentUser !== "undefined" && currentUser && typeof db !== "undefined") {
+        db.collection("utenti").doc(currentUser.uid)
+            .update({ missioniVisteIds: puliti }).catch(() => {});
+    }
+}
+
+// Unisce le missioni viste salvate su Firestore con quelle locali,
+// prima del render Home: cosi' una missione aggiunta di recente
+// risulta nuova anche aprendo l'app installata per la prima volta.
+function unisciMissioniVisteRemote(idsRemoti) {
+    if (!Array.isArray(idsRemoti) || !idsRemoti.length) return;
+    const locali = getMissioniVisteSalvati();
+    const unite = [...new Set([...locali, ...idsRemoti.map(String)])];
+    try { localStorage.setItem(STORAGE_KEY_MISSIONI_VISTE, JSON.stringify(unite)); } catch (e) {}
 }
 
 function ciSonoNuoveMissioni(uData) {
@@ -407,8 +425,17 @@ function ciSonoNuoveMissioni(uData) {
     const viste = getMissioniVisteSalvati();
 
     if (localStorage.getItem(STORAGE_KEY_MISSIONI_VISTE) === null) {
-        salvaMissioniViste(attuali);
-        return false;
+        // Prima apertura in questo contesto (es. app installata, che su
+        // iOS ha localStorage separato da Safari). Utente nuovo senza
+        // squadre: registra in silenzio. Utente esistente: NON segnare
+        // tutto come visto, altrimenti le missioni appena aggiunte non
+        // vengono mai notificate; la modale deve comparire.
+        const utenteEsistente = (typeof userSquadre !== "undefined" && Array.isArray(userSquadre) && userSquadre.length > 0);
+        if (!utenteEsistente) {
+            salvaMissioniViste(attuali);
+            return false;
+        }
+        return true;
     }
 
     return attuali.some(id => !viste.includes(id));
@@ -799,9 +826,11 @@ function mostraModaleNuovaMissioneSeServe(uData) {
     // come viste, quindi alla prossima apertura la modale ricompare.
     const chiave = nuove.slice().sort().join("|");
     if (chiave === modaleNuovaMissioneMostrataPer) return;
-    modaleNuovaMissioneMostrataPer = chiave;
 
     accodaModale("missione", () => {
+        // Segnata come mostrata solo quando compare davvero: se resta
+        // in coda dietro altre modali, non deve risultare gia' vista.
+        modaleNuovaMissioneMostrataPer = chiave;
         const modal = document.getElementById("new-mission-modal");
         if (modal) modal.style.display = "flex";
         else rilasciaCodaModali();
@@ -1232,6 +1261,7 @@ async function caricaDatiUtenteCloud() {
         if (doc.exists) {
             const uData = doc.data();
             userSquadre = uData.squadre || [];
+            unisciMissioniVisteRemote(uData.missioniVisteIds);
             if (uData.photoURL) aggiornaAvatarGrafica(uData.photoURL);
         } else {
             userSquadre = [];
