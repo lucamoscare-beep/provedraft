@@ -5061,3 +5061,15 @@ h1, h2, h3, h4 {
     padding-top: calc(16px + env(safe-area-inset-top, 0px));
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
+
+/* App installata: spazio sicuro in alto anche se env() vale 0.
+   In standalone iOS la barra di stato e' trasparente sopra il
+   contenuto: senza questo, header sotto Dynamic Island. */
+@media (display-mode: standalone) {
+    body {
+        padding-top: max(env(safe-area-inset-top, 0px), 47px);
+    }
+    .global-header {
+        margin-top: 10px;
+    }
+}
