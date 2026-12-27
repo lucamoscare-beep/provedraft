@@ -2262,6 +2262,19 @@ function ottieniListaTraguardi(uData) {
         }
     }
 
+    // "Triplice impegno": giornate in cui l'utente ha iscritto
+    // 3 squadre (squadre test escluse). Retroattivo, come le altre
+    // missioni: conta anche le giornate gia' giocate.
+    const squadrePerGiornata = {};
+    squadre.forEach(sq => {
+        if (sq.isTest || sq.giornata === undefined) return;
+        const g = Number(sq.giornata);
+        if (!Number.isFinite(g)) return;
+        squadrePerGiornata[g] = (squadrePerGiornata[g] || 0) + 1;
+    });
+    const giornateTriplice = Object.values(squadrePerGiornata)
+        .filter(n => n >= 3).length;
+
     const haPrimoPosto = ori >= 1;
     const haAlmenoSecondoPosto = (ori + argenti) >= 1;
     const haAlmenoTerzoPosto = (ori + argenti + bronzi) >= 1;
@@ -2283,7 +2296,11 @@ function ottieniListaTraguardi(uData) {
         { id: "sempre_presente_5", titolo: "Sempre Presente", descrizione: "Partecipa a 5 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#d1d5db", sbloccato: seriePresenza >= 5, attuale: seriePresenza, target: 5 },
         { id: "sempre_presente_10", titolo: "Sempre Presente", descrizione: "Partecipa a 10 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#99f6e4", sbloccato: seriePresenza >= 10, attuale: seriePresenza, target: 10 },
         { id: "sempre_presente_15", titolo: "Sempre Presente", descrizione: "Partecipa a 15 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#c4b5fd", sbloccato: seriePresenza >= 15, attuale: seriePresenza, target: 15 },
-        { id: "sempre_presente_20", titolo: "Sempre Presente", descrizione: "Partecipa a 20 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#ffd23f", sbloccato: seriePresenza >= 20, attuale: seriePresenza, target: 20 }
+        { id: "sempre_presente_20", titolo: "Sempre Presente", descrizione: "Partecipa a 20 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#ffd23f", sbloccato: seriePresenza >= 20, attuale: seriePresenza, target: 20 },
+        { id: "triplice_impegno_1", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente ad una giornata", icona: "fa-solid fa-ticket", colore: "#d1d5db", sbloccato: giornateTriplice >= 1, attuale: giornateTriplice, target: 1 },
+        { id: "triplice_impegno_5", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 5 giornate", icona: "fa-solid fa-ticket", colore: "#99f6e4", sbloccato: giornateTriplice >= 5, attuale: giornateTriplice, target: 5 },
+        { id: "triplice_impegno_10", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 10 giornate", icona: "fa-solid fa-ticket", colore: "#c4b5fd", sbloccato: giornateTriplice >= 10, attuale: giornateTriplice, target: 10 },
+        { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-ticket", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 }
     ];
 }
 
@@ -2332,7 +2349,11 @@ const RARITA_MISSIONI = {
     sempre_presente_5: "COMUNE",
     sempre_presente_10: "RARA",
     sempre_presente_15: "EPICA",
-    sempre_presente_20: "LEGGENDARIA"
+    sempre_presente_20: "LEGGENDARIA",
+    triplice_impegno_1: "COMUNE",
+    triplice_impegno_5: "RARA",
+    triplice_impegno_10: "EPICA",
+    triplice_impegno_15: "LEGGENDARIA"
 };
 function raritaMissione(t) {
     return RARITA_MISSIONI[t && t.id] || "RARA";
