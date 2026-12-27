@@ -3,7 +3,7 @@
 // ogni aggiornamento caricato da Gabriele l'app usa subito i file nuovi
 // e la cache serve solo come riserva offline. Cache-first solo per le
 // icone. Nessuna cache per Firebase/API o richieste non GET.
-const CACHE = "1di5-pwa-v2";
+const CACHE = "1di5-pwa-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -66,7 +66,9 @@ self.addEventListener("fetch", (event) => {
   // Network-first per pagina, JS, CSS, manifest e dati del sito (xlsx ecc.):
   // sempre la versione fresca se c'e' rete, cache solo offline.
   event.respondWith(
-    fetch(req)
+    // no-store: salta anche la cache HTTP del browser, cosi' l'app
+    // installata non resta mai con JS/CSS/HTML vecchi.
+    fetch(req, { cache: "no-store" })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
