@@ -4959,6 +4959,8 @@ h1, h2, h3, h4 {
 #stanza-invite-text strong { color:#fff; }
 
 
-/* PWA: box installa app in fondo alla Home */
-.installa-app-card { border:1px solid rgba(56,189,248,.45); }
-#installa-app-btn { min-height:52px; border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; margin-bottom:8px; }
+/* Modale installa app (PWA): stessa famiglia delle altre modali, accento azzurro */
+.installa-app-card-modal { border-color: rgba(56,189,248,.65) !important; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 34px rgba(56,189,248,.35) !important; }
+.installa-app-card-modal .new-mission-modal-icon { background: linear-gradient(135deg,#38bdf8,#2563eb) !important; }
+.installa-app-card-modal .new-mission-modal-go { background: linear-gradient(135deg,#38bdf8,#2563eb); color:#ffffff; }
+#installa-app-modal-text strong { color:#fff; }

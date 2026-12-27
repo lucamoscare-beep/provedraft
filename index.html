@@ -457,6 +457,20 @@
         </div>
     </div>
 
+    <!-- MODALE INSTALLA APP (PWA): modale di apertura, in coda dopo
+         voti e invito stanza, prima di missioni e tour guidato -->
+    <div id="installa-app-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="installa-app-modal-title">
+        <div class="new-mission-modal-card installa-app-card-modal">
+            <div class="new-mission-modal-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <h2 id="installa-app-modal-title" class="new-mission-modal-title">Installa l'app <span>1di5</span></h2>
+            <p id="installa-app-modal-text" class="new-mission-modal-text">Metti 1di5 sulla schermata Home del telefono: si apre a tutto schermo, come un'app vera.</p>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" id="installa-app-modal-go" onclick="installaApp1di5()">Installa l'app</button>
+                <button type="button" class="new-mission-modal-later" onclick="rimandaModaleInstallaApp()">Non ora</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODALE VOTI / PODIO GIORNATA -->
     <div id="votes-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="votes-modal-title">
         <div id="votes-modal-card" class="new-mission-modal-card votes-modal-card green">
@@ -487,13 +501,6 @@
         <h3 class="section-heading-compact"><i class="fa-solid fa-users"></i> Le tue stanze</h3>
         <div id="home-stanze-list"></div>
         <button type="button" class="stanze-home-all-btn" onclick="apriSchermataStanze()">Tutte le stanze <i class="fa-solid fa-chevron-right"></i></button>
-    </div>
-    <!-- INSTALLA APP (PWA): in fondo, non disturba draft/gettoni -->
-    <div id="installa-app-box" class="welcome-card installa-app-card" style="display:none;">
-        <h3 class="section-heading-compact"><i class="fa-solid fa-mobile-screen-button"></i> Installa l'app 1di5</h3>
-        <p id="installa-app-testo" style="font-size:13px; color:#cbd5e1; line-height:1.5; margin:6px 0 12px;">Metti 1di5 sulla schermata Home del telefono: si apre a tutto schermo, come un'app vera.</p>
-        <button type="button" id="installa-app-btn" class="stanze-btn-create" style="display:none; width:100%;" onclick="installaApp1di5()"><i class="fa-solid fa-download"></i> Installa l'app</button>
-        <button type="button" class="stanze-home-all-btn" onclick="nascondiBoxInstallaApp()">Non ora</button>
     </div>
 </div>
 

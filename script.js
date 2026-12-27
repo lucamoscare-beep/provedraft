@@ -1407,6 +1407,7 @@ function renderWelcomeScreen() {
     aggiornaBoxStanzeHome();
     codaModaliInPausa = false;
     verificaModaleVoti();
+    if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
     updateHomeNewMissionButton();
     aggiornaPalliniNav(ultimiDatiUtenteMissioni);
     avviaTourGuidato(false);
@@ -5528,6 +5529,7 @@ async function gestisciInvitoStanzaPendente() {
             mostraNotifica("Invito non valido",
                 "Nessuna stanza con codice <strong>" + escapeHtmlStanze(codice) +
                 "</strong>. Chiedi a chi ti ha invitato di rimandarti il link.", "error");
+            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
             return;
         }
         const doc = snap.docs[0];
@@ -5537,6 +5539,7 @@ async function gestisciInvitoStanzaPendente() {
             mostraNotifica("Sei già dentro",
                 "Fai già parte della stanza <strong>" + escapeHtmlStanze(stanza.nome) +
                 "</strong>: la trovi in Stanze e nel box in fondo alla Home.", "success");
+            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
             return; // resta in Home
         }
         invitoStanzaCorrente = stanza;
@@ -5579,6 +5582,9 @@ async function accettaInvitoStanza() {
     const stanza = invitoStanzaCorrente;
     invitoStanzaCorrente = null;
     chiudiModaleInvitoStanza();
+    // Niente modale installazione in mezzo al percorso invito -> draft:
+    // se era in coda, salta questa apertura, tornera' alla prossima.
+    codaModali = codaModali.filter(m => m.tipo !== "installa-app");
     rilasciaCodaModali();
     if (stanza) await entraInStanzaConCodice(stanza.codice, true);
 }
@@ -5587,6 +5593,8 @@ function rifiutaInvitoStanza() {
     invitoStanzaCorrente = null;
     chiudiModaleInvitoStanza();
     rilasciaCodaModali(); // resta in Home, non entra
+    // Deciso sull'invito: ora puo' arrivare la modale installazione.
+    if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
 }
 
 function copiaCodiceStanza() {
@@ -5837,64 +5845,141 @@ if ("serviceWorker" in navigator) {
     });
 }
 let promptInstallazionePWA = null;
+let modaleInstallaAccodata = false; // una sola volta per apertura
+const GIORNI_RINVIO_INSTALLA = 2; // "Non ora" rimanda di 2 giorni
 function appGiaInstallata() {
-    return window.matchMedia("(display-mode: standalone)").matches ||
+    const standalone = window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
+    if (standalone) {
+        try { localStorage.setItem("1di5_app_installata", "1"); } catch (e) {}
+        return true;
+    }
+    try { return localStorage.getItem("1di5_app_installata") === "1"; } catch (e) { return false; }
 }
-function mostraBoxInstallaApp() {
-    if (appGiaInstallata()) return;
+function installaRimandata() {
     try {
-        // "Non ora" rimanda di 14 giorni, non nasconde il box per sempre:
-        // chi lo tocca per sbaglio puo' installare l'app piu' avanti.
         const nascostoFinoA = parseInt(localStorage.getItem("1di5_installa_nascosto") || "0", 10);
-        if (nascostoFinoA > Date.now()) return;
-    } catch (e) {}
-    const box = document.getElementById("installa-app-box");
-    const btn = document.getElementById("installa-app-btn");
-    const testo = document.getElementById("installa-app-testo");
-    if (!box) return;
+        return nascostoFinoA > Date.now();
+    } catch (e) { return false; }
+}
+function rimandaInstallazione() {
+    try { localStorage.setItem("1di5_installa_nascosto", String(Date.now() + GIORNI_RINVIO_INSTALLA * 24 * 60 * 60 * 1000)); } catch (e) {}
+}
+// Tipo di proposta per questo dispositivo, null se non va proposta:
+// "prompt" (Android/Chrome installabile), "ios" (istruzioni Safari),
+// "browser-interno" (WhatsApp/Instagram/Facebook/Telegram).
+// Desktop escluso: la modale e' pensata per il telefono.
+function tipoPropostaInstallazione() {
     const ua = navigator.userAgent || "";
     const isIOS = /iphone|ipad|ipod/i.test(ua);
-    // Browser interno di WhatsApp/Instagram/Facebook/Telegram: da li'
-    // l'installazione non e' possibile, va prima aperto nel browser vero.
-    // Capita spesso a chi arriva dal link di invito a una stanza.
-    const browserInterno = /FBAN|FBAV|Instagram|WhatsApp|Telegram|Messenger|Line\//i.test(ua);
-    if (browserInterno) {
-        if (btn) btn.style.display = "none";
-        if (testo) testo.innerHTML = "Per installare 1di5 apri prima questa pagina in <strong>" +
-            (isIOS ? "Safari" : "Chrome") + "</strong> (menu <strong>⋯</strong> in alto, " +
-            "<strong>Apri nel browser</strong>), poi torna qui in fondo alla Home: " +
-            "da WhatsApp e dalle altre app l'installazione non funziona.";
-        box.style.display = "block";
-    } else if (promptInstallazionePWA) {
-        if (btn) btn.style.display = "block";
-        box.style.display = "block";
-    } else if (isIOS) {
-        if (testo) testo.innerHTML = "Su iPhone: tocca <strong>Condividi</strong> (il quadrato con la freccia) e poi <strong>Aggiungi alla schermata Home</strong>. 1di5 si aprira' a tutto schermo, come un'app vera.";
-        box.style.display = "block";
+    const isMobile = isIOS || /android/i.test(ua) ||
+        (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+    if (!isMobile) return null;
+    if (/FBAN|FBAV|Instagram|WhatsApp|Telegram|Messenger|Line\//i.test(ua)) return "browser-interno";
+    if (promptInstallazionePWA) return "prompt";
+    if (isIOS) return "ios";
+    return null; // Android senza prompt (gia' installata o non installabile)
+}
+function invitoStanzaInSospeso() {
+    if (typeof invitoStanzaCorrente !== "undefined" && invitoStanzaCorrente) return true;
+    if (typeof invitoStanzaInGestione !== "undefined" && invitoStanzaInGestione) return true;
+    try { return !!sessionStorage.getItem("1di5_stanza_invito"); } catch (e) { return false; }
+}
+// Modale di apertura in coda: voti -> invito stanza -> installa app ->
+// missioni/completate -> tour (che aspetta la coda vuota).
+function verificaModaleInstallaApp() {
+    if (modaleInstallaAccodata || !currentUser) return;
+    if (appGiaInstallata() || installaRimandata()) return;
+    // Chi arriva da un invito stanza decide prima sull'invito: la modale
+    // installazione viene riproposta dopo il rifiuto, o alla prossima
+    // apertura se accetta e va dritto al draft.
+    if (invitoStanzaInSospeso()) return;
+    // Tour gia' partito (prompt arrivato tardi): niente sovrapposizioni,
+    // la modale tornera' alla prossima apertura.
+    const tour = document.getElementById("tour-overlay");
+    if (tour && tour.style.display !== "none" && tour.style.display !== "") return;
+    if (!tipoPropostaInstallazione()) return;
+    if (tipoModaleInCorso === "installa-app" || codaModali.some(m => m.tipo === "installa-app")) return;
+    modaleInstallaAccodata = true;
+    const voce = { tipo: "installa-app", mostraFn: mostraModaleInstallaApp };
+    // Inserita dopo voti/invito stanza, prima di missioni/completate
+    // anche se quelle sono state accodate prima (prompt tardivo).
+    let pos = 0;
+    codaModali.forEach((m, i) => {
+        if (m.tipo === "voti" || m.tipo === "invito-stanza") pos = i + 1;
+    });
+    codaModali.splice(pos, 0, voce);
+    processaCodaModali();
+}
+function mostraModaleInstallaApp() {
+    const modal = document.getElementById("installa-app-modal");
+    const testo = document.getElementById("installa-app-modal-text");
+    const btn = document.getElementById("installa-app-modal-go");
+    const tipo = tipoPropostaInstallazione();
+    if (!modal || !testo || !btn || !tipo || appGiaInstallata() || installaRimandata()) {
+        rilasciaCodaModali();
+        return;
     }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+    if (tipo === "browser-interno") {
+        testo.innerHTML = "Per installare 1di5 apri prima questa pagina in <strong>" +
+            (isIOS ? "Safari" : "Chrome") + "</strong> (menu <strong>\u22ef</strong> in alto, " +
+            "<strong>Apri nel browser</strong>): da WhatsApp e dalle altre app l'installazione non funziona. " +
+            "Poi 1di5 si aprira' a tutto schermo, come un'app vera.";
+        btn.textContent = "Ho capito";
+    } else if (tipo === "ios") {
+        testo.innerHTML = "Metti 1di5 sulla schermata Home del telefono: tocca <strong>Condividi</strong> " +
+            "(il quadrato con la freccia) e poi <strong>Aggiungi alla schermata Home</strong>. " +
+            "Si aprira' a tutto schermo, come un'app vera.";
+        btn.textContent = "Ho capito";
+    } else {
+        testo.innerHTML = "Metti 1di5 sulla schermata Home del telefono: si apre a tutto schermo, come un'app vera, senza passare dal browser.";
+        btn.innerHTML = '<i class="fa-solid fa-download"></i> Installa l\'app';
+    }
+    modal.style.display = "flex";
+}
+function chiudiModaleInstallaApp() {
+    const modal = document.getElementById("installa-app-modal");
+    if (modal) modal.style.display = "none";
+    rilasciaCodaModali();
+}
+function rimandaModaleInstallaApp() {
+    rimandaInstallazione(); // "Non ora": tra 2 giorni
+    chiudiModaleInstallaApp();
+}
+async function installaApp1di5() {
+    // iOS / browser interno: il pulsante e' "Ho capito", chiude e
+    // rimanda di 2 giorni (l'installazione manuale resta possibile).
+    if (!promptInstallazionePWA) {
+        rimandaInstallazione();
+        chiudiModaleInstallaApp();
+        return;
+    }
+    const prompt = promptInstallazionePWA;
+    promptInstallazionePWA = null;
+    chiudiModaleInstallaApp();
+    prompt.prompt();
+    try {
+        const scelta = await prompt.userChoice;
+        if (scelta && scelta.outcome === "accepted") {
+            try { localStorage.setItem("1di5_app_installata", "1"); } catch (e) {}
+        } else {
+            rimandaInstallazione(); // rifiutata dal prompt nativo: tra 2 giorni
+        }
+    } catch (e) { rimandaInstallazione(); }
 }
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     promptInstallazionePWA = e;
-    mostraBoxInstallaApp();
+    // Prompt arrivato dopo il render Home: accoda la modale ora,
+    // solo se siamo in Home (niente pop-up in mezzo a un draft).
+    const welcome = document.getElementById("welcome-screen");
+    if (currentUser && welcome && welcome.style.display !== "none") verificaModaleInstallaApp();
 });
 window.addEventListener("appinstalled", () => {
     promptInstallazionePWA = null;
-    const box = document.getElementById("installa-app-box");
-    if (box) box.style.display = "none";
+    try { localStorage.setItem("1di5_app_installata", "1"); } catch (e) {}
+    codaModali = codaModali.filter(m => m.tipo !== "installa-app");
+    const modal = document.getElementById("installa-app-modal");
+    if (modal && modal.style.display !== "none") chiudiModaleInstallaApp();
 });
-async function installaApp1di5() {
-    if (!promptInstallazionePWA) return;
-    promptInstallazionePWA.prompt();
-    try { await promptInstallazionePWA.userChoice; } catch (e) {}
-    promptInstallazionePWA = null;
-    const box = document.getElementById("installa-app-box");
-    if (box) box.style.display = "none";
-}
-function nascondiBoxInstallaApp() {
-    try { localStorage.setItem("1di5_installa_nascosto", String(Date.now() + 14 * 24 * 60 * 60 * 1000)); } catch (e) {}
-    const box = document.getElementById("installa-app-box");
-    if (box) box.style.display = "none";
-}
-window.addEventListener("load", () => setTimeout(mostraBoxInstallaApp, 1500));
