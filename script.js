@@ -6142,6 +6142,58 @@ function renderDettaglioStanza() {
         ).join("");
         boxMigliore.innerHTML = html;
     }
+    // Gestione partecipanti: SOLO il creatore della stanza.
+    const boxPartecipanti = document.getElementById("stanza-partecipanti");
+    if (boxPartecipanti) {
+        const sonoCreatore = currentUser && stanza.creatoreUid === currentUser.uid;
+        if (!sonoCreatore) {
+            boxPartecipanti.innerHTML = "";
+        } else {
+            const membri = Array.isArray(stanza.membri) ? stanza.membri : [];
+            let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-users-gear"></i> Partecipanti</h3>' +
+                '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Sei il creatore di questa stanza: puoi rimuovere un partecipante. Le sue squadre e la classifica generale restano.</p>';
+            html += membri.map(m => {
+                const isCreatore = m.uid === stanza.creatoreUid;
+                return '<div class="stanza-rank-row">' +
+                    '<div class="stanza-rank-main"><div class="stanza-rank-nome">' + escapeHtmlStanze(m.username || "Utente") +
+                    (isCreatore ? ' <span style="color:#fde68a; font-size:11px;">(creatore)</span>' : '') + '</div></div>' +
+                    (isCreatore ? '' :
+                        '<button type="button" class="btn-action-danger" style="padding:9px 13px; font-size:12px; flex:none; min-height:44px;" onclick="rimuoviPartecipanteStanza(\'' + m.uid + '\')">' +
+                        '<i class="fa-solid fa-user-minus"></i> Rimuovi</button>') +
+                    '</div>';
+            }).join("");
+            boxPartecipanti.innerHTML = html;
+        }
+    }
+}
+
+async function rimuoviPartecipanteStanza(uid) {
+    const stanza = stanzaCorrente;
+    if (!stanza || !currentUser || stanza.creatoreUid !== currentUser.uid) return;
+    if (uid === currentUser.uid) return; // il creatore non rimuove se stesso
+    const membro = (stanza.membri || []).find(m => m.uid === uid);
+    if (!membro) return;
+    const nomeUtente = membro.username || "questo utente";
+    const ok = await mostraConferma("Rimuovere dalla stanza?",
+        "Vuoi rimuovere <strong>" + escapeHtmlStanze(nomeUtente) + "</strong> dalla stanza <strong>" +
+        escapeHtmlStanze(stanza.nome || "") + "</strong>?<br><br>Esce solo da questa stanza: " +
+        "le sue squadre, il suo account e la classifica generale restano.",
+        "warning", "Sì, rimuovi", "Annulla");
+    if (!ok) return;
+    try {
+        const nuoviMembri = (stanza.membri || []).filter(m => m.uid !== uid);
+        const nuoviUids = (stanza.membriUids || []).filter(u => u !== uid);
+        await db.collection("stanze").doc(stanza.id).update({ membri: nuoviMembri, membriUids: nuoviUids });
+        stanza.membri = nuoviMembri; stanza.membriUids = nuoviUids;
+        const mia = mieStanze.find(x => x.id === stanza.id);
+        if (mia) { mia.membri = nuoviMembri; mia.membriUids = nuoviUids; }
+        renderDettaglioStanza();
+        if (typeof aggiornaInterfacciaMissioniStanze === "function") aggiornaInterfacciaMissioniStanze();
+        mostraNotifica("Partecipante rimosso", "<strong>" + escapeHtmlStanze(nomeUtente) +
+            "</strong> non fa più parte della stanza <strong>" + escapeHtmlStanze(stanza.nome || "") + "</strong>.", "success");
+    } catch (e) {
+        mostraNotifica("Errore", "Rimozione non riuscita: " + escapeHtmlStanze(e.message), "error");
+    }
 }
 
 async function aggiornaBoxStanzeHome() {
