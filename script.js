@@ -5663,10 +5663,11 @@ function renderDettaglioStanza() {
     const boxMister = document.getElementById("stanza-classifica-mister");
     if (boxMister) {
         const lista = classificaMisterStanza(stanza);
+        const nGiornateStanza = stanza.giornataFine - stanza.giornataInizio + 1;
         let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-crown"></i> Classifica Mister della stanza</h3>' +
-            '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Somma di tutte le squadre nelle giornate ' +
-            stanza.giornataInizio + '–' + stanza.giornataFine +
-            '. A parità di punti viene prima chi ha schierato meno squadre.</p>';
+            '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Somma tutti i punti delle squadre di ogni allenatore per decretare il vincitore al termine delle giornate (' +
+            nGiornateStanza + (nGiornateStanza === 1 ? ' giornata' : ' giornate') +
+            '). A parità di punti vincerà l\'allenatore che ha schierato meno squadre.</p>';
         html += lista.map(m =>
             '<div class="stanza-rank-row' + (currentUser && m.uid === currentUser.uid ? " me" : "") + '">' +
             '<div class="stanza-rank-pos">' + m.rank + '°</div>' +
