@@ -954,8 +954,52 @@ function refreshAllMarquees() {
     refreshFooterMarquees();
 }
 
+// Marquee nomi nella griglia Rosa: decisione pura, testabile.
+// Ritorna null (nome statico, sempre visibile) se il nome sta nello
+// spazio disponibile o se le misure non sono affidabili (wrap nascosto
+// o larghezza 0): mai un nome spostato fuori a vuoto.
+function calcolaMarqueeSlot(nomeLarghezza, wrapLarghezza) {
+    if (!nomeLarghezza || !wrapLarghezza) return null;
+    if (nomeLarghezza <= wrapLarghezza + 1) return null;
+    const distanza = wrapLarghezza - nomeLarghezza;
+    return {
+        distanza: distanza,
+        durata: Math.max(3.5, Math.abs(distanza) * 0.05)
+    };
+}
+
+function refreshSlotNomi() {
+    document.querySelectorAll('.slot .slot-nome-wrap').forEach(wrap => {
+        const nome = wrap.querySelector('.slot-nome');
+        if (!nome) return;
+        const wrapW = wrap.clientWidth;
+        // Stessa larghezza gia' misurata: non riavviare l'animazione
+        // (su Android il resize della barra URL la farebbe ripartire).
+        if (wrapW > 0 && nome.dataset.wrapW === String(wrapW)) return;
+        requestAnimationFrame(() => {
+            const w = wrap.clientWidth;
+            if (!w) return; // nascosto: resta il fallback statico visibile
+            const eraAttivo = nome.classList.contains('marquee-attivo');
+            if (eraAttivo) nome.classList.remove('marquee-attivo');
+            // Da statico, scrollWidth = larghezza piena del nome anche
+            // se tagliato coi puntini.
+            const calcolo = calcolaMarqueeSlot(nome.scrollWidth, w);
+            nome.dataset.wrapW = String(w);
+            if (!calcolo) {
+                nome.style.removeProperty('--slot-scroll-distance');
+                nome.style.removeProperty('--slot-scroll-duration');
+                return;
+            }
+            nome.style.setProperty('--slot-scroll-distance', `${calcolo.distanza}px`);
+            nome.style.setProperty('--slot-scroll-duration', `${calcolo.durata}s`);
+            nome.classList.add('marquee-attivo');
+        });
+    });
+}
+
 window.addEventListener('resize', () => {
     refreshAllMarquees();
+    refreshSlotNomi();
 });
 
 async function inizializzaGiornataEDeadlineDinamica() {
@@ -3809,11 +3853,15 @@ function renderSlots() {
             else if (isBench) tagStatus = `<span class="slot-tag riserva" title="Riserva in Panchina">R</span>`;
 
             slot.className = `slot ${ruolo} ${statusClass}`;
+            // Nome NON piu' flex-item dentro un marquee-container inline-flex:
+            // su Android le righe col marquee attivo mostravano solo la
+            // pillola del ruolo, nome invisibile. Ora il nome e' un blocco
+            // statico sempre visibile (puntini se troppo lungo) dentro un
+            // wrap dedicato; lo scorrimento parte solo con overflow reale
+            // misurato da refreshSlotNomi() sul solo spazio del nome.
             slot.innerHTML = `
-                <div class="marquee-container" style="min-width: 0; flex: 1; display: inline-flex; align-items: center; gap: 5px; margin-right: 4px;">
-                    <span class="marquee-text">${p.nome}${isSuper ? " ★" : ""}</span>
-                    <span class="rosa-role-letter-pill">${letteraRuolo}</span>
-                </div>
+                <span class="slot-nome-wrap"><span class="slot-nome">${p.nome}${isSuper ? " ★" : ""}</span></span>
+                <span class="rosa-role-letter-pill">${letteraRuolo}</span>
                 <div>${tagStatus}</div>
             `;
             slot.onclick = () => schieraGiocatoreDaLista(p, ruolo);
@@ -3822,6 +3870,7 @@ function renderSlots() {
     });
 
     refreshAllMarquees();
+    refreshSlotNomi();
 }
 
 function schieraGiocatoreDaLista(playerObj, ruolo) {

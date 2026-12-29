@@ -108,7 +108,9 @@ h1, h2, h3, h4 {
 .marquee-text {
     display: inline-block;
     white-space: nowrap;
-    will-change: transform;
+    /* Niente will-change: transform su decine di nomi: su Android i
+       livelli compositi in eccesso possono lasciare il testo trasformato
+       non dipinto (nome invisibile, resto della riga visibile). */
 }
 
 .marquee-text.scroll-active {
@@ -1431,6 +1433,36 @@ h1, h2, h3, h4 {
 .slot.Centrocampista { border-left: 3px solid var(--role-cen); }
 .slot.Attaccante { border-left: 3px solid var(--role-att); }
 .slot.schierato { opacity: 0.6; border-style: dashed; }
+
+/* Nome giocatore nella griglia Rosa: sempre visibile di suo.
+   Il wrap e' l'unico flex-item elastico (min-width 40px, mai
+   collassato a zero); il nome dentro e' un blocco statico con puntini se lungo.
+   Lo scorrimento (.marquee-attivo, aggiunto da JS solo con overflow
+   reale misurato) e' un di piu', mai la condizione per vederlo. */
+.slot-nome-wrap { flex: 1 1 auto; min-width: 40px; overflow: hidden; }
+.slot-nome {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+}
+.slot-nome.marquee-attivo {
+    display: inline-block;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    animation: slotNomeScroll var(--slot-scroll-duration, 4s) linear infinite alternate;
+}
+@keyframes slotNomeScroll {
+    0%, 18% { transform: translateX(0); }
+    82%, 100% { transform: translateX(var(--slot-scroll-distance, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .slot-nome.marquee-attivo { animation: none; }
+}
 
 .slot-tag { font-size: 8.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; flex-shrink: 0; }
 .slot-tag.titolare { background: rgba(16, 185, 129, 0.2); color: var(--accent-neon-green); border: 1px solid var(--accent-green); }
