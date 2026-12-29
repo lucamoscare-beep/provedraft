@@ -451,6 +451,42 @@ function ciSonoNuoveMissioni(uData) {
     return attuali.some(id => !viste.includes(id));
 }
 
+// [100] Nastro NUOVA sulle card Missioni: all'apertura della
+// pagina Missioni si cattura l'insieme delle missioni non viste
+// (stato esistente missioniVisteIds, localStorage + Firestore) e
+// lo si tiene per tutta quella visita, anche se subito dopo le
+// missioni vengono segnate come viste per la prossima apertura.
+// Filtri/ricerca e re-render nella stessa visita riusano questo
+// insieme; uscire e rientrare ricattura (ormai tutte viste, niente
+// nastro). Prima volta senza baseline salvata (nuovo utente o
+// contesto nuovo senza dati remoti): niente nastro in massa.
+let missioniNuoveVisitaCorrente = new Set();
+let missioniNuoveVisitaUid = null;
+
+function catturaMissioniNuovePerVisita(uData) {
+    missioniNuoveVisitaUid = (typeof currentUser !== "undefined" && currentUser)
+        ? currentUser.uid : null;
+    missioniNuoveVisitaCorrente = new Set();
+    try {
+        if (localStorage.getItem(chiaveMissioniViste()) === null) {
+            return missioniNuoveVisitaCorrente;
+        }
+        const viste = getMissioniVisteSalvati();
+        if (!viste.length) return missioniNuoveVisitaCorrente;
+        getIdMissioniAttuali(uData).forEach(id => {
+            if (!viste.includes(id)) missioniNuoveVisitaCorrente.add(id);
+        });
+    } catch (e) {}
+    return missioniNuoveVisitaCorrente;
+}
+
+function missioneNuovaInVisitaCorrente(id) {
+    const uid = (typeof currentUser !== "undefined" && currentUser)
+        ? currentUser.uid : null;
+    return uid !== null && uid === missioniNuoveVisitaUid &&
+        missioniNuoveVisitaCorrente.has(String(id));
+}
+
 function updateHomeNewMissionButton(uData) {
     if (uData && Object.keys(uData).length) {
         verificaMissioniCompletate(uData);
@@ -1539,10 +1575,25 @@ function chiudiModaleMissioneCompletata(vaiAlleMissioni) {
 }
 
 
+// [101] Testi modale nuova missione: singolare con una sola
+// missione nuova, plurale con il numero esatto da due in poi.
+function testiModaleNuoveMissioni(numero) {
+    if (numero === 1) {
+        return {
+            titolo: "C'è una <span>NUOVA MISSIONE</span> per te!",
+            testo: "Un nuovo obiettivo ti aspetta nella pagina Missioni."
+        };
+    }
+    return {
+        titolo: `Ci sono ${numero} <span>NUOVE MISSIONI</span> per te!`,
+        testo: "Nuovi obiettivi ti aspettano nella pagina Missioni."
+    };
+}
+
 function mostraModaleNuovaMissioneSeServe(uData) {
     const attuali = getIdMissioniAttuali(uData);
     const viste = getMissioniVisteSalvati();
-    const nuove = attuali.filter(id => !viste.includes(id));
+    const nuove = [...new Set(attuali.filter(id => !viste.includes(id)))];
     if (!nuove.length) return;
 
     // Una sola volta per apertura dell'app: "Non ora" non segna le missioni
@@ -1555,8 +1606,16 @@ function mostraModaleNuovaMissioneSeServe(uData) {
         // in coda dietro altre modali, non deve risultare gia' vista.
         modaleNuovaMissioneMostrataPer = chiave;
         const modal = document.getElementById("new-mission-modal");
-        if (modal) modal.style.display = "flex";
-        else rilasciaCodaModali();
+        if (!modal) { rilasciaCodaModali(); return; }
+        // [101] Titolo e testo aggiornati al momento in cui la
+        // modale compare davvero, con il conteggio esatto delle
+        // missioni nuove di questa apertura.
+        const testi = testiModaleNuoveMissioni(nuove.length);
+        const titolo = document.getElementById("new-mission-modal-title");
+        if (titolo) titolo.innerHTML = testi.titolo;
+        const testo = modal.querySelector(".new-mission-modal-text");
+        if (testo) testo.textContent = testi.testo;
+        modal.style.display = "flex";
     });
 }
 
@@ -1579,7 +1638,9 @@ function segnaMissioniComeViste(uData) {
 }
 
 function apriSchermataMissioniDaHome() {
-    segnaMissioniComeViste();
+    // Niente segnaMissioniComeViste() qui: apriSchermataMissioni
+    // cattura prima le nuove per il nastro NUOVA (100) e poi le
+    // segna viste per la prossima apertura.
     apriSchermataMissioni();
 }
 
@@ -3770,9 +3831,20 @@ function mostraScheletriMissioni() {
 }
 
 async function apriSchermataMissioni(targetUserId) {
-    impostaPallinoNav("nav-footer-missioni", false);
-    segnaMissioniComeViste(ultimiDatiUtenteMissioni);
     const uid = targetUserId || (currentUser ? currentUser.uid : null);
+    const paginaPropria = !targetUserId ||
+        (currentUser && targetUserId === currentUser.uid);
+    if (paginaPropria) {
+        // [100] Prima cattura le nuove per il nastro di questa
+        // visita, poi segna viste (localStorage + Firestore):
+        // alla prossima apertura il nastro non ci sara' piu'.
+        catturaMissioniNuovePerVisita(ultimiDatiUtenteMissioni);
+        impostaPallinoNav("nav-footer-missioni", false);
+        segnaMissioniComeViste(ultimiDatiUtenteMissioni);
+    } else {
+        missioniNuoveVisitaCorrente = new Set();
+        missioniNuoveVisitaUid = null;
+    }
     if (!uid) return;
 
     const richiestaSeq = ++missioniRichiestaSeq;
@@ -3803,7 +3875,9 @@ async function apriSchermataMissioni(targetUserId) {
         const baseData = userDoc.exists ? userDoc.data() : {};
         const uData = { ...baseData, podiStats, uid, stanzeMissioni };
         ultimiDatiUtenteMissioni = uData;
-        segnaMissioniComeViste(uData);
+        // Segna viste per la prossima apertura senza togliere il
+        // nastro NUOVA catturato per questa visita (100).
+        if (paginaPropria) segnaMissioniComeViste(uData);
         const username = getRealUsername(uData, currentUser);
         const subEl = document.getElementById("missioni-sottotitolo");
         if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
@@ -3812,7 +3886,7 @@ async function apriSchermataMissioni(targetUserId) {
     } catch (e) {
         if (richiestaSeq !== missioniRichiestaSeq) return;
         ultimiDatiUtenteMissioni = {};
-        segnaMissioniComeViste({});
+        if (paginaPropria) segnaMissioniComeViste({});
         renderizzaTraguardi({});
     }
 }
@@ -5688,11 +5762,13 @@ function renderizzaTraguardi(uData) {
         const rarita = raritaMissione(t);
 
         const card = document.createElement("article");
-        card.className = `mission-card-box collectible-card ${statoClasse} rarita-${rarita.toLowerCase()}`;
+        const isNuova = missioneNuovaInVisitaCorrente(t.id);
+        card.className = `mission-card-box collectible-card ${statoClasse} rarita-${rarita.toLowerCase()}${isNuova ? " missione-nuova" : ""}`;
         card.style.setProperty("--mission-color", colore);
 
         card.innerHTML = `
             <div class="collectible-inner">
+                ${isNuova ? `<div class="collectible-new-ribbon">NUOVA</div>` : ""}
                 ${t.sbloccato ? `<div class="collectible-holo" aria-hidden="true"></div>` : ""}
                 <div class="collectible-top">
                     <span class="collectible-num">N° ${String(numeroCarta).padStart(2, "0")}</span>

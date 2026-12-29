@@ -5791,3 +5791,35 @@ h1, h2, h3, h4 {
     .mister-mese-big-medal { animation: none; }
     .mister-mese-card .votes-modal-fx { display: none; }
 }
+
+/* =========================================================
+   [100] NASTRO NUOVA MISSIONI (anteprima approvata): nastro
+   rosso diagonale in cima alla card Missioni, leggero
+   pulsante. Solo pagina Missioni, mai Album. Resta per
+   tutta la prima apertura, sparisce alla prossima (logica
+   in script.js, stato missioniVisteIds esistente).
+   ========================================================= */
+#missioni-screen .collectible-new-ribbon {
+    position: absolute;
+    top: 14px;
+    left: -34px;
+    transform: rotate(-38deg);
+    background: #e11d48;
+    color: #ffffff;
+    font-weight: 900;
+    letter-spacing: 2px;
+    font-size: 12px;
+    line-height: 1;
+    padding: 6px 42px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.60);
+    z-index: 4;
+    pointer-events: none;
+    animation: missioneNuovaPulse 1.6s ease-in-out infinite;
+}
+@keyframes missioneNuovaPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #missioni-screen .collectible-new-ribbon { animation: none; }
+}
