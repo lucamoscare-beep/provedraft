@@ -2600,17 +2600,17 @@ function ottieniListaTraguardi(uData) {
         { id: "mago_dei_draft", titolo: "Mago dei Draft", descrizione: "Tenta 100 draft totali", icona: "fa-solid fa-wand-magic-sparkles", colore: "#38bdf8", sbloccato: draftTentati >= 100, attuale: draftTentati, target: 100 },
         { id: "re_dei_draft", titolo: "Re dei Draft", descrizione: "Tenta 300 draft totali", icona: "fa-solid fa-crown", colore: "var(--accent-gold)", sbloccato: draftTentati >= 300, attuale: draftTentati, target: 300 },
         { id: "squadre_50", titolo: "Mister Esperto", descrizione: "Crea e salva 50 squadre", icona: "fa-solid fa-shield-halved", colore: "#38bdf8", sbloccato: numSquadre >= 50, attuale: numSquadre, target: 50 },
-        { id: "squadre_100", titolo: "Centurione", descrizione: "Crea e salva 100 squadre", icona: "fa-solid fa-trophy", colore: "var(--accent-gold)", sbloccato: numSquadre >= 100, attuale: numSquadre, target: 100 },
-        { id: "squadre_500", titolo: "Leggenda della Panchina", descrizione: "Crea e salva 500 squadre", icona: "fa-solid fa-crown", colore: "#a78bfa", sbloccato: numSquadre >= 500, attuale: numSquadre, target: 500 },
+        { id: "squadre_100", titolo: "Centurione", descrizione: "Crea e salva 100 squadre", icona: "fa-solid fa-users", colore: "var(--accent-gold)", sbloccato: numSquadre >= 100, attuale: numSquadre, target: 100 },
+        { id: "squadre_500", titolo: "Leggenda della Panchina", descrizione: "Crea e salva 500 squadre", icona: "fa-solid fa-chair", colore: "#a78bfa", sbloccato: numSquadre >= 500, attuale: numSquadre, target: 500 },
         { id: "squadre_1000", titolo: "Mitico 1000", descrizione: "Raggiungi quota 1000 squadre iscritte!", icona: "fa-solid fa-fire-flame-curved", colore: "#f43f5e", sbloccato: numSquadre >= 1000, attuale: numSquadre, target: 1000 },
-        { id: "sempre_presente_5", titolo: "Sempre Presente", descrizione: "Partecipa a 5 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#d1d5db", sbloccato: seriePresenza >= 5, attuale: seriePresenza, target: 5 },
-        { id: "sempre_presente_10", titolo: "Sempre Presente", descrizione: "Partecipa a 10 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#99f6e4", sbloccato: seriePresenza >= 10, attuale: seriePresenza, target: 10 },
-        { id: "sempre_presente_15", titolo: "Sempre Presente", descrizione: "Partecipa a 15 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#c4b5fd", sbloccato: seriePresenza >= 15, attuale: seriePresenza, target: 15 },
-        { id: "sempre_presente_20", titolo: "Sempre Presente", descrizione: "Partecipa a 20 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-clock", colore: "#ffd23f", sbloccato: seriePresenza >= 20, attuale: seriePresenza, target: 20 },
+        { id: "sempre_presente_5", titolo: "Sempre Presente", descrizione: "Partecipa a 5 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-calendar-check", colore: "#d1d5db", sbloccato: seriePresenza >= 5, attuale: seriePresenza, target: 5 },
+        { id: "sempre_presente_10", titolo: "Sempre Presente", descrizione: "Partecipa a 10 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-calendar-days", colore: "#99f6e4", sbloccato: seriePresenza >= 10, attuale: seriePresenza, target: 10 },
+        { id: "sempre_presente_15", titolo: "Sempre Presente", descrizione: "Partecipa a 15 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-fire", colore: "#c4b5fd", sbloccato: seriePresenza >= 15, attuale: seriePresenza, target: 15 },
+        { id: "sempre_presente_20", titolo: "Sempre Presente", descrizione: "Partecipa a 20 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-gem", colore: "#ffd23f", sbloccato: seriePresenza >= 20, attuale: seriePresenza, target: 20 },
         { id: "triplice_impegno_1", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente ad una giornata", icona: "fa-solid fa-ticket", colore: "#d1d5db", sbloccato: giornateTriplice >= 1, attuale: giornateTriplice, target: 1 },
-        { id: "triplice_impegno_5", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 5 giornate", icona: "fa-solid fa-ticket", colore: "#99f6e4", sbloccato: giornateTriplice >= 5, attuale: giornateTriplice, target: 5 },
-        { id: "triplice_impegno_10", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 10 giornate", icona: "fa-solid fa-ticket", colore: "#c4b5fd", sbloccato: giornateTriplice >= 10, attuale: giornateTriplice, target: 10 },
-        { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-ticket", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 },
+        { id: "triplice_impegno_5", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 5 giornate", icona: "fa-solid fa-tickets", colore: "#99f6e4", sbloccato: giornateTriplice >= 5, attuale: giornateTriplice, target: 5 },
+        { id: "triplice_impegno_10", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 10 giornate", icona: "fa-solid fa-layer-group", colore: "#c4b5fd", sbloccato: giornateTriplice >= 10, attuale: giornateTriplice, target: 10 },
+        { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-star", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 },
         { id: "signore_delle_stanze", titolo: "Signore delle Stanze", descrizione: "Vinci come Mister all'interno di una stanza creata o a cui sei invitato", icona: "fa-solid fa-crown", colore: "#c4b5fd", sbloccato: missioniStanze.signoreDelleStanze, attuale: missioniStanze.signoreDelleStanze ? 1 : 0, target: 1 },
         { id: "creatore_di_stanze", titolo: "Creatore di Stanze", descrizione: "Crea una stanza con almeno 6 partecipanti", icona: "fa-solid fa-door-open", colore: "#d1d5db", sbloccato: missioniStanze.creatoreDiStanze, attuale: missioniStanze.creatoreDiStanze ? 1 : 0, target: 1 }
     ];
@@ -2790,7 +2790,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
                     'aria-label="' + escapeHtmlStanze(t.titolo) + ', completata">' +
                     '<span class="album-figurina-inner">' +
                     '<span class="album-figurina-fronte">' +
-                    '<span class="album-figurina-art"><i class="' + t.icona + '"></i></span>' +
+                    '<span class="album-figurina-medal"><span class="album-figurina-art"><i class="' + t.icona + '"></i></span></span>' +
                     '<span class="album-figurina-nome">' + escapeHtmlStanze(t.titolo) + '</span>' +
                     '<span class="album-figurina-num">' + numeroTesto + ' ✓</span>' +
                     '</span>' +
@@ -2805,7 +2805,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
                     'data-missione="' + t.id + '" aria-label="Figurina ' + numeroTesto + ' mancante">' +
                     '<span class="album-figurina-inner">' +
                     '<span class="album-figurina-fronte">' +
-                    '<span class="album-figurina-art album-figurina-punto">?</span>' +
+                    '<span class="album-figurina-medal album-figurina-medal-mancante"><span class="album-figurina-art album-figurina-punto">?</span></span>' +
                     '<span class="album-figurina-nome">???</span>' +
                     '<span class="album-figurina-num">' + numeroTesto + '</span>' +
                     '</span>' +
@@ -4972,15 +4972,13 @@ function renderizzaTraguardi(uData) {
                 ${t.sbloccato ? `<div class="collectible-holo" aria-hidden="true"></div>` : ""}
                 <div class="collectible-top">
                     <span class="collectible-num">N° ${String(numeroCarta).padStart(2, "0")}</span>
-                    <span class="collectible-rarity">◆ ${rarita}</span>
                 </div>
-                <div class="collectible-art" style="color:${colore};" aria-hidden="true">
-                    <i class="${t.icona}"></i>
+                <div class="collectible-art" aria-hidden="true">
+                    <span class="collectible-medal"><i class="${t.icona}"></i></span>
                 </div>
                 <div class="collectible-title">${t.titolo}</div>
                 <div class="collectible-desc">${t.descrizione}</div>
                 <div class="collectible-progress">
-                    ${t.sbloccato ? `<div class="collectible-donebar">✓ COMPLETATA</div>` : ""}
                     <div class="mission-progress-track">
                         <div class="mission-progress-fill" style="width:${percent}%;"></div>
                     </div>
@@ -4989,6 +4987,8 @@ function renderizzaTraguardi(uData) {
                         <span>${attuale}/${target}</span>
                     </div>
                 </div>
+                ${t.sbloccato ? `<div class="collectible-donebar">✓ COMPLETATA</div>` : ""}
+                <div class="collectible-rarity">◆ ${rarita}</div>
             </div>
         `;
         grid.appendChild(card);

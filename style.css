@@ -5121,3 +5121,163 @@ h1, h2, h3, h4 {
 .stanza-invito-codice { font-size:26px; font-weight:900; letter-spacing:5px; color:#fde68a; text-align:center; margin:6px 0 12px; }
 .stanza-invito-azioni { display:flex; gap:8px; flex-wrap:wrap; }
 .stanza-invito-azioni button { flex:1; min-height:48px; }
+
+/* =========================================================
+   [95] GRAFICA MISSIONI APPROVATA (anteprima icone):
+   medaglione circolare colore rarita', banda COMPLETATA in
+   fondo sopra la scritta rarita', album con medaglione.
+   Texture puntinata, cornice dorata e riflesso olografico
+   delle completate mantenuti. Header Mister intoccato.
+   ========================================================= */
+.collectible-card.rarita-comune, .album-figurina.rarita-comune { --rarita-colore: #d1d5db; }
+.collectible-card.rarita-rara, .album-figurina.rarita-rara { --rarita-colore: #5eead4; }
+.collectible-card.rarita-epica, .album-figurina.rarita-epica { --rarita-colore: #c4b5fd; }
+.collectible-card.rarita-leggendaria, .album-figurina.rarita-leggendaria { --rarita-colore: #ffd23f; }
+
+/* Carte Missioni: 2 per riga, altezza pari nella riga */
+#missioni-screen .missioni-cards-grid { grid-template-columns: 1fr 1fr; }
+#missioni-screen .collectible-card {
+    height: 100%;
+    padding: 7px;
+    border: none !important;
+    background: linear-gradient(160deg,
+        color-mix(in srgb, var(--rarita-colore, #c4b5fd) 55%, #0b1e4b),
+        #071233 70%) !important;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.35) !important;
+}
+/* Completata: cornice dorata (come prima) + bagliore */
+#missioni-screen .collectible-card.completed {
+    background: linear-gradient(160deg, #f59e0b, #7c2d12 55%, #0f172a) !important;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 210, 63, 0.35) !important;
+}
+#missioni-screen .collectible-inner {
+    flex: 1;
+    height: auto;
+    min-height: 296px;
+    display: flex;
+    flex-direction: column;
+    border-color: color-mix(in srgb, var(--rarita-colore, #c4b5fd) 65%, transparent);
+}
+#missioni-screen .collectible-card.completed .collectible-inner {
+    border-color: rgba(255, 210, 63, 0.75);
+}
+/* Texture puntinata mantenuta (collectible-inner::after) */
+#missioni-screen .collectible-top { justify-content: center; }
+#missioni-screen .collectible-art {
+    height: auto;
+    margin: 12px 0 10px;
+    filter: none;
+}
+.collectible-medal {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--rarita-colore, #c4b5fd);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: var(--rarita-colore, #c4b5fd);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.20));
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+    position: relative;
+    z-index: 1;
+}
+.collectible-medal i { color: inherit; }
+/* Leggendaria: bagliore dorato dietro il medaglione */
+.collectible-card.rarita-leggendaria .collectible-medal {
+    box-shadow: 0 0 28px rgba(255, 210, 63, 0.45),
+        inset 0 0 0 2px rgba(255, 210, 63, 0.25);
+}
+#missioni-screen .collectible-card .collectible-title {
+    color: #ffffff !important;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Progresso ancorato in fondo (da completare) */
+#missioni-screen .collectible-progress { margin-top: auto; padding-top: 13px; }
+#missioni-screen .collectible-card.completed .collectible-progress {
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+#missioni-screen .collectible-card:not(.completed) .mission-progress-fill {
+    background: var(--rarita-colore, #38bdf8);
+}
+/* Banda verde COMPLETATA: in fondo, subito sopra la rarita',
+   stessa altezza su ogni carta (margin-top:auto in colonna) */
+#missioni-screen .collectible-donebar {
+    margin-top: auto;
+    background: #16a34a;
+    border: none;
+    color: #ffffff;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 7px 6px;
+    border-radius: 8px;
+    position: relative;
+    z-index: 2;
+}
+#missioni-screen .collectible-rarity {
+    margin-top: 7px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: var(--rarita-colore, #ffd23f) !important;
+    position: relative;
+    z-index: 1;
+}
+@media (max-width: 380px) {
+    .collectible-medal { width: 64px; height: 64px; font-size: 28px; }
+    #missioni-screen .collectible-inner { min-height: 288px; padding: 11px 8px; }
+    #missioni-screen .collectible-title { font-size: 14px; }
+    #missioni-screen .collectible-desc { font-size: 11px; }
+}
+
+/* Album Missioni (Statistiche): medaglione piccolo colore
+   rarita'; mancanti scure con "?". Flip invariato nella
+   meccanica: gira tutta la carta fisica (inner con fronte e
+   retro, ognuno con propria cornice/sfondo/puntinato),
+   nessuna cornice ferma. Incollaggio/sparkles/date invariati. */
+.album-missioni-grid { grid-template-columns: repeat(4, 1fr); }
+.album-figurina { background: none; border: none; box-shadow: none; }
+.album-figurina-medal {
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--rarita-colore, #c4b5fd);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rarita-colore, #c4b5fd);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.20));
+    position: relative;
+    z-index: 1;
+    flex: none;
+}
+.album-figurina-medal .album-figurina-art { font-size: 20px; color: inherit; }
+.album-figurina.rarita-leggendaria.completata .album-figurina-medal {
+    box-shadow: 0 0 16px rgba(255, 210, 63, 0.50);
+}
+.album-figurina-medal-mancante {
+    border-color: #475569;
+    color: #64748b;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.25));
+}
+.album-figurina.mancante .album-figurina-num { color: #64748b; }
+.album-figurina-nome { display: block; min-height: 36px; }
+/* Cornice fronte E retro nel colore rarita' (completate) */
+.album-figurina.completata .album-figurina-fronte,
+.album-figurina.completata .album-figurina-retro {
+    border: 2px solid var(--rarita-colore, #c4b5fd);
+}
+/* Numero e rarita' retro nello stesso colore rarita' */
+.album-figurina.completata .album-figurina-num,
+.album-figurina .album-figurina-retro-rarita { color: var(--rarita-colore, #c4b5fd); }
+@media (max-width: 380px) {
+    .album-figurina-medal { width: 42px; height: 42px; }
+    .album-figurina-medal .album-figurina-art { font-size: 18px; }
+    .album-figurina-nome { min-height: 34px; }
+}
