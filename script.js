@@ -2323,9 +2323,11 @@ function calcolaPodiUtenteDaSnapshot(targetUserId, allDocs) {
 
 // ===== MISSIONI STANZE (N° 22-23) =====
 function numeroMembriStanza(stanza) {
+    // Unione di membri e membriUids: nelle stanze vecchie o con dati
+    // parziali uno dei due elenchi puo' essere incompleto, e contare
+    // solo il primo farebbe risultare posti liberi che non ci sono.
     const uids = new Set();
     (stanza && stanza.membri || []).forEach(m => { if (m && m.uid) uids.add(m.uid); });
-    if (uids.size) return uids.size;
     (stanza && stanza.membriUids || []).forEach(uid => { if (uid) uids.add(uid); });
     return uids.size;
 }
@@ -5502,21 +5504,28 @@ async function assicuraSnapshotUtentiStanze() {
 
 async function caricaStanzeUtente(uid) {
     if (!uid) return [];
-    let docs = [];
+    const perId = {};
     try {
         const snap = await db.collection("stanze")
             .where("membriUids", "array-contains", uid).get();
-        docs = snap.docs;
-    } catch (e) { docs = []; }
-    if (docs.length === 0) {
-        // Fallback: stanze create senza membriUids, filtro sui membri.
+        snap.docs.forEach(doc => { perId[doc.id] = Object.assign({ id: doc.id }, doc.data()); });
+    } catch (e) { /* si prova comunque il recupero qui sotto */ }
+    try {
+        // Stanze vecchie senza membriUids: la query sopra non le vede.
+        // Vanno cercate sempre (non solo se la query torna vuota),
+        // altrimenti chi e' anche in una stanza normale non le vede
+        // piu'. Se le regole Firestore un giorno vieteranno la lettura
+        // di tutte le stanze, questo blocco fallira' in silenzio e
+        // resteranno i risultati della query su membriUids.
         const snap = await db.collection("stanze").get();
-        docs = snap.docs.filter(doc => {
+        snap.docs.forEach(doc => {
             const d = doc.data();
-            return (d.membri || []).some(m => m && m.uid === uid);
+            if ((d.membri || []).some(m => m && m.uid === uid)) {
+                perId[doc.id] = Object.assign({ id: doc.id }, d);
+            }
         });
-    }
-    const stanze = docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
+    } catch (e) { /* restano le stanze trovate con membriUids */ }
+    const stanze = Object.values(perId);
     stanze.sort((a, b) => (b.creataIl || 0) - (a.creataIl || 0));
     return stanze;
 }
@@ -5540,10 +5549,18 @@ async function caricaMieStanze() {
 }
 
 function squadreMembriStanza(stanza, utentiSnapshot) {
+    const snapshot = utentiSnapshot || allUsersSnapshotCache || [];
     const membri = {};
     (stanza.membri || []).forEach(m => { if (m && m.uid) membri[m.uid] = m.username || "Mister"; });
+    // Membri presenti solo in membriUids (stanze vecchie/dati parziali):
+    // contano nelle classifiche come gli altri, nome dallo snapshot.
+    (stanza.membriUids || []).forEach(uid => {
+        if (!uid || membri.hasOwnProperty(uid)) return;
+        const u = snapshot.find(x => x.userId === uid);
+        membri[uid] = (u && u.username) || "Mister";
+    });
     const righe = [];
-    (utentiSnapshot || allUsersSnapshotCache || []).forEach(u => {
+    snapshot.forEach(u => {
         if (!membri.hasOwnProperty(u.userId)) return;
         (u.squadre || []).forEach(sq => {
             if (sq.isTest) return;
@@ -5614,10 +5631,8 @@ function maxPartecipantiStanza(stanza) {
 }
 
 function numeroPartecipantiStanza(stanza) {
-    const uids = new Set();
-    ((stanza && stanza.membri) || []).forEach(m => { if (m && m.uid) uids.add(m.uid); });
-    if (uids.size) return uids.size;
-    return new Set(((stanza && stanza.membriUids) || []).filter(Boolean)).size;
+    // Stesso conteggio delle missioni: unione membri + membriUids.
+    return numeroMembriStanza(stanza);
 }
 
 function stanzaAlCompleto(stanza) {
@@ -5816,7 +5831,7 @@ async function creaStanza() {
             "Codice: <strong style=\"font-size:20px; letter-spacing:3px;\">" + codice + "</strong><br>" +
             "Link di invito da mandare ai tuoi amici:<br><strong style=\"word-break:break-all;\">" + escapeHtmlStanze(linkInvito) + "</strong><br>" +
             "Partecipanti massimi: <strong>" + maxPartecipanti + "</strong>.<br>" +
-            "<strong>Salva ora codice e link:</strong> dentro la stanza non verranno mostrati.",
+            "Codice e link li ritrovi sempre <strong>dentro la stanza</strong>, visibili solo a te che l\'hai creata: gli ospiti non li vedono.",
             "success");
         apriDettaglioStanza(ref.id);
     } catch (e) {
@@ -5850,24 +5865,56 @@ async function entraInStanzaConCodice(codice, daLink) {
             return false;
         }
         const doc = snap.docs[0];
-        const stanza = Object.assign({ id: doc.id }, doc.data());
-        const giaDentro = (stanza.membri || []).some(m => m && m.uid === currentUser.uid);
-        if (!giaDentro && stanzaAlCompleto(stanza)) {
+        // Ingresso in transazione: controllo "stanza piena" e scrittura
+        // devono essere atomici, altrimenti due persone che entrano
+        // insieme per l'ultimo posto superano entrambe il massimo.
+        // La transazione rilegge la stanza fresca a ogni tentativo.
+        const username = usernameCorrenteStanze();
+        const stanzaRef = db.collection("stanze").doc(doc.id);
+        let esito = null;
+        await db.runTransaction(async (transaction) => {
+            const fresco = await transaction.get(stanzaRef);
+            if (!fresco.exists) { esito = { tipo: "inesistente" }; return; }
+            const stanza = Object.assign({ id: fresco.id }, fresco.data());
+            const giaDentro = utenteMembroStanza(stanza, currentUser.uid);
+            if (!giaDentro && stanzaAlCompleto(stanza)) {
+                esito = { tipo: "completa", stanza: stanza };
+                return;
+            }
+            // Completa anche l'elenco mancante se l'utente risultava
+            // solo in membri o solo in membriUids (dati vecchi/parziali).
+            const membri = Array.isArray(stanza.membri) ? stanza.membri.slice() : [];
+            const membriUids = Array.isArray(stanza.membriUids) ? stanza.membriUids.slice() : [];
+            let cambiato = false;
+            if (!membri.some(m => m && m.uid === currentUser.uid)) {
+                membri.push({ uid: currentUser.uid, username: username });
+                cambiato = true;
+            }
+            if (!membriUids.includes(currentUser.uid)) {
+                membriUids.push(currentUser.uid);
+                cambiato = true;
+            }
+            if (cambiato) transaction.update(stanzaRef, { membri: membri, membriUids: membriUids });
+            stanza.membri = membri;
+            stanza.membriUids = membriUids;
+            esito = { tipo: giaDentro ? "gia-dentro" : "entrato", stanza: stanza };
+        });
+        if (!esito || esito.tipo === "inesistente") {
+            mostraNotifica("Codice non trovato",
+                "Nessuna stanza con codice <strong>" + escapeHtmlStanze(codice) + "</strong>. Controlla di averlo scritto bene.", "error");
+            return false;
+        }
+        const stanza = esito.stanza;
+        if (esito.tipo === "completa") {
             mostraNotifica("Stanza al completo",
                 "La stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong> ha già raggiunto il numero massimo di partecipanti (" +
                 testoPartecipantiStanza(stanza) + ") e non accetta nuovi ingressi.", "warning");
             return false;
         }
-        if (!giaDentro) {
-            const username = usernameCorrenteStanze();
-            await db.collection("stanze").doc(doc.id).update({
-                membri: firebase.firestore.FieldValue.arrayUnion({ uid: currentUser.uid, username: username }),
-                membriUids: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
-            });
-            stanza.membri = (stanza.membri || []).concat([{ uid: currentUser.uid, username: username }]);
-            stanza.membriUids = (stanza.membriUids || []).concat([currentUser.uid]);
-        }
-        if (!mieStanze.some(s => s.id === stanza.id)) mieStanze.unshift(stanza);
+        const giaDentro = esito.tipo === "gia-dentro";
+        const indiceMia = mieStanze.findIndex(s => s.id === stanza.id);
+        if (indiceMia >= 0) mieStanze[indiceMia] = stanza;
+        else mieStanze.unshift(stanza);
         nascondiFormStanze();
         document.getElementById("stanza-codice-input").value = "";
         renderElencoStanze();
@@ -5904,14 +5951,36 @@ function tornaElencoStanze() {
 }
 
 async function apriDettaglioStanza(stanzaId) {
-    let stanza = mieStanze.find(s => s.id === stanzaId);
-    if (!stanza) {
-        try {
-            const doc = await db.collection("stanze").doc(stanzaId).get();
-            if (!doc.exists) return;
-            stanza = Object.assign({ id: doc.id }, doc.data());
-            mieStanze.unshift(stanza);
-        } catch (e) { return; }
+    let stanza = mieStanze.find(s => s.id === stanzaId) || null;
+    // Rilettura fresca a ogni apertura: senza, il dettaglio mostra i
+    // partecipanti di quando l'elenco e' stato caricato, chi e' stato
+    // rimosso riapre una stanza fantasma e una stanza cancellata
+    // sembra ancora esistere. Se la lettura fallisce (offline) si
+    // ripiega sulla copia in memoria, come prima.
+    try {
+        const doc = await db.collection("stanze").doc(stanzaId).get();
+        if (!doc.exists) {
+            mieStanze = mieStanze.filter(s => s.id !== stanzaId);
+            tornaElencoStanze();
+            renderElencoStanze();
+            mostraNotifica("Stanza non disponibile",
+                "Questa stanza non esiste più.", "warning");
+            return;
+        }
+        stanza = Object.assign({ id: doc.id }, doc.data());
+        const indice = mieStanze.findIndex(s => s.id === stanzaId);
+        if (indice >= 0) mieStanze[indice] = stanza;
+        else mieStanze.unshift(stanza);
+        if (currentUser && !utenteMembroStanza(stanza, currentUser.uid)) {
+            mieStanze = mieStanze.filter(s => s.id !== stanzaId);
+            tornaElencoStanze();
+            renderElencoStanze();
+            mostraNotifica("Non sei più nella stanza",
+                "Non fai più parte della stanza <strong>" + escapeHtmlStanze(stanza.nome || "") + "</strong>.", "warning");
+            return;
+        }
+    } catch (e) {
+        if (!stanza) return;
     }
     stanzaCorrente = stanza;
     const ultimaConVoti = getUltimaGiornataConVoti();
@@ -5976,7 +6045,7 @@ async function gestisciInvitoStanzaPendente() {
         }
         const doc = snap.docs[0];
         const stanza = Object.assign({ id: doc.id }, doc.data());
-        const giaDentro = (stanza.membri || []).some(m => m && m.uid === currentUser.uid);
+        const giaDentro = utenteMembroStanza(stanza, currentUser.uid);
         if (giaDentro) {
             mostraNotifica("Sei già dentro",
                 "Fai già parte della stanza <strong>" + escapeHtmlStanze(stanza.nome) +
@@ -6077,6 +6146,25 @@ function renderDettaglioStanza() {
             ' · ' + testoPartecipantiStanza(stanza) + ' · creata da ' + escapeHtmlStanze(stanza.creatoreUsername || "") + '</div>' +
             '</div>';
     }
+    // Invito (codice + link): SOLO il creatore lo vede dentro la
+    // stanza. Gli ospiti non vedono codice, link ne' pulsanti invito.
+    const boxInvito = document.getElementById("stanza-invito-creatore");
+    if (boxInvito) {
+        const sonoCreatoreInvito = currentUser && stanza.creatoreUid === currentUser.uid;
+        if (!sonoCreatoreInvito || !stanza.codice) {
+            boxInvito.innerHTML = "";
+        } else {
+            boxInvito.innerHTML =
+                '<div class="stanza-invito-creatore-card">' +
+                '<h3 class="stanza-rank-title" style="margin-top:0;"><i class="fa-solid fa-paper-plane"></i> Invita nella stanza</h3>' +
+                '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 6px;">Codice e link sono visibili solo a te, creatore della stanza.</p>' +
+                '<div class="stanza-invito-codice">' + escapeHtmlStanze(stanza.codice) + '</div>' +
+                '<div class="stanza-invito-azioni">' +
+                '<button type="button" class="stanze-btn-join" onclick="copiaCodiceStanzaCreatore()"><i class="fa-solid fa-copy"></i> Copia codice</button>' +
+                '<button type="button" class="stanze-btn-create" onclick="invitaConLinkStanzaCreatore()"><i class="fa-solid fa-share-nodes"></i> Invita con link</button>' +
+                '</div></div>';
+        }
+    }
     const pills = document.getElementById("stanza-giornata-pills");
     if (pills) {
         let html = "";
@@ -6149,7 +6237,19 @@ function renderDettaglioStanza() {
         if (!sonoCreatore) {
             boxPartecipanti.innerHTML = "";
         } else {
-            const membri = Array.isArray(stanza.membri) ? stanza.membri : [];
+            // Elenco senza doppioni, compresi i membri presenti solo
+            // in membriUids (stanze vecchie/dati parziali).
+            const membri = [];
+            const uidVisti = new Set();
+            (Array.isArray(stanza.membri) ? stanza.membri : []).forEach(m => {
+                if (m && m.uid && !uidVisti.has(m.uid)) { uidVisti.add(m.uid); membri.push(m); }
+            });
+            (Array.isArray(stanza.membriUids) ? stanza.membriUids : []).forEach(uid => {
+                if (!uid || uidVisti.has(uid)) return;
+                uidVisti.add(uid);
+                const u = (allUsersSnapshotCache || []).find(x => x.userId === uid);
+                membri.push({ uid: uid, username: (u && u.username) || "Utente" });
+            });
             let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-users-gear"></i> Partecipanti</h3>' +
                 '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Sei il creatore di questa stanza: puoi rimuovere un partecipante. Le sue squadre e la classifica generale restano.</p>';
             html += membri.map(m => {
@@ -6167,13 +6267,70 @@ function renderDettaglioStanza() {
     }
 }
 
+// Copia/invito dal dettaglio: protette, solo il creatore.
+function stanzaInvitoCreatoreProtetta() {
+    const stanza = stanzaCorrente;
+    if (!stanza || !currentUser || stanza.creatoreUid !== currentUser.uid || !stanza.codice) return null;
+    return stanza;
+}
+
+async function copiaTestoStanze(testo) {
+    try {
+        await navigator.clipboard.writeText(testo);
+        return true;
+    } catch (e) {
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = testo;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+        } catch (e2) { return false; }
+    }
+}
+
+async function copiaCodiceStanzaCreatore() {
+    const stanza = stanzaInvitoCreatoreProtetta();
+    if (!stanza) return;
+    const ok = await copiaTestoStanze(stanza.codice);
+    mostraNotifica(ok ? "Codice copiato" : "Codice stanza",
+        ok ? "Codice <strong>" + escapeHtmlStanze(stanza.codice) + "</strong> copiato: mandalo a chi vuoi invitare."
+           : "Il codice della stanza e' <strong>" + escapeHtmlStanze(stanza.codice) + "</strong>.",
+        ok ? "success" : "warning");
+}
+
+async function invitaConLinkStanzaCreatore() {
+    const stanza = stanzaInvitoCreatoreProtetta();
+    if (!stanza) return;
+    const link = linkInvitoStanza(stanza.codice);
+    const testo = "Ti invito nella stanza \u00ab" + (stanza.nome || "") + "\u00bb su 1di5! " +
+        "Apri il link, fai login e decidi se entrare: " + link;
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "Invito stanza 1di5", text: testo, url: link });
+            return;
+        } catch (e) {
+            if (e && e.name === "AbortError") return; // annullato dall'utente
+        }
+    }
+    const ok = await copiaTestoStanze(testo);
+    mostraNotifica(ok ? "Link copiato" : "Link di invito",
+        ok ? "Link di invito copiato: incollalo dove vuoi per invitare i tuoi amici."
+           : "Link di invito:<br><strong style=\"word-break:break-all;\">" + escapeHtmlStanze(link) + "</strong>",
+        ok ? "success" : "warning");
+}
+
 async function rimuoviPartecipanteStanza(uid) {
     const stanza = stanzaCorrente;
     if (!stanza || !currentUser || stanza.creatoreUid !== currentUser.uid) return;
     if (uid === currentUser.uid) return; // il creatore non rimuove se stesso
     const membro = (stanza.membri || []).find(m => m.uid === uid);
-    if (!membro) return;
-    const nomeUtente = membro.username || "questo utente";
+    if (!membro && !(stanza.membriUids || []).includes(uid)) return;
+    const nomeUtente = (membro && membro.username) || "questo utente";
     const ok = await mostraConferma("Rimuovere dalla stanza?",
         "Vuoi rimuovere <strong>" + escapeHtmlStanze(nomeUtente) + "</strong> dalla stanza <strong>" +
         escapeHtmlStanze(stanza.nome || "") + "</strong>?<br><br>Esce solo da questa stanza: " +
@@ -6181,13 +6338,42 @@ async function rimuoviPartecipanteStanza(uid) {
         "warning", "Sì, rimuovi", "Annulla");
     if (!ok) return;
     try {
-        const nuoviMembri = (stanza.membri || []).filter(m => m.uid !== uid);
-        const nuoviUids = (stanza.membriUids || []).filter(u => u !== uid);
-        await db.collection("stanze").doc(stanza.id).update({ membri: nuoviMembri, membriUids: nuoviUids });
-        stanza.membri = nuoviMembri; stanza.membriUids = nuoviUids;
+        // Rimozione in transazione sui dati freschi: partire dalla
+        // copia a schermo butterebbe fuori anche chi e' entrato dopo
+        // l'apertura del dettaglio (o farebbe rientrare chi e' stato
+        // rimosso da un'altra schermata).
+        const stanzaRef = db.collection("stanze").doc(stanza.id);
+        let esito = null;
+        await db.runTransaction(async (transaction) => {
+            const fresco = await transaction.get(stanzaRef);
+            if (!fresco.exists) { esito = { tipo: "inesistente" }; return; }
+            const attuale = Object.assign({ id: fresco.id }, fresco.data());
+            if (attuale.creatoreUid !== currentUser.uid) { esito = { tipo: "non-creatore", stanza: attuale }; return; }
+            if (!utenteMembroStanza(attuale, uid)) { esito = { tipo: "gia-fuori", stanza: attuale }; return; }
+            const nuoviMembri = (attuale.membri || []).filter(m => m && m.uid !== uid);
+            const nuoviUids = (attuale.membriUids || []).filter(u => u !== uid);
+            transaction.update(stanzaRef, { membri: nuoviMembri, membriUids: nuoviUids });
+            attuale.membri = nuoviMembri;
+            attuale.membriUids = nuoviUids;
+            esito = { tipo: "rimosso", stanza: attuale };
+        });
+        if (!esito || esito.tipo === "inesistente") {
+            mieStanze = mieStanze.filter(x => x.id !== stanza.id);
+            tornaElencoStanze();
+            renderElencoStanze();
+            mostraNotifica("Stanza non disponibile", "Questa stanza non esiste più.", "warning");
+            return;
+        }
+        // Allinea copia a schermo ed elenco alla stanza fresca.
+        Object.assign(stanza, esito.stanza);
         const mia = mieStanze.find(x => x.id === stanza.id);
-        if (mia) { mia.membri = nuoviMembri; mia.membriUids = nuoviUids; }
+        if (mia && mia !== stanza) Object.assign(mia, esito.stanza);
         renderDettaglioStanza();
+        if (esito.tipo !== "rimosso") {
+            mostraNotifica("Partecipante già fuori",
+                "<strong>" + escapeHtmlStanze(nomeUtente) + "</strong> non faceva già più parte della stanza.", "warning");
+            return;
+        }
         if (typeof aggiornaInterfacciaMissioniStanze === "function") aggiornaInterfacciaMissioniStanze();
         mostraNotifica("Partecipante rimosso", "<strong>" + escapeHtmlStanze(nomeUtente) +
             "</strong> non fa più parte della stanza <strong>" + escapeHtmlStanze(stanza.nome || "") + "</strong>.", "success");

@@ -5062,14 +5062,30 @@ h1, h2, h3, h4 {
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
-/* App installata: spazio sicuro in alto anche se env() vale 0.
-   In standalone iOS la barra di stato e' trasparente sopra il
-   contenuto: senza questo, header sotto Dynamic Island. */
+/* App installata: spazio sicuro in alto pari alla safe area.
+   Su Android la barra di stato resta fuori dal contenuto e
+   env(safe-area-inset-top) vale 0 (o l'intaglio): niente striscia
+   vuota. Solo su iOS (barra trasparente sopra il contenuto, header
+   sotto notch/Dynamic Island se env() vale 0) si garantiscono 47px:
+   -webkit-touch-callout esiste solo su iOS. */
 @media (display-mode: standalone) {
     body {
-        padding-top: max(env(safe-area-inset-top, 0px), 47px);
+        padding-top: env(safe-area-inset-top, 0px);
     }
     .global-header {
         margin-top: 10px;
     }
 }
+@supports (-webkit-touch-callout: none) {
+    @media (display-mode: standalone) {
+        body {
+            padding-top: max(env(safe-area-inset-top, 0px), 47px);
+        }
+    }
+}
+
+/* Invito stanza: visibile SOLO al creatore, dentro il dettaglio */
+.stanza-invito-creatore-card { background:linear-gradient(160deg,#16213f,#0f1a33); border:1px solid rgba(52,211,153,.55); border-radius:14px; padding:14px; margin-bottom:14px; }
+.stanza-invito-codice { font-size:26px; font-weight:900; letter-spacing:5px; color:#fde68a; text-align:center; margin:6px 0 12px; }
+.stanza-invito-azioni { display:flex; gap:8px; flex-wrap:wrap; }
+.stanza-invito-azioni button { flex:1; min-height:48px; }
