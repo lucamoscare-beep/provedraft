@@ -4978,7 +4978,9 @@ function renderizzaTraguardi(uData) {
                 </div>
                 <div class="collectible-title">${t.titolo}</div>
                 <div class="collectible-desc">${t.descrizione}</div>
-                <div class="collectible-progress">
+                ${t.sbloccato
+                    ? `<div class="collectible-donebar">✓ COMPLETATA</div>`
+                    : `<div class="collectible-progress">
                     <div class="mission-progress-track">
                         <div class="mission-progress-fill" style="width:${percent}%;"></div>
                     </div>
@@ -4986,8 +4988,7 @@ function renderizzaTraguardi(uData) {
                         <span>Progresso</span>
                         <span>${attuale}/${target}</span>
                     </div>
-                </div>
-                ${t.sbloccato ? `<div class="collectible-donebar">✓ COMPLETATA</div>` : ""}
+                </div>`}
                 <div class="collectible-rarity">◆ ${rarita}</div>
             </div>
         `;
