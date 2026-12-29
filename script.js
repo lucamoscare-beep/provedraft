@@ -487,6 +487,106 @@ function missioneNuovaInVisitaCorrente(id) {
         missioniNuoveVisitaCorrente.has(String(id));
 }
 
+// [102] Scroll automatico alla prima missione nuova, solo dal
+// pulsante "Ok, andiamo!" della modale nuova missione. Il target
+// viene catturato all'apertura Missioni PRIMA di segnare le
+// missioni come viste, in ordine visualizzato (rarita' Comuni ->
+// Leggendarie, poi ordine di lista come in renderizzaTraguardi):
+// con piu' nuove si scorre alla prima che si vede in pagina.
+// Apertura manuale (footer, Home, Statistiche): nessun target,
+// nessuno scroll forzato. Il nastro NUOVA resta per tutta la
+// visita corrente (regola 100).
+let missioneNuovaDaScorrereId = null;
+let timerEvidenziaMissioneNuova = null;
+
+function catturaPrimaMissioneNuovaDaScorrere(uData) {
+    try {
+        const viste = getMissioniVisteSalvati();
+        const nuove = new Set(getIdMissioniAttuali(uData)
+            .filter(id => !viste.includes(id)));
+        if (!nuove.size) return null;
+        const ordineRarita = { COMUNE: 0, RARA: 1, EPICA: 2, LEGGENDARIA: 3 };
+        const ordinate = ottieniListaTraguardi(uData || {})
+            .map((t, idx) => ({ t, idx }))
+            .sort((a, b) =>
+                ((ordineRarita[raritaMissione(a.t)] ?? 1) -
+                 (ordineRarita[raritaMissione(b.t)] ?? 1)) || (a.idx - b.idx));
+        const prima = ordinate.find(({ t, idx }) =>
+            nuove.has(String(t.id || t.titolo || idx)));
+        return prima
+            ? String(prima.t.id || prima.t.titolo || prima.idx)
+            : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function trovaCartaMissione(id) {
+    const grid = document.getElementById("badge-grid-container");
+    if (!grid || !grid.querySelectorAll) return null;
+    const carte = grid.querySelectorAll(".collectible-card[data-missione-id]");
+    for (const carta of carte) {
+        if (carta.dataset && String(carta.dataset.missioneId) === String(id)) {
+            return carta;
+        }
+    }
+    return null;
+}
+
+// Dopo il render: scroll centrato sulla carta catturata, con
+// breve evidenziazione bordo/bagliore (2s, oltre il nastro
+// NUOVA). Se la carta non e' presente per filtro/stato, mostra
+// tutte le missioni (reset filtri) e riprova una volta; se
+// manca ancora, fallback in cima senza errori. Reduced-motion:
+// scroll istantaneo.
+function scorriAllaMissioneNuovaSePendente() {
+    const id = missioneNuovaDaScorrereId;
+    if (!id) return;
+    missioneNuovaDaScorrereId = null;
+    const esegui = () => {
+        let screen = null;
+        try {
+            screen = document.getElementById("missioni-screen");
+            if (!screen || screen.style.display === "none") return;
+            let carta = trovaCartaMissione(id);
+            if (!carta && (filtroMissioniCorrente !== "tutte" ||
+                           filtroRaritaCorrente !== "tutte")) {
+                resettaFiltriMissioni();
+                renderizzaTraguardi(ultimiDatiUtenteMissioni);
+                carta = trovaCartaMissione(id);
+            }
+            if (!carta) {
+                screen.scrollTop = 0;
+                return;
+            }
+            if (timerEvidenziaMissioneNuova) {
+                clearTimeout(timerEvidenziaMissioneNuova);
+            }
+            carta.classList.add("missione-nuova-evidenziata");
+            timerEvidenziaMissioneNuova = setTimeout(() => {
+                carta.classList.remove("missione-nuova-evidenziata");
+                timerEvidenziaMissioneNuova = null;
+            }, 2000);
+            const riduciMovimento = typeof window !== "undefined" &&
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            carta.scrollIntoView({
+                behavior: riduciMovimento ? "auto" : "smooth",
+                block: "center",
+                inline: "nearest"
+            });
+        } catch (e) {
+            try { if (screen) screen.scrollTop = 0; } catch (e2) {}
+        }
+    };
+    // Doppio frame: layout delle carte assestato dopo il render.
+    if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => requestAnimationFrame(esegui));
+    } else {
+        esegui();
+    }
+}
+
 function updateHomeNewMissionButton(uData) {
     if (uData && Object.keys(uData).length) {
         verificaMissioniCompletate(uData);
@@ -1629,7 +1729,9 @@ function chiudiModaleNuovaMissione() {
 
 function vaiAlleMissioniDaModale() {
     chiudiModaleNuovaMissione();
-    apriSchermataMissioniDaHome();
+    // [102] Solo da qui: dopo il render si scorre alla prima
+    // missione nuova in ordine visualizzato.
+    apriSchermataMissioni(null, { scrollPrimaNuova: true });
 }
 
 function segnaMissioniComeViste(uData) {
@@ -1640,7 +1742,8 @@ function segnaMissioniComeViste(uData) {
 function apriSchermataMissioniDaHome() {
     // Niente segnaMissioniComeViste() qui: apriSchermataMissioni
     // cattura prima le nuove per il nastro NUOVA (100) e poi le
-    // segna viste per la prossima apertura.
+    // segna viste per la prossima apertura. Apertura manuale:
+    // nessuno scroll forzato (102).
     apriSchermataMissioni();
 }
 
@@ -3774,6 +3877,19 @@ let filtroRaritaCorrente = "tutte";
 let ultimiDatiUtenteMissioni = {};
 let ultimiDatiProfiloMissioni = null;
 
+// Reset filtri come all'apertura Missioni: tutte le missioni,
+// tutte le rarita'. Usato anche dal retry scroll (102).
+function resettaFiltriMissioni() {
+    filtroMissioniCorrente = "tutte";
+    filtroRaritaCorrente = "tutte";
+    document.querySelectorAll(".mission-filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === "tutte");
+    });
+    document.querySelectorAll(".mission-rarity-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.rarity === "tutte");
+    });
+}
+
 function impostaFiltroRarita(nuovaRarita) {
     filtroRaritaCorrente = nuovaRarita;
     document.querySelectorAll(".mission-rarity-btn").forEach(btn => {
@@ -3830,10 +3946,17 @@ function mostraScheletriMissioni() {
     grid.innerHTML = html;
 }
 
-async function apriSchermataMissioni(targetUserId) {
+async function apriSchermataMissioni(targetUserId, opzioni) {
     const uid = targetUserId || (currentUser ? currentUser.uid : null);
     const paginaPropria = !targetUserId ||
         (currentUser && targetUserId === currentUser.uid);
+    // [102] Target scroll solo se richiesto dalla modale nuova
+    // missione sulla propria pagina; ogni altra apertura lo
+    // azzera (niente scroll forzato, niente target residui).
+    missioneNuovaDaScorrereId = (paginaPropria && opzioni &&
+        opzioni.scrollPrimaNuova)
+        ? catturaPrimaMissioneNuovaDaScorrere(ultimiDatiUtenteMissioni)
+        : null;
     if (paginaPropria) {
         // [100] Prima cattura le nuove per il nastro di questa
         // visita, poi segna viste (localStorage + Firestore):
@@ -3848,14 +3971,7 @@ async function apriSchermataMissioni(targetUserId) {
     if (!uid) return;
 
     const richiestaSeq = ++missioniRichiestaSeq;
-    filtroMissioniCorrente = "tutte";
-    filtroRaritaCorrente = "tutte";
-    document.querySelectorAll(".mission-filter-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.filter === "tutte");
-    });
-    document.querySelectorAll(".mission-rarity-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.rarity === "tutte");
-    });
+    resettaFiltriMissioni();
 
     nascondiTutteLeSchermate();
     setActiveFooterNav("nav-footer-missioni");
@@ -3882,12 +3998,15 @@ async function apriSchermataMissioni(targetUserId) {
         const subEl = document.getElementById("missioni-sottotitolo");
         if (subEl) subEl.innerText = `Traguardi e badge di ${username}`;
         renderizzaTraguardi(uData);
+        scorriAllaMissioneNuovaSePendente();
         if (currentUser && uid === currentUser.uid) verificaMissioniCompletate(uData);
     } catch (e) {
         if (richiestaSeq !== missioniRichiestaSeq) return;
         ultimiDatiUtenteMissioni = {};
         if (paginaPropria) segnaMissioniComeViste({});
         renderizzaTraguardi({});
+        // [102] Fallback senza errori: carta assente = cima pagina.
+        scorriAllaMissioneNuovaSePendente();
     }
 }
 
@@ -5764,6 +5883,7 @@ function renderizzaTraguardi(uData) {
         const card = document.createElement("article");
         const isNuova = missioneNuovaInVisitaCorrente(t.id);
         card.className = `mission-card-box collectible-card ${statoClasse} rarita-${rarita.toLowerCase()}${isNuova ? " missione-nuova" : ""}`;
+        card.dataset.missioneId = String(t.id || t.titolo || numeroCarta - 1);
         card.style.setProperty("--mission-color", colore);
 
         card.innerHTML = `
