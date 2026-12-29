@@ -395,7 +395,22 @@
         </div>
     </div>
 
-    <!-- 5b. PULSANTE NUOVA MISSIONE -->
+    <!-- 5b. BANNER MISTER DEL MESE (mese in corso) -->
+    <div id="home-mister-mese-container" style="display:none; margin-bottom: 12px;">
+        <button type="button" id="home-mister-mese-btn" class="home-mister-mese-banner" onclick="apriClassificaMisterDelMese()">
+            <span class="home-mister-mese-medal" aria-hidden="true">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span class="home-mister-mese-crown"><i class="fa-solid fa-crown"></i></span>
+            </span>
+            <span class="home-mister-mese-text">
+                <strong id="home-mister-mese-title">Mister del Mese</strong>
+                <span id="home-mister-mese-sub"></span>
+            </span>
+            <i class="fa-solid fa-chevron-right home-mister-mese-arrow" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- 5c. PULSANTE NUOVA MISSIONE -->
     <div id="home-new-mission-container" style="display:none; margin-bottom: 12px;">
         <button id="home-new-mission-btn" class="home-new-mission-btn" type="button" onclick="apriSchermataMissioniDaHome()">
             <span class="home-new-mission-icon">
@@ -481,6 +496,28 @@
             <div class="new-mission-modal-actions">
                 <button type="button" class="new-mission-modal-go" onclick="vaiAllaClassificaDaModale()">Vai alla classifica</button>
                 <button type="button" class="new-mission-modal-later" onclick="chiudiModaleVoti()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE ANNUNCIO MISTER DEL MESE (una volta per account per mese) -->
+    <div id="mister-mese-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="mister-mese-modal-title">
+        <div id="mister-mese-modal-card" class="new-mission-modal-card mister-mese-card altro">
+            <div class="mister-mese-rays" aria-hidden="true"></div>
+            <div id="mister-mese-modal-fx" class="votes-modal-fx" aria-hidden="true"></div>
+            <div id="mister-mese-modal-kicker" class="mister-mese-kicker">MISTER DEL MESE</div>
+            <div class="mister-mese-big-medal" aria-hidden="true">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span class="mister-mese-big-crown"><i class="fa-solid fa-crown"></i></span>
+            </div>
+            <h2 id="mister-mese-modal-title" class="new-mission-modal-title mister-mese-name">Mister del Mese</h2>
+            <div id="mister-mese-modal-subtitle" class="mister-mese-subtitle"></div>
+            <div id="mister-mese-modal-points" class="mister-mese-points"></div>
+            <p id="mister-mese-modal-text" class="new-mission-modal-text mister-mese-text"></p>
+            <div id="mister-mese-modal-placement" class="mister-mese-placement" style="display:none;"></div>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" onclick="vaiAllaClassificaMeseDaModale()">Vai alla classifica</button>
+                <button type="button" class="new-mission-modal-later" onclick="chiudiModaleMisterDelMese()">Chiudi</button>
             </div>
         </div>
     </div>
@@ -610,6 +647,9 @@
         </button>
         <button type="button" id="tab-classifica-mister" class="classifica-view-btn" onclick="cambiaVistaClassifica('mister')">
             <i class="fa-solid fa-user-tie"></i> Classifica Mister
+        </button>
+        <button type="button" id="tab-classifica-mese" class="classifica-view-btn" onclick="cambiaVistaClassifica('mese')">
+            <i class="fa-solid fa-calendar-check"></i> Mister del Mese
         </button>
     </div>
 
@@ -754,6 +794,21 @@
 
         <div id="mister-pagination" class="classifica-pagination" style="display: none;"></div>
     </div>
+
+    <!-- VISTA 3: MISTER DEL MESE (mese in corso + mesi passati) -->
+    <div id="classifica-mese-view" style="display: none;">
+        <div class="mese-selector-head">
+            <h4><i class="fa-solid fa-calendar-check"></i> Mese di campionato</h4>
+            <p>Scegli il mese: quello in corso e i mesi già conclusi.</p>
+        </div>
+        <div id="mese-pills-container" class="mese-pills" role="listbox" aria-label="Scelta mese Mister del Mese"></div>
+        <div class="mese-regola-box">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <span id="mese-regola-text"></span>
+        </div>
+        <div id="mese-my-position" class="mese-my-position" style="display:none;"></div>
+        <div id="mese-ranking-rows" class="mese-ranking-rows"></div>
+    </div>
 </div>
 
 <!-- PAGINA STATISTICHE UTENTE (Separata da Missioni) -->
@@ -778,6 +833,9 @@
             </button>
         </div>
     </div>
+
+    <!-- POSTO DEDICATO MISTER DEL MESE: medaglione, titoli e albo d'oro -->
+    <section id="profilo-mister-mese-section" class="profilo-section-card mister-mese-profilo-section" style="display:none;" aria-label="Mister del Mese e albo d'oro"></section>
 
     <div class="stats-grid">
         <div class="stat-box">
@@ -949,6 +1007,7 @@
                 <li><strong>Classifica indipendente per ogni giornata:</strong> al termine di ciascun turno di campionato viene stilata una <strong>classifica dedicata esclusivamente a quella giornata</strong>. Ogni turno azzera i risultati precedenti e offre a tutti i partecipanti le stesse possibilità di vittoria e di piazzamento sul podio.</li>
                 <li><strong>Criterio di parità (Classifica Squadre):</strong> in caso di <strong>parità di punteggio totale</strong> tra due o più squadre nella stessa giornata, prevale e ottiene il piazzamento migliore la squadra che ha conservato il <strong>Budget Credito Residuo più alto</strong> al termine del Draft.</li>
                 <li><strong>Classifica Mister:</strong> somma dei punti di tutte le squadre schierate da ciascun allenatore, nella singola giornata o in tutta la stagione. In caso di <strong>parità di punteggio</strong> viene prima chi ha schierato <strong>meno squadre</strong>, perché a parità di totale ha ottenuto una media punti per squadra più alta. I crediti residui non contano nella Classifica Mister.</li>
+                <li><strong>Mister del Mese:</strong> ogni mese, i punti di tutte le squadre iscritte da un Mister nelle giornate che iniziano in quel mese vengono sommati (contano solo le squadre con punteggio definitivo, le squadre di test sono escluse). Chi totalizza più punti è il Mister del Mese e viene annunciato a tutti i partecipanti a inizio mese successivo. A parità di punti vince chi ha schierato meno squadre; se la parità resta, conta la miglior singola squadra e poi l'ordine alfabetico.</li>
             </ul>
         </div>
 

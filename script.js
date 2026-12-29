@@ -708,6 +708,587 @@ function vaiAllaClassificaDaModale() {
     apriSchermataClassifica(giornata);
 }
 
+// ===== MISTER DEL MESE (inizio) =====
+// Titolo mensile: per ogni mese calendario si sommano i punti di
+// TUTTE le squadre con punteggio definitivo (test escluse) iscritte
+// da ogni Mister nelle giornate che INIZIANO in quel mese. Il mese
+// di una giornata viene dalle date gia' nel codice
+// (CALENDARIO_FALLBACK: giornate 8-19, ottobre 2026 - gennaio 2027).
+// Giornate fuori da quel calendario non hanno una data di inizio e
+// non contano per nessun mese: per febbraio 2027 in poi vanno
+// aggiunte le giornate 20+ a CALENDARIO_FALLBACK con inizio/fine,
+// altrimenti banner, classifica del mese e annuncio del titolo di
+// gennaio restano fermi (come il resto dell'app, che senza quelle
+// date non sa nemmeno quale sia la giornata attiva).
+// Parita': meno squadre conteggiate, poi miglior singola squadra,
+// poi ordine alfabetico. Retroattivo: i mesi gia' chiusi vengono
+// calcolati dai dati esistenti (albo, Statistiche, missione), ma
+// l'annuncio in modale riguarda solo l'ultimo mese chiuso non
+// ancora visto: niente raffica storica alla prima apertura.
+const NOMI_MESI_1DI5 = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
+    "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const STORAGE_KEY_MISTER_MESE_VISTO = "1di5_mister_del_mese_annuncio_visto";
+let meseClassificaSelezionato = null;
+let modaleMisterMeseChiaveCorrente = null;
+let modaleMisterMeseUidCorrente = null;
+
+function chiaveMeseDaData(data) {
+    const d = data instanceof Date ? data : new Date(data);
+    if (isNaN(d.getTime())) return null;
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+
+function chiaveMeseGiornata(giornata) {
+    const info = CALENDARIO_FALLBACK[Number(giornata)];
+    return info && info.inizio ? chiaveMeseDaData(info.inizio) : null;
+}
+
+function giornateDelMese(chiaveMese) {
+    return Object.keys(CALENDARIO_FALLBACK)
+        .map(n => parseInt(n, 10))
+        .filter(g => chiaveMeseGiornata(g) === chiaveMese)
+        .sort((a, b) => a - b);
+}
+
+function mesiConGiornate() {
+    return [...new Set(Object.keys(CALENDARIO_FALLBACK)
+        .map(g => chiaveMeseGiornata(g)).filter(Boolean))].sort();
+}
+
+function nomeMeseLungo(chiaveMese, maiuscola) {
+    const parti = String(chiaveMese || "").split("-");
+    const mese = NOMI_MESI_1DI5[Number(parti[1]) - 1];
+    if (!mese) return String(chiaveMese || "");
+    const nome = maiuscola ? mese.charAt(0).toUpperCase() + mese.slice(1) : mese;
+    return nome + " " + parti[0];
+}
+
+function nomeMeseSolo(chiaveMese, maiuscola) {
+    const parti = String(chiaveMese || "").split("-");
+    const mese = NOMI_MESI_1DI5[Number(parti[1]) - 1] || "";
+    return maiuscola && mese ? mese.charAt(0).toUpperCase() + mese.slice(1) : mese;
+}
+
+function formattaPuntiMese(n) {
+    const valore = Math.round((Number(n) || 0) * 100) / 100;
+    return valore.toLocaleString("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function contestoMisterMese(opzioni) {
+    const o = opzioni || {};
+    return {
+        adesso: o.adesso ? new Date(o.adesso) : new Date(),
+        ultimaGiornataVoti: o.ultimaGiornataVoti !== undefined
+            ? Number(o.ultimaGiornataVoti) : getUltimaGiornataConVoti(),
+        votiDisponibili: o.votiDisponibili !== undefined
+            ? !!o.votiDisponibili : !!isVotiOkAvailable
+    };
+}
+
+// Giornata definitiva: precedente all'ultima con voti, oppure
+// l'ultima stessa con il file voti disponibile (stessa regola
+// usata per le stanze terminate della missione Signore delle Stanze).
+function giornataDefinitivaMese(giornata, opzioni) {
+    const ctx = contestoMisterMese(opzioni);
+    const g = Number(giornata);
+    if (g < ctx.ultimaGiornataVoti) return true;
+    return g === ctx.ultimaGiornataVoti && ctx.votiDisponibili;
+}
+
+// Mese concluso per titolo/albo/missione/annuncio: mese calendario
+// finito E ultima giornata del mese con voti definitivi. Cosi' il
+// titolo non viene assegnato prima che i punti siano definitivi,
+// anche se il mese finisce prima dell'uscita dei voti.
+function meseConcluso(chiaveMese, opzioni) {
+    const ctx = contestoMisterMese(opzioni);
+    const giornate = giornateDelMese(chiaveMese);
+    if (!giornate.length) return false;
+    const parti = String(chiaveMese).split("-");
+    const inizioMeseSuccessivo = new Date(Number(parti[0]), Number(parti[1]), 1);
+    if (ctx.adesso < inizioMeseSuccessivo) return false;
+    return giornataDefinitivaMese(giornate[giornate.length - 1], ctx);
+}
+
+// Logica pura (testabile): snapshot utenti passato esplicitamente,
+// nella forma di allUsersSnapshotCache ({userId, username, squadre}).
+function calcolaClassificaMisterMese(utentiSnapshot, chiaveMese) {
+    const perMister = new Map();
+    (utentiSnapshot || []).forEach(userEntry => {
+        if (!userEntry || !userEntry.userId) return;
+        (userEntry.squadre || []).forEach(sq => {
+            if (!sq || sq.isTest) return;
+            if (sq.punteggioTotale === null || sq.punteggioTotale === undefined) return;
+            const punti = Number(sq.punteggioTotale);
+            if (!Number.isFinite(punti)) return;
+            const g = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+            if (chiaveMeseGiornata(g) !== chiaveMese) return;
+            let riga = perMister.get(userEntry.userId);
+            if (!riga) {
+                riga = {
+                    userId: userEntry.userId,
+                    username: userEntry.username || "Utente",
+                    punti: 0,
+                    numeroSquadre: 0,
+                    migliorSingola: null
+                };
+                perMister.set(userEntry.userId, riga);
+            }
+            riga.punti += punti;
+            riga.numeroSquadre += 1;
+            if (riga.migliorSingola === null || punti > riga.migliorSingola) {
+                riga.migliorSingola = punti;
+            }
+        });
+    });
+    const lista = Array.from(perMister.values());
+    lista.forEach(riga => { riga.punti = Math.round(riga.punti * 100) / 100; });
+    lista.sort((a, b) => {
+        if (b.punti !== a.punti) return b.punti - a.punti;
+        if (a.numeroSquadre !== b.numeroSquadre) return a.numeroSquadre - b.numeroSquadre;
+        if (b.migliorSingola !== a.migliorSingola) return b.migliorSingola - a.migliorSingola;
+        const perNome = String(a.username).localeCompare(String(b.username), "it", { sensitivity: "base" });
+        if (perNome !== 0) return perNome;
+        return String(a.userId).localeCompare(String(b.userId));
+    });
+    lista.forEach((riga, idx) => { riga.rank = idx + 1; });
+    return lista;
+}
+
+// Albo d'oro: un vincitore per ogni mese concluso con almeno una
+// squadra con punteggio definitivo. Retroattivo dai dati esistenti.
+function alboMisterDelMese(utentiSnapshot, opzioni) {
+    return mesiConGiornate()
+        .filter(chiave => meseConcluso(chiave, opzioni))
+        .map(chiave => {
+            const classifica = calcolaClassificaMisterMese(utentiSnapshot, chiave);
+            return { chiave, mese: nomeMeseLungo(chiave, true), classifica, vincitore: classifica[0] || null };
+        })
+        .filter(voce => voce.vincitore);
+}
+
+// Snapshot con le squadre fresche dell'utente in esame al posto
+// della copia in cache (profilo/missioni leggono il suo documento
+// appena scaricato): i suoi punti sono quelli veri, gli altri
+// restano quelli dello snapshot.
+function snapshotConUtenteAggiornato(snapshot, uData) {
+    const base = Array.isArray(snapshot) ? snapshot.slice() : [];
+    const uid = uData && uData.uid;
+    if (!uid || !Array.isArray(uData.squadre)) return base;
+    const idx = base.findIndex(u => u.userId === uid);
+    const voce = {
+        userId: uid,
+        username: getRealUsername(uData, (currentUser && uid === currentUser.uid) ? currentUser : null),
+        photoURL: uData.photoURL || (idx >= 0 ? base[idx].photoURL : null),
+        squadre: uData.squadre
+    };
+    if (idx >= 0) base[idx] = Object.assign({}, base[idx], voce);
+    else base.push(voce);
+    return base;
+}
+
+// Stato titoli per un utente (missione N° 24 e Statistiche).
+// Senza snapshot utenti i titoli restano vuoti: niente falsi
+// completamenti finche' i dati di tutti non sono arrivati.
+function statoMisterDelMese(uData) {
+    const uid = (uData && uData.uid) || null;
+    if (uData && Array.isArray(uData.misterDelMeseTitoli)) {
+        return { uid, titoli: uData.misterDelMeseTitoli, albo: uData.misterDelMeseTitoli, datiPronti: true };
+    }
+    const snapshotGrezzo = (uData && Array.isArray(uData.utentiSnapshotMese))
+        ? uData.utentiSnapshotMese : allUsersSnapshotCache;
+    const snapshot = snapshotConUtenteAggiornato(snapshotGrezzo, uData);
+    const opzioni = (uData && uData.misterDelMeseContesto) || undefined;
+    const albo = alboMisterDelMese(snapshot, opzioni);
+    return {
+        uid,
+        albo,
+        titoli: uid ? albo.filter(voce => voce.vincitore.userId === uid) : [],
+        datiPronti: Array.isArray(snapshot) && snapshot.length > 0
+    };
+}
+
+function chiaveAnnuncioMisterMeseVisto(uid) {
+    return STORAGE_KEY_MISTER_MESE_VISTO + "_" + (uid || "anon");
+}
+
+function meseAnnuncioGiaVisto(uid, opzioni) {
+    if (opzioni && opzioni.vistoMese) return String(opzioni.vistoMese);
+    let visto = "";
+    try { visto = localStorage.getItem(chiaveAnnuncioMisterMeseVisto(uid)) || ""; } catch (e) {}
+    if (Array.isArray(allUsersSnapshotCache)) {
+        const mioDoc = allUsersSnapshotCache.find(u => u.userId === uid);
+        if (mioDoc && mioDoc.misterDelMeseAnnuncioVistoMese &&
+            String(mioDoc.misterDelMeseAnnuncioVistoMese) > visto) {
+            visto = String(mioDoc.misterDelMeseAnnuncioVistoMese);
+        }
+    }
+    if (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
+        ultimiDatiUtenteMissioni.uid === uid &&
+        ultimiDatiUtenteMissioni.misterDelMeseAnnuncioVistoMese &&
+        String(ultimiDatiUtenteMissioni.misterDelMeseAnnuncioVistoMese) > visto) {
+        visto = String(ultimiDatiUtenteMissioni.misterDelMeseAnnuncioVistoMese);
+    }
+    return visto;
+}
+
+// Solo l'ultimo mese concluso con un vincitore, e solo se questo
+// account non lo ha gia' visto: i mesi storici precedenti restano
+// in albo/Statistiche/missione, senza raffica di modali.
+function annuncioMisterDelMeseDaMostrare(utentiSnapshot, uid, opzioni) {
+    const albo = alboMisterDelMese(utentiSnapshot, opzioni);
+    if (!albo.length) return null;
+    const ultimo = albo[albo.length - 1];
+    if (meseAnnuncioGiaVisto(uid, opzioni) >= ultimo.chiave) return null;
+    const miaRiga = ultimo.classifica.find(r => r.userId === uid) || null;
+    return Object.assign({}, ultimo, {
+        miaRiga,
+        sonoVincitore: !!(miaRiga && miaRiga.rank === 1)
+    });
+}
+
+function giornateMancantiMese(chiaveMese, opzioni) {
+    return giornateDelMese(chiaveMese)
+        .filter(g => !giornataDefinitivaMese(g, opzioni)).length;
+}
+
+function mesiSelezionabiliClassifica(opzioni) {
+    const ctx = contestoMisterMese(opzioni);
+    const corrente = chiaveMeseDaData(ctx.adesso);
+    return mesiConGiornate().filter(chiave => chiave <= corrente);
+}
+
+function meseDefaultClassifica(opzioni) {
+    const mesi = mesiSelezionabiliClassifica(opzioni);
+    return mesi.length ? mesi[mesi.length - 1] : null;
+}
+
+// --- Banner Home: mese in corso, sotto il banner stato voti,
+// senza disturbare il box draft (che sta sopra, invariato). ---
+function aggiornaBannerMisterDelMeseHome() {
+    const container = document.getElementById("home-mister-mese-container");
+    if (!container) return;
+    const chiave = chiaveMeseDaData(new Date());
+    if (!giornateDelMese(chiave).length ||
+        !Array.isArray(allUsersSnapshotCache) || !allUsersSnapshotCache.length) {
+        container.style.display = "none";
+        return;
+    }
+    const classifica = calcolaClassificaMisterMese(allUsersSnapshotCache, chiave);
+    const leader = classifica[0] || null;
+    const mancanti = giornateMancantiMese(chiave);
+    const titolo = document.getElementById("home-mister-mese-title");
+    const sotto = document.getElementById("home-mister-mese-sub");
+    if (titolo) titolo.textContent = "Mister del Mese di " + nomeMeseSolo(chiave, false);
+    if (sotto) {
+        const coda = mancanti === 0
+            ? "Tutte le giornate del mese sono chiuse: titolo a inizio " +
+                nomeMeseSolo(chiaveMeseDaData(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)), false) + "."
+            : (mancanti === 1
+                ? "Manca 1 giornata alla fine del mese."
+                : "Mancano " + mancanti + " giornate alla fine del mese.");
+        sotto.textContent = leader
+            ? "In testa: " + leader.username + " con " + formattaPuntiMese(leader.punti) + " punti. " + coda
+            : "Nessun punto definitivo ancora. " + coda;
+    }
+    const btn = document.getElementById("home-mister-mese-btn");
+    if (btn) btn.onclick = () => apriClassificaMisterDelMese(chiave);
+    container.style.display = "block";
+}
+
+// --- Classifica del mese in Classifiche (terza vista) ---
+function selezionaMeseClassifica(chiave) {
+    renderClassificaMisterDelMese(chiave);
+}
+
+function renderClassificaMisterDelMese(chiaveScelta) {
+    const pillsEl = document.getElementById("mese-pills-container");
+    const regolaEl = document.getElementById("mese-regola-text");
+    const righeEl = document.getElementById("mese-ranking-rows");
+    const miaEl = document.getElementById("mese-my-position");
+    if (!pillsEl || !righeEl) return;
+    const mesi = mesiSelezionabiliClassifica();
+    if (!mesi.length) {
+        pillsEl.innerHTML = "";
+        if (regolaEl) regolaEl.textContent = "Nessun mese di campionato ancora iniziato.";
+        righeEl.innerHTML = '<div class="mese-empty">La classifica del mese apparirà con la prima giornata.</div>';
+        if (miaEl) miaEl.style.display = "none";
+        return;
+    }
+    let chiave = chiaveScelta || meseClassificaSelezionato || meseDefaultClassifica();
+    if (!mesi.includes(chiave)) chiave = meseDefaultClassifica();
+    meseClassificaSelezionato = chiave;
+
+    pillsEl.innerHTML = mesi.map(m =>
+        '<button type="button" class="mese-pill' + (m === chiave ? " active" : "") +
+        '" onclick="selezionaMeseClassifica(\'' + m + '\')" aria-pressed="' + (m === chiave) + '">' +
+        escapeHtmlStanze(nomeMeseLungo(m, true)) + "</button>"
+    ).join("");
+    const attiva = pillsEl.querySelector(".mese-pill.active");
+    if (attiva) pillsEl.scrollLeft = Math.max(0, attiva.offsetLeft - 12);
+
+    const giornate = giornateDelMese(chiave);
+    const concluso = meseConcluso(chiave);
+    const classifica = calcolaClassificaMisterMese(allUsersSnapshotCache, chiave);
+    if (regolaEl) {
+        regolaEl.innerHTML = "<strong>Mister del Mese di " + escapeHtmlStanze(nomeMeseSolo(chiave, false)) +
+            ":</strong> somma dei punti di tutte le squadre con punteggio definitivo iscritte nelle giornate " +
+            giornate.join(", ") + " (giornate che iniziano in questo mese). A parità di punti viene prima chi ha " +
+            "schierato <strong>meno squadre</strong>, poi la miglior singola squadra, poi l'ordine alfabetico." +
+            (concluso ? " Mese concluso: il primo è il Mister del Mese."
+                : " Mese in corso: classifica aggiornata a ogni giornata con voti definitivi.");
+    }
+    aggiornaIntestazioneClassifica();
+
+    const miaRiga = currentUser ? classifica.find(r => r.userId === currentUser.uid) : null;
+    if (miaEl) {
+        if (miaRiga) {
+            miaEl.style.display = "block";
+            miaEl.innerHTML = '<i class="fa-solid fa-user-tie"></i> Sei <strong>' + miaRiga.rank +
+                '°</strong> con <strong>' + formattaPuntiMese(miaRiga.punti) + " pt</strong> · " +
+                miaRiga.numeroSquadre + (miaRiga.numeroSquadre === 1 ? " squadra" : " squadre");
+        } else {
+            miaEl.style.display = "none";
+            miaEl.innerHTML = "";
+        }
+    }
+
+    if (!classifica.length) {
+        righeEl.innerHTML = '<div class="mese-empty">Nessuna squadra con punteggio definitivo in questo mese, per ora.</div>';
+        return;
+    }
+    righeEl.innerHTML = classifica.map(riga => {
+        const podio = riga.rank <= 3 ? " mese-rank-" + riga.rank : "";
+        const mio = currentUser && riga.userId === currentUser.uid ? " mese-rank-mine" : "";
+        const corona = riga.rank === 1
+            ? ' <i class="fa-solid fa-crown mese-crown" title="' +
+                (concluso ? "Mister del Mese" : "In testa") + '"></i>' : "";
+        return '<div class="mese-rank-row' + podio + mio + '">' +
+            '<span class="mese-rank-pos">' + riga.rank + "°</span>" +
+            '<span class="mese-rank-main">' +
+                '<button type="button" class="mese-rank-name" onclick="apriProfiloUtente(\'' +
+                    escapeHtmlStanze(riga.userId) + '\')">' + escapeHtmlStanze(riga.username) + corona + "</button>" +
+                '<span class="mese-rank-sub">' + riga.numeroSquadre +
+                    (riga.numeroSquadre === 1 ? " squadra" : " squadre") +
+                    " · miglior singola " + formattaPuntiMese(riga.migliorSingola) + "</span>" +
+            "</span>" +
+            '<span class="mese-rank-pts">' + formattaPuntiMese(riga.punti) + " pt</span>" +
+        "</div>";
+    }).join("");
+}
+
+async function apriClassificaMisterDelMese(chiave) {
+    meseClassificaSelezionato = chiave || meseDefaultClassifica();
+    await apriSchermataClassifica(currentSelectedMatchday || getUltimaGiornataConVoti());
+    cambiaVistaClassifica("mese");
+    const screen = document.getElementById("classifica-screen");
+    if (screen) screen.scrollTop = 0;
+}
+
+// --- Statistiche: posto dedicato sotto l'header Mister (header
+// intoccato) con medaglione, titoli del profilo e albo d'oro. ---
+function renderizzaMisterDelMeseProfilo(uData) {
+    const sezione = document.getElementById("profilo-mister-mese-section");
+    if (!sezione || !uData) return;
+    const stato = statoMisterDelMese(uData);
+    const titoli = stato.titoli || [];
+    const albo = stato.albo || [];
+    const chiaveCorrente = chiaveMeseDaData(new Date());
+    const meseCorrenteInCorso = giornateDelMese(chiaveCorrente).length > 0 &&
+        !meseConcluso(chiaveCorrente);
+    const snapshot = snapshotConUtenteAggiornato(
+        (uData && Array.isArray(uData.utentiSnapshotMese)) ? uData.utentiSnapshotMese : allUsersSnapshotCache,
+        uData);
+    const leaderCorrente = meseCorrenteInCorso
+        ? (calcolaClassificaMisterMese(snapshot, chiaveCorrente)[0] || null) : null;
+
+    let html = '<div class="mister-mese-profilo-head">' +
+        '<span class="mister-mese-medal' + (titoli.length ? " vinto" : "") + '">' +
+            '<i class="fa-solid fa-calendar-check"></i>' +
+            '<span class="mister-mese-medal-crown"><i class="fa-solid fa-crown"></i></span>' +
+            '<span class="mister-mese-medal-count">' + titoli.length + "</span>" +
+        "</span>" +
+        '<span class="mister-mese-profilo-testo">' +
+            "<strong>Mister del Mese</strong>" +
+            "<span>" + (titoli.length === 0
+                ? "Nessun titolo ancora: il medaglione aspetta il suo primo mese."
+                : titoli.length === 1
+                    ? "1 titolo vinto"
+                    : titoli.length + " titoli vinti") + "</span>" +
+        "</span></div>";
+
+    if (titoli.length) {
+        html += '<div class="mister-mese-titoli">' + titoli.map(voce =>
+            '<span class="mister-mese-titolo-chip"><i class="fa-solid fa-crown"></i> ' +
+            escapeHtmlStanze(voce.mese) + " · " + formattaPuntiMese(voce.vincitore.punti) + " pt · " +
+            voce.vincitore.numeroSquadre + (voce.vincitore.numeroSquadre === 1 ? " squadra" : " squadre") +
+            "</span>"
+        ).join("") + "</div>";
+    }
+
+    html += '<h4 class="mister-mese-albo-title"><i class="fa-solid fa-trophy"></i> Albo d\'oro Mister del Mese</h4>';
+    if (!albo.length && !meseCorrenteInCorso) {
+        html += '<div class="mese-empty">Nessun mese concluso per ora: il primo titolo è tutto da giocare.</div>';
+    } else {
+        html += '<div class="mister-mese-albo">' + albo.map(voce =>
+            '<div class="mister-mese-albo-row">' +
+                '<span class="mister-mese-albo-mese">' + escapeHtmlStanze(voce.mese) +
+                    '<span>' + voce.vincitore.numeroSquadre +
+                    (voce.vincitore.numeroSquadre === 1 ? " squadra" : " squadre") + "</span></span>" +
+                '<button type="button" class="mister-mese-albo-nome" onclick="apriProfiloUtente(\'' +
+                    escapeHtmlStanze(voce.vincitore.userId) + '\')">' +
+                    '<i class="fa-solid fa-crown"></i> ' + escapeHtmlStanze(voce.vincitore.username) + "</button>" +
+                '<span class="mister-mese-albo-pts">' + formattaPuntiMese(voce.vincitore.punti) + " pt</span>" +
+            "</div>"
+        ).join("");
+        if (meseCorrenteInCorso) {
+            html += '<div class="mister-mese-albo-row in-corso">' +
+                '<span class="mister-mese-albo-mese">' + escapeHtmlStanze(nomeMeseLungo(chiaveCorrente, true)) +
+                    "<span>in corso</span></span>" +
+                '<span class="mister-mese-albo-nome statico">' +
+                    (leaderCorrente
+                        ? "In testa: " + escapeHtmlStanze(leaderCorrente.username)
+                        : "Nessun punto definitivo ancora") + "</span>" +
+                '<span class="mister-mese-albo-pts">' +
+                    (leaderCorrente ? formattaPuntiMese(leaderCorrente.punti) + " pt" : "—") + "</span>" +
+            "</div>";
+        }
+        html += "</div>";
+    }
+    sezione.innerHTML = html;
+    sezione.style.display = "";
+}
+
+// --- Modale annuncio: in coda dopo voti (e invito stanza), mai
+// sopra draft/invito; una volta per account per mese, segnata
+// vista appena compare, su localStorage + Firestore come i voti. ---
+function verificaModaleMisterDelMese() {
+    if (!currentUser) return;
+    if (!Array.isArray(allUsersSnapshotCache) || !allUsersSnapshotCache.length) return;
+    const annuncio = annuncioMisterDelMeseDaMostrare(allUsersSnapshotCache, currentUser.uid);
+    if (!annuncio) return;
+    accodaModale("mister-mese", () => mostraModaleMisterDelMese(annuncio));
+}
+
+function generaEffettiMisterMese(sonoVincitore) {
+    const fx = document.getElementById("mister-mese-modal-fx");
+    if (!fx) return;
+    fx.innerHTML = "";
+    if (sonoVincitore) {
+        const colori = ["#ffd23f", "#f59e0b", "#fff7cc", "#4ade80", "#38bdf8", "#ffffff"];
+        for (let i = 0; i < 90; i++) {
+            const pezzo = document.createElement("i");
+            pezzo.className = "confetti-piece";
+            pezzo.style.left = (Math.random() * 100) + "%";
+            pezzo.style.background = colori[i % colori.length];
+            pezzo.style.animationDelay = (Math.random() * 1.1) + "s";
+            pezzo.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+            fx.appendChild(pezzo);
+        }
+    } else {
+        for (let i = 0; i < 22; i++) {
+            const stella = document.createElement("i");
+            stella.className = "spark-star";
+            stella.textContent = "✦";
+            stella.style.left = (4 + Math.random() * 92) + "%";
+            stella.style.top = (4 + Math.random() * 88) + "%";
+            stella.style.fontSize = (10 + Math.random() * 15) + "px";
+            stella.style.animationDelay = (Math.random() * 0.8) + "s";
+            fx.appendChild(stella);
+        }
+    }
+}
+
+function mostraModaleMisterDelMese(annuncio) {
+    const modal = document.getElementById("mister-mese-modal");
+    const card = document.getElementById("mister-mese-modal-card");
+    if (!modal || !card || !annuncio) { rilasciaCodaModali(); return; }
+    modaleMisterMeseChiaveCorrente = annuncio.chiave;
+    modaleMisterMeseUidCorrente = currentUser ? currentUser.uid : null;
+    const vincitore = annuncio.vincitore;
+    const meseSolo = nomeMeseSolo(annuncio.chiave, false);
+    card.className = "new-mission-modal-card mister-mese-card " +
+        (annuncio.sonoVincitore ? "vincitore" : "altro");
+    const kicker = document.getElementById("mister-mese-modal-kicker");
+    if (kicker) kicker.textContent = "MISTER DEL MESE · " + nomeMeseLungo(annuncio.chiave, true).toUpperCase();
+    const title = document.getElementById("mister-mese-modal-title");
+    if (title) title.textContent = vincitore.username;
+    const subtitle = document.getElementById("mister-mese-modal-subtitle");
+    if (subtitle) {
+        subtitle.textContent = annuncio.sonoVincitore
+            ? "Sei tu, Mister!"
+            : "È il Mister del Mese di " + meseSolo + "!";
+    }
+    const points = document.getElementById("mister-mese-modal-points");
+    if (points) {
+        points.textContent = formattaPuntiMese(vincitore.punti) + " punti · " +
+            vincitore.numeroSquadre + (vincitore.numeroSquadre === 1 ? " squadra" : " squadre");
+    }
+    const text = document.getElementById("mister-mese-modal-text");
+    if (text) {
+        text.textContent = annuncio.sonoVincitore
+            ? "Hai fatto più punti di tutti a " + meseSolo +
+                ", sommando tutte le tue squadre iscritte nelle giornate del mese."
+            : "Ha fatto più punti di tutti a " + meseSolo +
+                ", sommando tutte le sue squadre iscritte nelle giornate del mese.";
+    }
+    const placement = document.getElementById("mister-mese-modal-placement");
+    if (placement) {
+        if (annuncio.sonoVincitore) {
+            placement.style.display = "none";
+            placement.textContent = "";
+        } else if (annuncio.miaRiga) {
+            placement.style.display = "block";
+            placement.textContent = "Tu hai chiuso al " + annuncio.miaRiga.rank + "° posto con " +
+                formattaPuntiMese(annuncio.miaRiga.punti) + " punti · " +
+                annuncio.miaRiga.numeroSquadre +
+                (annuncio.miaRiga.numeroSquadre === 1 ? " squadra" : " squadre");
+        } else {
+            placement.style.display = "block";
+            placement.textContent = "In quel mese non hai squadre con punteggio definitivo: il prossimo titolo è tutto da giocare.";
+        }
+    }
+    generaEffettiMisterMese(annuncio.sonoVincitore);
+    modal.style.display = "flex";
+    segnaModaleMisterDelMeseComeVista();
+}
+
+function segnaModaleMisterDelMeseComeVista() {
+    if (!modaleMisterMeseChiaveCorrente || !modaleMisterMeseUidCorrente) return;
+    try {
+        localStorage.setItem(chiaveAnnuncioMisterMeseVisto(modaleMisterMeseUidCorrente),
+            modaleMisterMeseChiaveCorrente);
+    } catch (e) {}
+    if (typeof db !== "undefined") {
+        db.collection("utenti").doc(modaleMisterMeseUidCorrente)
+            .update({ misterDelMeseAnnuncioVistoMese: modaleMisterMeseChiaveCorrente })
+            .catch(() => {});
+    }
+    if (Array.isArray(allUsersSnapshotCache)) {
+        const mioDoc = allUsersSnapshotCache.find(u => u.userId === modaleMisterMeseUidCorrente);
+        if (mioDoc) mioDoc.misterDelMeseAnnuncioVistoMese = modaleMisterMeseChiaveCorrente;
+    }
+    if (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
+        ultimiDatiUtenteMissioni.uid === modaleMisterMeseUidCorrente) {
+        ultimiDatiUtenteMissioni.misterDelMeseAnnuncioVistoMese = modaleMisterMeseChiaveCorrente;
+    }
+}
+
+function chiudiModaleMisterDelMese() {
+    segnaModaleMisterDelMeseComeVista();
+    const modal = document.getElementById("mister-mese-modal");
+    if (modal) modal.style.display = "none";
+    rilasciaCodaModali();
+}
+
+function vaiAllaClassificaMeseDaModale() {
+    const chiave = modaleMisterMeseChiaveCorrente;
+    // Le modali in coda aspettano il ritorno in Home, come per i voti.
+    codaModaliInPausa = true;
+    chiudiModaleMisterDelMese();
+    apriClassificaMisterDelMese(chiave);
+}
+// ===== MISTER DEL MESE (fine) =====
+
 let modaleNuovaMissioneMostrataPer = "";
 
 // MODALE MISSIONE COMPLETATA + PALLINI ROSSI NAVIGAZIONE
@@ -1368,6 +1949,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
                 username: getRealUsername(uData, null),
                 photoURL: uData.photoURL || null,
                 modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
+                misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
                 squadre: squadreArr
             });
             squadreArr.forEach(sq => {
@@ -1542,6 +2124,8 @@ function renderWelcomeScreen() {
     codaModaliInPausa = sospendiModaliPerDraft;
     sospendiModaliPerDraft = false;
     verificaModaleVoti();
+    aggiornaBannerMisterDelMeseHome();
+    verificaModaleMisterDelMese();
     if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
     const datiMissioniHome = (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
         Object.keys(ultimiDatiUtenteMissioni).length) ? ultimiDatiUtenteMissioni : undefined;
@@ -1787,7 +2371,10 @@ function aggiornaIntestazioneClassifica() {
     const headingEl = document.getElementById("classifica-heading-text");
     if (!headingEl) return;
 
-    if (classificaActiveView === "mister") {
+    if (classificaActiveView === "mese") {
+        headingEl.innerText = "Mister del Mese" + (meseClassificaSelezionato
+            ? " – " + nomeMeseLungo(meseClassificaSelezionato, true) : "");
+    } else if (classificaActiveView === "mister") {
         if (misterRankingMode === "generale") {
             headingEl.innerText = "Classifica Generale Mister";
         } else {
@@ -1801,20 +2388,26 @@ function aggiornaIntestazioneClassifica() {
 }
 
 function cambiaVistaClassifica(vista) {
-    classificaActiveView = vista === "mister" ? "mister" : "squadre";
+    classificaActiveView = (vista === "mister" || vista === "mese") ? vista : "squadre";
 
     const tabSquadre = document.getElementById("tab-classifica-squadre");
     const tabMister = document.getElementById("tab-classifica-mister");
+    const tabMese = document.getElementById("tab-classifica-mese");
     const viewSquadre = document.getElementById("classifica-squadre-view");
     const viewMister = document.getElementById("classifica-mister-view");
+    const viewMese = document.getElementById("classifica-mese-view");
 
     if (tabSquadre) tabSquadre.classList.toggle("active", classificaActiveView === "squadre");
     if (tabMister) tabMister.classList.toggle("active", classificaActiveView === "mister");
+    if (tabMese) tabMese.classList.toggle("active", classificaActiveView === "mese");
     if (viewSquadre) viewSquadre.style.display = classificaActiveView === "squadre" ? "block" : "none";
     if (viewMister) viewMister.style.display = classificaActiveView === "mister" ? "block" : "none";
+    if (viewMese) viewMese.style.display = classificaActiveView === "mese" ? "block" : "none";
 
     if (classificaActiveView === "mister") {
         calcolaERenderizzaClassificaMister(misterRankingMode, currentSelectedMatchday);
+    } else if (classificaActiveView === "mese") {
+        renderClassificaMisterDelMese();
     } else {
         aggiornaIntestazioneClassifica();
         refreshAllMarquees();
@@ -2192,6 +2785,7 @@ async function apriSchermataClassifica(giornata) {
                 username,
                 photoURL: uData.photoURL || null,
                 modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
+                misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
                 squadre: squadreArr
             });
 
@@ -2213,6 +2807,7 @@ async function apriSchermataClassifica(giornata) {
         });
 
         allUsersSnapshotCacheAt = Date.now();
+        renderClassificaMisterDelMese();
         const esistonoVotiGiornata = tutteSquadreLega.some(sq => sq.punteggio !== null);
 
         if (tutteSquadreLega.length === 0) {
@@ -2307,6 +2902,10 @@ async function apriSchermataClassifica(giornata) {
         }
         if (misterTableBody) {
             misterTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--accent-red);">Errore durante il caricamento della classifica.</td></tr>`;
+        }
+        const meseRowsEl = document.getElementById("mese-ranking-rows");
+        if (meseRowsEl) {
+            meseRowsEl.innerHTML = '<div class="mese-empty" style="color:var(--accent-red);">Errore durante il caricamento della classifica del mese.</div>';
         }
     }
 }
@@ -2525,6 +3124,7 @@ function aggiornaInterfacciaMissioniStanze() {
     if (schermoProfilo && schermoProfilo.style.display === "block" &&
         ultimiDatiProfiloMissioni && currentUser &&
         ultimiDatiProfiloMissioni.uid === currentUser.uid) {
+        renderizzaMisterDelMeseProfilo(ultimiDatiProfiloMissioni);
         renderizzaBadgeMissioniProfilo(ultimiDatiProfiloMissioni);
     }
     aggiornaPalliniNav(ultimiDatiUtenteMissioni);
@@ -2584,6 +3184,7 @@ function ottieniListaTraguardi(uData) {
         .filter(n => n >= 3).length;
 
     const missioniStanze = statoMissioniStanze(uData);
+    const misterDelMese = statoMisterDelMese(uData);
 
     const haPrimoPosto = ori >= 1;
     const haAlmenoSecondoPosto = (ori + argenti) >= 1;
@@ -2612,7 +3213,8 @@ function ottieniListaTraguardi(uData) {
         { id: "triplice_impegno_10", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 10 giornate", icona: "fa-solid fa-layer-group", colore: "#c4b5fd", sbloccato: giornateTriplice >= 10, attuale: giornateTriplice, target: 10 },
         { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-star", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 },
         { id: "signore_delle_stanze", titolo: "Signore delle Stanze", descrizione: "Vinci come Mister all'interno di una stanza creata o a cui sei invitato", icona: "fa-solid fa-crown", colore: "#c4b5fd", sbloccato: missioniStanze.signoreDelleStanze, attuale: missioniStanze.signoreDelleStanze ? 1 : 0, target: 1 },
-        { id: "creatore_di_stanze", titolo: "Creatore di Stanze", descrizione: "Crea una stanza con almeno 6 partecipanti", icona: "fa-solid fa-door-open", colore: "#d1d5db", sbloccato: missioniStanze.creatoreDiStanze, attuale: missioniStanze.creatoreDiStanze ? 1 : 0, target: 1 }
+        { id: "creatore_di_stanze", titolo: "Creatore di Stanze", descrizione: "Crea una stanza con almeno 6 partecipanti", icona: "fa-solid fa-door-open", colore: "#d1d5db", sbloccato: missioniStanze.creatoreDiStanze, attuale: missioniStanze.creatoreDiStanze ? 1 : 0, target: 1 },
+        { id: "mister_del_mese", titolo: "Mister del Mese", descrizione: "Vinci il titolo di Mister del Mese in un mese di campionato", icona: "fa-solid fa-calendar-check", colore: "#c4b5fd", sbloccato: misterDelMese.titoli.length >= 1, attuale: misterDelMese.titoli.length >= 1 ? 1 : 0, target: 1 }
     ];
 }
 
@@ -2667,7 +3269,8 @@ const RARITA_MISSIONI = {
     triplice_impegno_10: "EPICA",
     triplice_impegno_15: "LEGGENDARIA",
     signore_delle_stanze: "EPICA",
-    creatore_di_stanze: "COMUNE"
+    creatore_di_stanze: "COMUNE",
+    mister_del_mese: "EPICA"
 };
 function raritaMissione(t) {
     return RARITA_MISSIONI[t && t.id] || "RARA";
@@ -2844,6 +3447,8 @@ async function apriProfiloUtente(targetUserId) {
     if (avatarProfilo) avatarProfilo.src = "https://via.placeholder.com/60";
     const sezioneBadgeProfilo = document.getElementById("profilo-missioni-completate-section");
     if (sezioneBadgeProfilo) sezioneBadgeProfilo.style.display = "none";
+    const sezioneMeseProfilo = document.getElementById("profilo-mister-mese-section");
+    if (sezioneMeseProfilo) sezioneMeseProfilo.style.display = "none";
     ["stat-squadre-create","stat-draft-tentati","stat-miglior-punteggio","stat-punti-totali","stat-budget-speso","stat-giocatore-preferito","stat-squadra-preferita","stat-modulo-preferito","stat-podi-oro","stat-podi-argento","stat-podi-bronzo"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerText = "…";
@@ -2978,6 +3583,7 @@ async function apriProfiloUtente(targetUserId) {
         document.getElementById("stat-podi-bronzo").innerText = podiStats.bronzi;
 
         ultimiDatiProfiloMissioni = { ...uData, podiStats, uid: targetUserId, stanzeMissioni };
+        renderizzaMisterDelMeseProfilo(ultimiDatiProfiloMissioni);
         renderizzaBadgeMissioniProfilo(ultimiDatiProfiloMissioni);
     } catch (err) {
         if (richiestaSeq !== profiloRichiestaSeq) return;
@@ -3029,6 +3635,7 @@ async function ottieniPodiStats(uid) {
             username: getRealUsername(uData, null),
             photoURL: uData.photoURL || null,
             modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
+            misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
             squadre: uData.squadre || []
         });
     });
@@ -5568,6 +6175,7 @@ async function assicuraSnapshotUtentiStanze() {
             username: getRealUsername(uData, null),
             photoURL: uData.photoURL || null,
             modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
+            misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
             squadre: uData.squadre || []
         });
     });
@@ -6682,7 +7290,7 @@ function verificaModaleInstallaApp() {
     // anche se quelle sono state accodate prima (prompt tardivo).
     let pos = 0;
     codaModali.forEach((m, i) => {
-        if (m.tipo === "voti" || m.tipo === "invito-stanza") pos = i + 1;
+        if (m.tipo === "voti" || m.tipo === "invito-stanza" || m.tipo === "mister-mese") pos = i + 1;
     });
     codaModali.splice(pos, 0, voce);
     processaCodaModali();

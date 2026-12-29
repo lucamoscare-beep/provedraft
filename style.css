@@ -5369,3 +5369,496 @@ h1, h2, h3, h4 {
         color-mix(in srgb, var(--rarita-colore, #c4b5fd) 26%, transparent),
         transparent 55%), rgba(6, 15, 34, 0.55);
 }
+
+/* =========================================================
+   MISTER DEL MESE (97): banner Home, modale annuncio,
+   classifica del mese, posto dedicato in Statistiche.
+   Mobile-first, nomi interi (mai troncati).
+   ========================================================= */
+
+/* Tab Classifiche a tre voci */
+.classifica-view-tabs { grid-template-columns: 1fr 1fr 1fr; }
+.classifica-view-btn {
+    min-height: 46px;
+    font-size: 11.5px;
+    line-height: 1.2;
+    padding: 8px 6px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#tab-classifica-mese.active {
+    background: linear-gradient(135deg, rgba(255, 210, 63, 0.30), rgba(217, 119, 6, 0.16));
+    border-color: rgba(255, 210, 63, 0.75);
+    color: #ffd23f;
+    box-shadow: 0 2px 14px rgba(255, 210, 63, 0.28);
+}
+
+/* Banner Home mese in corso */
+#welcome-screen .home-mister-mese-banner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 13px 14px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(255, 210, 63, 0.75);
+    background:
+        radial-gradient(circle at top right, rgba(255, 210, 63, 0.28), transparent 62%),
+        linear-gradient(90deg, rgba(59, 47, 5, 0.92), rgba(11, 30, 75, 0.96));
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(217, 119, 6, 0.28);
+    font-family: inherit;
+}
+.home-mister-mese-medal {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid #ffd23f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #ffd23f;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.22), rgba(0,0,0,0.30));
+    box-shadow: 0 0 18px rgba(255, 210, 63, 0.45);
+}
+.home-mister-mese-crown {
+    position: absolute;
+    top: -9px;
+    right: -7px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd23f, #d97706);
+    color: #3a2c07;
+    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(255, 247, 204, 0.9);
+}
+.home-mister-mese-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.home-mister-mese-text strong { font-size: 14.5px; font-weight: 900; color: #ffd23f; overflow-wrap: anywhere; }
+.home-mister-mese-text span { font-size: 12px; line-height: 1.4; color: #e2e8f0; overflow-wrap: anywhere; }
+.home-mister-mese-arrow { flex: none; color: #ffd23f; font-size: 13px; }
+
+/* Modale annuncio: molto celebrativa, oro e raggi */
+.mister-mese-card {
+    position: relative;
+    overflow: hidden;
+    max-width: 400px;
+    padding: 28px 22px 22px;
+    border: 2px solid rgba(255, 210, 63, 0.95);
+    background:
+        radial-gradient(circle at 50% -8%, rgba(255, 210, 63, 0.45), transparent 55%),
+        radial-gradient(circle at top right, rgba(255, 210, 63, 0.22), transparent 60%),
+        linear-gradient(160deg, #3a2c07, #0b1e4b 72%);
+    box-shadow: 0 0 42px rgba(255, 210, 63, 0.38), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.mister-mese-card.altro {
+    border-color: rgba(56, 189, 248, 0.85);
+    background:
+        radial-gradient(circle at 50% -8%, rgba(255, 210, 63, 0.30), transparent 52%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.26), transparent 60%),
+        linear-gradient(160deg, #0b1e4b, #071233 75%);
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.28), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.mister-mese-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.13) 1px, transparent 1.4px);
+    background-size: 10px 10px;
+    pointer-events: none;
+}
+.mister-mese-rays {
+    position: absolute;
+    left: 50%;
+    top: 96px;
+    width: 460px;
+    height: 460px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg,
+        rgba(255, 210, 63, 0.16) 0deg 7deg, transparent 7deg 18deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+    mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+    animation: misterMeseRays 26s linear infinite;
+    pointer-events: none;
+}
+.mister-mese-card.altro .mister-mese-rays { opacity: 0.55; }
+@keyframes misterMeseRays {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.mister-mese-card > *:not(.mister-mese-rays):not(.votes-modal-fx) { position: relative; z-index: 2; }
+.mister-mese-card .votes-modal-fx { z-index: 1; }
+.mister-mese-card .votes-modal-fx .spark-star { color: #ffd23f; }
+.mister-mese-kicker {
+    color: #ffd23f;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+}
+.mister-mese-card.altro .mister-mese-kicker { color: #7dd3fc; }
+.mister-mese-big-medal {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin: 16px auto 14px;
+    border-radius: 50%;
+    border: 3px solid #ffd23f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    color: #ffd23f;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.28), rgba(0,0,0,0.35));
+    box-shadow: 0 0 38px rgba(255, 210, 63, 0.65), inset 0 0 24px rgba(255, 210, 63, 0.25);
+    animation: misterMeseGlow 1.8s ease-in-out infinite alternate;
+}
+@keyframes misterMeseGlow {
+    from { box-shadow: 0 0 26px rgba(255, 210, 63, 0.45), inset 0 0 18px rgba(255, 210, 63, 0.18); }
+    to { box-shadow: 0 0 48px rgba(255, 210, 63, 0.80), inset 0 0 28px rgba(255, 210, 63, 0.32); }
+}
+.mister-mese-big-crown {
+    position: absolute;
+    top: -13px;
+    right: -9px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffe97a, #d97706);
+    color: #3a2c07;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 247, 204, 0.95);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.55);
+}
+.mister-mese-name {
+    font-size: 32px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.mister-mese-subtitle {
+    margin-top: 5px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffd23f;
+    overflow-wrap: anywhere;
+}
+.mister-mese-card.altro .mister-mese-subtitle { color: #7dd3fc; }
+.mister-mese-points {
+    margin-top: 9px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #5eead4;
+    font-variant-numeric: tabular-nums;
+}
+.mister-mese-text { margin: 10px 0 14px; }
+.mister-mese-placement {
+    margin: 0 0 16px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.12);
+    color: #e0f2fe;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.mister-mese-card .new-mission-modal-go {
+    background: linear-gradient(135deg, #ffd23f, #d97706);
+    color: #3a2c07;
+}
+.mister-mese-card.altro .new-mission-modal-go {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #ffffff;
+}
+
+/* Classifica del mese */
+.mese-selector-head h4 {
+    margin: 0 0 3px;
+    font-size: 15px;
+    color: #ffd23f;
+}
+.mese-selector-head p { margin: 0 0 11px; font-size: 12px; color: var(--text-muted); }
+.mese-pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.mese-pills::-webkit-scrollbar { display: none; }
+.mese-pill {
+    flex: none;
+    min-height: 42px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.mese-pill.active {
+    border-color: rgba(255, 210, 63, 0.85);
+    background: linear-gradient(135deg, rgba(255, 210, 63, 0.28), rgba(217, 119, 6, 0.14));
+    color: #ffd23f;
+    box-shadow: 0 3px 14px rgba(255, 210, 63, 0.25);
+}
+.mese-regola-box {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: rgba(255, 210, 63, 0.09);
+    border: 1px solid rgba(255, 210, 63, 0.38);
+    padding: 11px 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #fde68a;
+}
+.mese-regola-box i { margin-top: 2px; flex: none; }
+.mese-my-position {
+    margin-bottom: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.11);
+    color: #e0f2fe;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.mese-ranking-rows { display: flex; flex-direction: column; gap: 8px; }
+.mese-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.05);
+}
+.mese-rank-row.mese-rank-1 {
+    border-color: rgba(255, 210, 63, 0.9);
+    background: linear-gradient(90deg, rgba(255, 210, 63, 0.20), rgba(255, 255, 255, 0.04));
+    box-shadow: 0 0 20px rgba(255, 210, 63, 0.22);
+}
+.mese-rank-row.mese-rank-2 { border-color: rgba(215, 227, 238, 0.65); background: linear-gradient(90deg, rgba(215, 227, 238, 0.14), rgba(255,255,255,0.03)); }
+.mese-rank-row.mese-rank-3 { border-color: rgba(224, 138, 76, 0.65); background: linear-gradient(90deg, rgba(224, 138, 76, 0.15), rgba(255,255,255,0.03)); }
+.mese-rank-row.mese-rank-mine { outline: 2px solid rgba(56, 189, 248, 0.85); outline-offset: -2px; }
+.mese-rank-pos {
+    flex: none;
+    min-width: 38px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 900;
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+}
+.mese-rank-1 .mese-rank-pos { color: #ffd23f; font-size: 20px; }
+.mese-rank-2 .mese-rank-pos { color: #eef6fc; font-size: 19px; }
+.mese-rank-3 .mese-rank-pos { color: #f0b27a; font-size: 18px; }
+.mese-rank-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mese-rank-name {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 900;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.mese-rank-1 .mese-rank-name { font-size: 18px; }
+.mese-crown { color: #ffd23f; font-size: 14px; }
+.mese-rank-sub { font-size: 11.5px; color: #94a3b8; overflow-wrap: anywhere; }
+.mese-rank-pts {
+    flex: none;
+    font-size: 16.5px;
+    font-weight: 900;
+    color: #5eead4;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+.mese-rank-1 .mese-rank-pts { color: #ffd23f; font-size: 18px; }
+.mese-empty {
+    padding: 16px 14px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Statistiche: posto dedicato + albo d'oro */
+.mister-mese-profilo-section {
+    margin-bottom: 18px;
+    border: 1.5px solid rgba(255, 210, 63, 0.55) !important;
+    background:
+        radial-gradient(circle at top right, rgba(255, 210, 63, 0.16), transparent 58%),
+        linear-gradient(160deg, rgba(59, 47, 5, 0.55), rgba(11, 30, 75, 0.72)) !important;
+}
+.mister-mese-profilo-head { display: flex; align-items: center; gap: 14px; }
+.mister-mese-medal {
+    position: relative;
+    flex: none;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(148, 163, 184, 0.75);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 29px;
+    color: #94a3b8;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.14), rgba(0,0,0,0.30));
+}
+.mister-mese-medal.vinto {
+    border-color: #ffd23f;
+    color: #ffd23f;
+    box-shadow: 0 0 26px rgba(255, 210, 63, 0.50), inset 0 0 16px rgba(255, 210, 63, 0.22);
+}
+.mister-mese-medal-crown {
+    position: absolute;
+    top: -10px;
+    right: -7px;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd23f, #d97706);
+    color: #3a2c07;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(255, 247, 204, 0.9);
+}
+.mister-mese-medal-count {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    min-width: 25px;
+    height: 25px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #0b1e4b;
+    border: 2px solid #ffd23f;
+    color: #ffd23f;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+}
+.mister-mese-profilo-testo { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mister-mese-profilo-testo strong { font-size: 18px; font-weight: 900; color: #ffd23f; overflow-wrap: anywhere; }
+.mister-mese-profilo-testo span { font-size: 12.5px; line-height: 1.45; color: #e2e8f0; overflow-wrap: anywhere; }
+.mister-mese-titoli { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.mister-mese-titolo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 210, 63, 0.75);
+    background: rgba(255, 210, 63, 0.13);
+    color: #fff7cc;
+    font-size: 12px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+.mister-mese-titolo-chip i { color: #ffd23f; }
+.mister-mese-albo-title {
+    margin: 18px 0 10px;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #ffd23f;
+}
+.mister-mese-albo { display: flex; flex-direction: column; gap: 8px; }
+.mister-mese-albo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 210, 63, 0.45);
+    background: rgba(255, 210, 63, 0.08);
+}
+.mister-mese-albo-row.in-corso {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.04);
+}
+.mister-mese-albo-mese {
+    flex: 0 1 118px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+.mister-mese-albo-mese span { font-size: 11px; font-weight: 700; color: #94a3b8; }
+.mister-mese-albo-nome {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #fff7cc;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 900;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.mister-mese-albo-nome i { color: #ffd23f; }
+.mister-mese-albo-nome.statico { cursor: default; color: #cbd5e1; font-weight: 800; }
+.mister-mese-albo-pts {
+    flex: none;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #5eead4;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+@media (max-width: 380px) {
+    .classifica-view-btn { font-size: 10.5px; gap: 4px; }
+    .mister-mese-name { font-size: 28px; }
+    .mister-mese-big-medal { width: 100px; height: 100px; font-size: 46px; }
+    .mese-rank-row { padding: 11px 11px; gap: 8px; }
+    .mese-rank-pos { min-width: 32px; }
+    .mister-mese-albo-mese { flex-basis: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mister-mese-rays,
+    .mister-mese-big-medal { animation: none; }
+    .mister-mese-card .votes-modal-fx { display: none; }
+}
