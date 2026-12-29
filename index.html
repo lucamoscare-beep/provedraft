@@ -834,9 +834,6 @@
         </div>
     </div>
 
-    <!-- POSTO DEDICATO MISTER DEL MESE: medaglione, titoli e albo d'oro -->
-    <section id="profilo-mister-mese-section" class="profilo-section-card mister-mese-profilo-section" style="display:none;" aria-label="Mister del Mese e albo d'oro"></section>
-
     <div class="stats-grid">
         <div class="stat-box">
             <i class="fa-solid fa-shield-halved" style="color:var(--accent-neon-green);"></i>
@@ -901,6 +898,11 @@
             <span class="podio-val" id="stat-podi-bronzo">0</span>
         </div>
     </div>
+
+    <!-- MISTER DEL MESE (99): medaglione solo se almeno un titolo vinto;
+         niente sezione se zero titoli, niente albo in Statistiche.
+         Posizione: sotto Bacheca Podi, prima dell'Album Missioni. -->
+    <section id="profilo-mister-mese-section" class="profilo-section-card mister-mese-profilo-section" style="display:none;" aria-label="Mister del Mese"></section>
     </div>
 </div>
 
@@ -1007,7 +1009,7 @@
                 <li><strong>Classifica indipendente per ogni giornata:</strong> al termine di ciascun turno di campionato viene stilata una <strong>classifica dedicata esclusivamente a quella giornata</strong>. Ogni turno azzera i risultati precedenti e offre a tutti i partecipanti le stesse possibilità di vittoria e di piazzamento sul podio.</li>
                 <li><strong>Criterio di parità (Classifica Squadre):</strong> in caso di <strong>parità di punteggio totale</strong> tra due o più squadre nella stessa giornata, prevale e ottiene il piazzamento migliore la squadra che ha conservato il <strong>Budget Credito Residuo più alto</strong> al termine del Draft.</li>
                 <li><strong>Classifica Mister:</strong> somma dei punti di tutte le squadre schierate da ciascun allenatore, nella singola giornata o in tutta la stagione. In caso di <strong>parità di punteggio</strong> viene prima chi ha schierato <strong>meno squadre</strong>, perché a parità di totale ha ottenuto una media punti per squadra più alta. I crediti residui non contano nella Classifica Mister.</li>
-                <li><strong>Mister del Mese:</strong> ogni mese, i punti di tutte le squadre iscritte da un Mister nelle giornate che iniziano in quel mese vengono sommati (contano solo le squadre con punteggio definitivo, le squadre di test sono escluse). Chi totalizza più punti è il Mister del Mese e viene annunciato a tutti i partecipanti a inizio mese successivo. A parità di punti vince chi ha schierato meno squadre; se la parità resta, conta la miglior singola squadra e poi l'ordine alfabetico.</li>
+                <li><strong>Mister del Mese:</strong> ogni mese, i punti di tutte le squadre iscritte da un Mister nelle giornate che iniziano in quel mese vengono sommati (contano solo le squadre con punteggio definitivo, le squadre di test sono escluse). Chi totalizza più punti è il Mister del Mese e viene annunciato a inizio mese successivo a chi era già iscritto in quel mese (chi si iscrive dopo non riceve annunci di mesi precedenti alla sua iscrizione, ma la classifica Mister del Mese in Classifiche, con i mesi passati, resta visibile a tutti). A parità di punti vince chi ha schierato meno squadre; se la parità resta, conta la miglior singola squadra e poi l'ordine alfabetico.</li>
             </ul>
         </div>
 

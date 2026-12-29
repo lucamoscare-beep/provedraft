@@ -722,9 +722,13 @@ function vaiAllaClassificaDaModale() {
 // date non sa nemmeno quale sia la giornata attiva).
 // Parita': meno squadre conteggiate, poi miglior singola squadra,
 // poi ordine alfabetico. Retroattivo: i mesi gia' chiusi vengono
-// calcolati dai dati esistenti (albo, Statistiche, missione), ma
+// calcolati dai dati esistenti (titoli in Statistiche, missione), ma
 // l'annuncio in modale riguarda solo l'ultimo mese chiuso non
-// ancora visto: niente raffica storica alla prima apertura.
+// ancora visto: niente raffica storica alla prima apertura. E lo
+// vede solo chi era gia' iscritto durante quel mese: un nuovo
+// iscritto non riceve annunci di mesi precedenti alla sua
+// iscrizione (classifica del mese e missione restano invece
+// retroattivi e visibili a tutti, e' la storia del gioco).
 const NOMI_MESI_1DI5 = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
     "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 const STORAGE_KEY_MISTER_MESE_VISTO = "1di5_mister_del_mese_annuncio_visto";
@@ -879,6 +883,7 @@ function snapshotConUtenteAggiornato(snapshot, uData) {
         userId: uid,
         username: getRealUsername(uData, (currentUser && uid === currentUser.uid) ? currentUser : null),
         photoURL: uData.photoURL || (idx >= 0 ? base[idx].photoURL : null),
+        creatoIl: uData.creatoIl || (idx >= 0 ? base[idx].creatoIl : null) || null,
         squadre: uData.squadre
     };
     if (idx >= 0) base[idx] = Object.assign({}, base[idx], voce);
@@ -931,19 +936,121 @@ function meseAnnuncioGiaVisto(uid, opzioni) {
     return visto;
 }
 
+// Data di iscrizione dell'account, in qualunque forma arrivi:
+// creatoIl del documento utente (Timestamp Firestore con toDate()
+// o con seconds/_seconds, Date, stringa ISO, millisecondi) oppure
+// creationTime dell'auth Firebase (stringa). null se non leggibile.
+function dataIscrizioneAccount(valore) {
+    if (valore === null || valore === undefined || valore === "") return null;
+    let data = null;
+    if (valore instanceof Date) {
+        data = valore;
+    } else if (typeof valore === "object" && typeof valore.toDate === "function") {
+        try { data = valore.toDate(); } catch (e) { data = null; }
+    } else if (typeof valore === "object" &&
+        (typeof valore.seconds === "number" || typeof valore._seconds === "number")) {
+        const secondi = typeof valore.seconds === "number" ? valore.seconds : valore._seconds;
+        data = new Date(secondi * 1000);
+    } else if (typeof valore === "number") {
+        data = new Date(valore);
+    } else if (typeof valore === "string") {
+        data = new Date(valore);
+    }
+    return (data instanceof Date && !isNaN(data.getTime())) ? data : null;
+}
+
+// Data di creazione dell'account di questo uid: prima creatoIl del
+// documento utente (snapshot, poi dati utente gia' in memoria),
+// poi creationTime dell'auth. Se opzioni porta creatoIl o
+// creationTime (anche null, per i test) valgono solo quelli e non
+// si guardano i dati globali.
+function dataCreazioneAccountMisterMese(utentiSnapshot, uid, opzioni) {
+    if (opzioni && ("creatoIl" in opzioni || "creationTime" in opzioni)) {
+        return dataIscrizioneAccount(opzioni.creatoIl) ||
+            dataIscrizioneAccount(opzioni.creationTime);
+    }
+    if (Array.isArray(utentiSnapshot)) {
+        const mioDoc = utentiSnapshot.find(u => u.userId === uid);
+        const daSnapshot = dataIscrizioneAccount(mioDoc && mioDoc.creatoIl);
+        if (daSnapshot) return daSnapshot;
+    }
+    if (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
+        ultimiDatiUtenteMissioni.uid === uid) {
+        const daMemoria = dataIscrizioneAccount(ultimiDatiUtenteMissioni.creatoIl);
+        if (daMemoria) return daMemoria;
+    }
+    if (typeof currentUser !== "undefined" && currentUser &&
+        currentUser.uid === uid && currentUser.metadata) {
+        return dataIscrizioneAccount(currentUser.metadata.creationTime);
+    }
+    return null;
+}
+
+// Prova di esistenza senza data di iscrizione: almeno una squadra
+// in quel mese o in un mese precedente (giornata senza mese noto
+// nel calendario non prova niente). Le squadre di test contano
+// come prova: dimostrano che l'account esisteva gia'.
+function haSquadraEntroMese(utentiSnapshot, uid, chiaveMese) {
+    if (!Array.isArray(utentiSnapshot)) return false;
+    const mioDoc = utentiSnapshot.find(u => u.userId === uid);
+    if (!mioDoc || !Array.isArray(mioDoc.squadre)) return false;
+    return mioDoc.squadre.some(sq => {
+        if (!sq) return false;
+        const g = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+        const chiaveGiornata = chiaveMeseGiornata(g);
+        return !!chiaveGiornata && chiaveGiornata <= chiaveMese;
+    });
+}
+
+// L'account esisteva gia' durante il mese? Con la data di
+// iscrizione: creato prima dell'inizio del mese successivo
+// (iscritto in quel mese, anche l'ultimo giorno, conta). Senza
+// data (creatoIl e creationTime mancanti): conta solo la prova
+// delle squadre; senza nessuna evidenza niente annuncio storico,
+// gli annunci partono dai mesi in cui l'account lascia una
+// squadra, cioe' dai mesi futuri rispetto all'iscrizione.
+function accountEsistevaDuranteMese(utentiSnapshot, uid, chiaveMese, opzioni) {
+    const creato = dataCreazioneAccountMisterMese(utentiSnapshot, uid, opzioni);
+    if (creato) {
+        const parti = String(chiaveMese).split("-");
+        const inizioMeseSuccessivo = new Date(Number(parti[0]), Number(parti[1]), 1);
+        return creato < inizioMeseSuccessivo;
+    }
+    return haSquadraEntroMese(utentiSnapshot, uid, chiaveMese);
+}
+
 // Solo l'ultimo mese concluso con un vincitore, e solo se questo
 // account non lo ha gia' visto: i mesi storici precedenti restano
-// in albo/Statistiche/missione, senza raffica di modali.
-function annuncioMisterDelMeseDaMostrare(utentiSnapshot, uid, opzioni) {
+// nei titoli in Statistiche/missione, senza raffica di modali. In piu'
+// l'annuncio va solo a chi era gia' iscritto durante quel mese
+// (il vincitore ovviamente sempre): per chi si e' iscritto dopo,
+// o non ha nessuna evidenza di esistenza in quel mese, niente
+// modale e il mese viene segnato visto in silenzio, cosi' non
+// resta in sospeso e il prossimo mese annunciato sara' il primo
+// successivo alla sua iscrizione. Classifica del mese e
+// missione non sono filtrati: i mesi passati restano visibili
+// a tutti nella classifica Mister del Mese in Classifiche.
+function valutaAnnuncioMisterDelMese(utentiSnapshot, uid, opzioni) {
     const albo = alboMisterDelMese(utentiSnapshot, opzioni);
-    if (!albo.length) return null;
+    if (!albo.length) return { annuncio: null, meseDaSegnareVistoSilenziosamente: null };
     const ultimo = albo[albo.length - 1];
-    if (meseAnnuncioGiaVisto(uid, opzioni) >= ultimo.chiave) return null;
+    if (meseAnnuncioGiaVisto(uid, opzioni) >= ultimo.chiave) {
+        return { annuncio: null, meseDaSegnareVistoSilenziosamente: null };
+    }
     const miaRiga = ultimo.classifica.find(r => r.userId === uid) || null;
-    return Object.assign({}, ultimo, {
-        miaRiga,
-        sonoVincitore: !!(miaRiga && miaRiga.rank === 1)
-    });
+    const sonoVincitore = !!(miaRiga && miaRiga.rank === 1);
+    if (!sonoVincitore &&
+        !accountEsistevaDuranteMese(utentiSnapshot, uid, ultimo.chiave, opzioni)) {
+        return { annuncio: null, meseDaSegnareVistoSilenziosamente: ultimo.chiave };
+    }
+    return {
+        annuncio: Object.assign({}, ultimo, { miaRiga, sonoVincitore }),
+        meseDaSegnareVistoSilenziosamente: null
+    };
+}
+
+function annuncioMisterDelMeseDaMostrare(utentiSnapshot, uid, opzioni) {
+    return valutaAnnuncioMisterDelMese(utentiSnapshot, uid, opzioni).annuncio;
 }
 
 function giornateMancantiMese(chiaveMese, opzioni) {
@@ -1084,88 +1191,88 @@ async function apriClassificaMisterDelMese(chiave) {
     if (screen) screen.scrollTop = 0;
 }
 
-// --- Statistiche: posto dedicato sotto l'header Mister (header
-// intoccato) con medaglione, titoli del profilo e albo d'oro. ---
+// --- Statistiche (99): medaglione Mister del Mese SOLO se il
+// Mister del profilo (proprio o altrui) ha vinto almeno un mese.
+// Zero titoli: niente icona, niente stato vuoto, niente sezione.
+// Posizione in pagina: sotto Bacheca Podi e prima dell'Album
+// Missioni (header Mister intoccato). In Statistiche NON si
+// mostrano risultati/albo di tutti i mesi: i mesi passati restano
+// nella classifica Mister del Mese in Classifiche. ---
+const ABBREVIAZIONI_MESI_1DI5 = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu",
+    "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+
+// Mese/anno di un titolo vinto, da chiave "AAAA-MM" o, in mancanza,
+// dal nome lungo gia' calcolato ("aprile 2027"). null se illeggibile.
+function meseAnnoTitoloMisterDelMese(voce) {
+    if (!voce) return null;
+    const chiave = String(voce.chiave || "");
+    let parti = chiave.match(/^(\d{4})-(\d{1,2})$/);
+    if (parti) {
+        const mese = Number(parti[2]);
+        if (mese >= 1 && mese <= 12) return { anno: Number(parti[1]), mese };
+    }
+    const testo = String(voce.mese || "").trim().toLowerCase();
+    const idx = NOMI_MESI_1DI5.findIndex(nome => testo.startsWith(nome));
+    if (idx < 0) return null;
+    parti = testo.match(/(\d{4})/);
+    return { anno: parti ? Number(parti[1]) : null, mese: idx + 1 };
+}
+
+// Riferimento breve ai titoli vinti: numero volte e mesi abbreviati
+// in ordine cronologico, es. "1 · Gen", "2 · Apr / Lug". L'anno
+// compare solo se i titoli sono di anni diversi (ambiguo senza),
+// es. "2 · Dic 2026 / Gen 2027".
+function riferimentoTitoliMisterDelMese(titoli) {
+    const voci = (titoli || []).map(meseAnnoTitoloMisterDelMese).filter(Boolean);
+    voci.sort((a, b) => ((a.anno || 0) - (b.anno || 0)) || (a.mese - b.mese));
+    const anni = [...new Set(voci.map(v => v.anno).filter(Boolean))];
+    const mostraAnno = anni.length > 1;
+    const mesi = voci.map(v => ABBREVIAZIONI_MESI_1DI5[v.mese - 1] +
+        (mostraAnno && v.anno ? " " + v.anno : ""));
+    return (titoli || []).length + " · " + mesi.join(" / ");
+}
+
 function renderizzaMisterDelMeseProfilo(uData) {
     const sezione = document.getElementById("profilo-mister-mese-section");
     if (!sezione || !uData) return;
-    const stato = statoMisterDelMese(uData);
-    const titoli = stato.titoli || [];
-    const albo = stato.albo || [];
-    const chiaveCorrente = chiaveMeseDaData(new Date());
-    const meseCorrenteInCorso = giornateDelMese(chiaveCorrente).length > 0 &&
-        !meseConcluso(chiaveCorrente);
-    const snapshot = snapshotConUtenteAggiornato(
-        (uData && Array.isArray(uData.utentiSnapshotMese)) ? uData.utentiSnapshotMese : allUsersSnapshotCache,
-        uData);
-    const leaderCorrente = meseCorrenteInCorso
-        ? (calcolaClassificaMisterMese(snapshot, chiaveCorrente)[0] || null) : null;
-
-    let html = '<div class="mister-mese-profilo-head">' +
-        '<span class="mister-mese-medal' + (titoli.length ? " vinto" : "") + '">' +
+    const titoli = statoMisterDelMese(uData).titoli || [];
+    if (!titoli.length) {
+        sezione.innerHTML = "";
+        sezione.style.display = "none";
+        return;
+    }
+    sezione.innerHTML = '<div class="mister-mese-profilo-head">' +
+        '<span class="mister-mese-medal vinto">' +
             '<i class="fa-solid fa-calendar-check"></i>' +
             '<span class="mister-mese-medal-crown"><i class="fa-solid fa-crown"></i></span>' +
             '<span class="mister-mese-medal-count">' + titoli.length + "</span>" +
         "</span>" +
         '<span class="mister-mese-profilo-testo">' +
             "<strong>Mister del Mese</strong>" +
-            "<span>" + (titoli.length === 0
-                ? "Nessun titolo ancora: il medaglione aspetta il suo primo mese."
-                : titoli.length === 1
-                    ? "1 titolo vinto"
-                    : titoli.length + " titoli vinti") + "</span>" +
+            '<span class="mister-mese-profilo-riepilogo">' +
+                escapeHtmlStanze(riferimentoTitoliMisterDelMese(titoli)) + "</span>" +
         "</span></div>";
-
-    if (titoli.length) {
-        html += '<div class="mister-mese-titoli">' + titoli.map(voce =>
-            '<span class="mister-mese-titolo-chip"><i class="fa-solid fa-crown"></i> ' +
-            escapeHtmlStanze(voce.mese) + " · " + formattaPuntiMese(voce.vincitore.punti) + " pt · " +
-            voce.vincitore.numeroSquadre + (voce.vincitore.numeroSquadre === 1 ? " squadra" : " squadre") +
-            "</span>"
-        ).join("") + "</div>";
-    }
-
-    html += '<h4 class="mister-mese-albo-title"><i class="fa-solid fa-trophy"></i> Albo d\'oro Mister del Mese</h4>';
-    if (!albo.length && !meseCorrenteInCorso) {
-        html += '<div class="mese-empty">Nessun mese concluso per ora: il primo titolo è tutto da giocare.</div>';
-    } else {
-        html += '<div class="mister-mese-albo">' + albo.map(voce =>
-            '<div class="mister-mese-albo-row">' +
-                '<span class="mister-mese-albo-mese">' + escapeHtmlStanze(voce.mese) +
-                    '<span>' + voce.vincitore.numeroSquadre +
-                    (voce.vincitore.numeroSquadre === 1 ? " squadra" : " squadre") + "</span></span>" +
-                '<button type="button" class="mister-mese-albo-nome" onclick="apriProfiloUtente(\'' +
-                    escapeHtmlStanze(voce.vincitore.userId) + '\')">' +
-                    '<i class="fa-solid fa-crown"></i> ' + escapeHtmlStanze(voce.vincitore.username) + "</button>" +
-                '<span class="mister-mese-albo-pts">' + formattaPuntiMese(voce.vincitore.punti) + " pt</span>" +
-            "</div>"
-        ).join("");
-        if (meseCorrenteInCorso) {
-            html += '<div class="mister-mese-albo-row in-corso">' +
-                '<span class="mister-mese-albo-mese">' + escapeHtmlStanze(nomeMeseLungo(chiaveCorrente, true)) +
-                    "<span>in corso</span></span>" +
-                '<span class="mister-mese-albo-nome statico">' +
-                    (leaderCorrente
-                        ? "In testa: " + escapeHtmlStanze(leaderCorrente.username)
-                        : "Nessun punto definitivo ancora") + "</span>" +
-                '<span class="mister-mese-albo-pts">' +
-                    (leaderCorrente ? formattaPuntiMese(leaderCorrente.punti) + " pt" : "—") + "</span>" +
-            "</div>";
-        }
-        html += "</div>";
-    }
-    sezione.innerHTML = html;
     sezione.style.display = "";
 }
 
 // --- Modale annuncio: in coda dopo voti (e invito stanza), mai
 // sopra draft/invito; una volta per account per mese, segnata
 // vista appena compare, su localStorage + Firestore come i voti. ---
-function verificaModaleMisterDelMese() {
+function verificaModaleMisterDelMese(opzioni) {
     if (!currentUser) return;
     if (!Array.isArray(allUsersSnapshotCache) || !allUsersSnapshotCache.length) return;
-    const annuncio = annuncioMisterDelMeseDaMostrare(allUsersSnapshotCache, currentUser.uid);
-    if (!annuncio) return;
+    const valutazione = valutaAnnuncioMisterDelMese(
+        allUsersSnapshotCache, currentUser.uid, opzioni);
+    if (valutazione.meseDaSegnareVistoSilenziosamente) {
+        // Iscritto dopo quel mese (o nessuna evidenza di esistenza
+        // allora): niente annuncio storico, mese segnato visto in
+        // silenzio su localStorage + Firestore.
+        segnaAnnuncioMisterDelMeseComeVisto(
+            currentUser.uid, valutazione.meseDaSegnareVistoSilenziosamente);
+        return;
+    }
+    if (!valutazione.annuncio) return;
+    const annuncio = valutazione.annuncio;
     accodaModale("mister-mese", () => mostraModaleMisterDelMese(annuncio));
 }
 
@@ -1252,25 +1359,32 @@ function mostraModaleMisterDelMese(annuncio) {
     segnaModaleMisterDelMeseComeVista();
 }
 
-function segnaModaleMisterDelMeseComeVista() {
-    if (!modaleMisterMeseChiaveCorrente || !modaleMisterMeseUidCorrente) return;
+function segnaAnnuncioMisterDelMeseComeVisto(uid, chiaveMese) {
+    if (!uid || !chiaveMese) return;
+    // Mai retrocedere: un mese gia' segnato visto piu' avanti
+    // (altro dispositivo/contesto) resta quello.
+    if (meseAnnuncioGiaVisto(uid) >= chiaveMese) return;
     try {
-        localStorage.setItem(chiaveAnnuncioMisterMeseVisto(modaleMisterMeseUidCorrente),
-            modaleMisterMeseChiaveCorrente);
+        localStorage.setItem(chiaveAnnuncioMisterMeseVisto(uid), chiaveMese);
     } catch (e) {}
     if (typeof db !== "undefined") {
-        db.collection("utenti").doc(modaleMisterMeseUidCorrente)
-            .update({ misterDelMeseAnnuncioVistoMese: modaleMisterMeseChiaveCorrente })
+        db.collection("utenti").doc(uid)
+            .update({ misterDelMeseAnnuncioVistoMese: chiaveMese })
             .catch(() => {});
     }
     if (Array.isArray(allUsersSnapshotCache)) {
-        const mioDoc = allUsersSnapshotCache.find(u => u.userId === modaleMisterMeseUidCorrente);
-        if (mioDoc) mioDoc.misterDelMeseAnnuncioVistoMese = modaleMisterMeseChiaveCorrente;
+        const mioDoc = allUsersSnapshotCache.find(u => u.userId === uid);
+        if (mioDoc) mioDoc.misterDelMeseAnnuncioVistoMese = chiaveMese;
     }
     if (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
-        ultimiDatiUtenteMissioni.uid === modaleMisterMeseUidCorrente) {
-        ultimiDatiUtenteMissioni.misterDelMeseAnnuncioVistoMese = modaleMisterMeseChiaveCorrente;
+        ultimiDatiUtenteMissioni.uid === uid) {
+        ultimiDatiUtenteMissioni.misterDelMeseAnnuncioVistoMese = chiaveMese;
     }
+}
+
+function segnaModaleMisterDelMeseComeVista() {
+    segnaAnnuncioMisterDelMeseComeVisto(
+        modaleMisterMeseUidCorrente, modaleMisterMeseChiaveCorrente);
 }
 
 function chiudiModaleMisterDelMese() {
@@ -1950,6 +2064,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
                 photoURL: uData.photoURL || null,
                 modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
                 misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
+                creatoIl: uData.creatoIl || null,
                 squadre: squadreArr
             });
             squadreArr.forEach(sq => {
@@ -2786,6 +2901,7 @@ async function apriSchermataClassifica(giornata) {
                 photoURL: uData.photoURL || null,
                 modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
                 misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
+                creatoIl: uData.creatoIl || null,
                 squadre: squadreArr
             });
 
@@ -3636,6 +3752,7 @@ async function ottieniPodiStats(uid) {
             photoURL: uData.photoURL || null,
             modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
             misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
+            creatoIl: uData.creatoIl || null,
             squadre: uData.squadre || []
         });
     });
@@ -6176,6 +6293,7 @@ async function assicuraSnapshotUtentiStanze() {
             photoURL: uData.photoURL || null,
             modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
             misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
+            creatoIl: uData.creatoIl || null,
             squadre: uData.squadre || []
         });
     });
