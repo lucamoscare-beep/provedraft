@@ -4457,7 +4457,23 @@ async function verificaECalcolaVotiAutomaticamente() {
         let docsDaControllare = [];
         try {
             const snapshot = await db.collection("utenti").get();
-            docsDaControllare = snapshot.docs;
+            // [94] Nuove regole Firestore: un non-admin puo' scrivere
+            // solo il proprio documento utenti, un admin tutti.
+            // Ruolo letto anche dal proprio documento nello snapshot,
+            // cosi' vale anche se controllaRuoloAdmin non e' ancora
+            // girato (chiamata da DOMContentLoaded); UID storico
+            // admin come nelle regole Firestore/giornate.
+            const mioDoc = snapshot.docs.find(d => d.id === auth.currentUser.uid);
+            const mioData = mioDoc ? (mioDoc.data() || {}) : {};
+            const sonoAdmin = isCurrentUserAdmin
+                || (auth.currentUser.uid === "3itvOoqniHVo4pguonYTKLgQjRo1" || auth.currentUser.uid === "Vnw8hhtwOpSRAJAsqIY4y4KANVX2")
+                || mioData.role === "admin"
+                || mioData.ruolo === "admin"
+                || mioData.admin === true
+                || mioData.isAdmin === true;
+            docsDaControllare = sonoAdmin
+                ? snapshot.docs
+                : snapshot.docs.filter(d => d.id === auth.currentUser.uid);
         } catch (permErr) {
             console.warn("[Voti Auto] Lettura globale utenti bloccata, provo utente corrente:", permErr.message);
             const ownDoc = await db.collection("utenti").doc(auth.currentUser.uid).get();
@@ -4467,85 +4483,91 @@ async function verificaECalcolaVotiAutomaticamente() {
         let haAggiornatoQualcosa = false;
 
         for (const docUser of docsDaControllare) {
-            const uData = docUser.data() || {};
-            const squadreArr = Array.isArray(uData.squadre) ? [...uData.squadre] : [];
-            let modificato = false;
+            // [94] Try/catch per documento: un rifiuto Firestore
+            // o un documento malformato non blocca gli altri.
+            try {
+                const uData = docUser.data() || {};
+                const squadreArr = Array.isArray(uData.squadre) ? [...uData.squadre] : [];
+                let modificato = false;
 
-            squadreArr.forEach(sq => {
-                const giornataSquadra = sq.giornata !== undefined ? Number(sq.giornata) : 8;
-                const senzaPunteggio = sq.punteggioTotale === undefined || sq.punteggioTotale === null;
+                squadreArr.forEach(sq => {
+                    const giornataSquadra = sq.giornata !== undefined ? Number(sq.giornata) : 8;
+                    const senzaPunteggio = sq.punteggioTotale === undefined || sq.punteggioTotale === null;
 
-                if (giornataSquadra === ultimaGiornataVoti && senzaPunteggio) {
-                    const votiObj = {};
-                    let totaleSquadra = 0;
-                    const riserveGiaSubentrate = new Set();
+                    if (giornataSquadra === ultimaGiornataVoti && senzaPunteggio) {
+                        const votiObj = {};
+                        let totaleSquadra = 0;
+                        const riserveGiaSubentrate = new Set();
 
-                    const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
-                    const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
+                        const tutteLeRiserve = Object.values(sq.riserveSelezionate || {}).flat().filter(Boolean);
+                        const tuttiGiocatori = [...(sq.schierati || []), ...tutteLeRiserve].filter(p => p && p.nome);
 
-                    tuttiGiocatori.forEach(p => {
-                        const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
-                        if (matchRow) {
-                            const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
-                            const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
-                            if (rawVotoPuro > 0) {
-                                votiObj[p.nome] = {
-                                    voto: rawVotoPuro,
-                                    fantavoto: rawFanta,
-                                    sv: false,
-                                    gf: parseColumnVal(matchRow, ["gf", "GF"]),
-                                    gs: parseColumnVal(matchRow, ["gs", "GS"]),
-                                    ass: parseColumnVal(matchRow, ["ass", "Ass"]),
-                                    au: parseColumnVal(matchRow, ["au", "Aut", "aut"]),
-                                    esp: parseColumnVal(matchRow, ["esp", "Esp"]),
-                                    amm: parseColumnVal(matchRow, ["amm", "Amm"]),
-                                    rp: parseColumnVal(matchRow, ["rp", "RigP", "Rp"]),
-                                    rs: parseColumnVal(matchRow, ["rs", "RigS", "Rs"]),
-                                    rf: parseColumnVal(matchRow, ["rf"])
-                                };
-                                return;
-                            }
-                        }
-
-                        votiObj[p.nome] = {
-                            voto: 0, fantavoto: 0, sv: true,
-                            gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
-                        };
-                    });
-
-                    (sq.schierati || []).forEach(tit => {
-                        const vInfo = votiObj[tit.nome];
-                        let eff = vInfo;
-                        const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
-
-                        if (isSenzaVoto) {
-                            const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
-                            let riservaValida = null;
-
-                            for (const ris of riserveRuolo) {
-                                if (!riserveGiaSubentrate.has(ris.nome)) {
-                                    const risInfo = votiObj[ris.nome];
-                                    if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
-                                        riservaValida = { obj: ris, info: risInfo };
-                                        riserveGiaSubentrate.add(ris.nome);
-                                        break;
-                                    }
+                        tuttiGiocatori.forEach(p => {
+                            const matchRow = trovaRigaVotoGiocatore(p.nome, rows);
+                            if (matchRow) {
+                                const rawVotoPuro = parseColumnVal(matchRow, ["voto", "Voto", "VOTO"]);
+                                const rawFanta = parseColumnVal(matchRow, ["fantavoto", "Fantavoto", "FANTAVOTO"]);
+                                if (rawVotoPuro > 0) {
+                                    votiObj[p.nome] = {
+                                        voto: rawVotoPuro,
+                                        fantavoto: rawFanta,
+                                        sv: false,
+                                        gf: parseColumnVal(matchRow, ["gf", "GF"]),
+                                        gs: parseColumnVal(matchRow, ["gs", "GS"]),
+                                        ass: parseColumnVal(matchRow, ["ass", "Ass"]),
+                                        au: parseColumnVal(matchRow, ["au", "Aut", "aut"]),
+                                        esp: parseColumnVal(matchRow, ["esp", "Esp"]),
+                                        amm: parseColumnVal(matchRow, ["amm", "Amm"]),
+                                        rp: parseColumnVal(matchRow, ["rp", "RigP", "Rp"]),
+                                        rs: parseColumnVal(matchRow, ["rs", "RigS", "Rs"]),
+                                        rf: parseColumnVal(matchRow, ["rf"])
+                                    };
+                                    return;
                                 }
                             }
-                            eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
-                        }
-                        totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
-                    });
 
-                    sq.votiGiornata = votiObj;
-                    sq.punteggioTotale = totaleSquadra;
-                    modificato = true;
+                            votiObj[p.nome] = {
+                                voto: 0, fantavoto: 0, sv: true,
+                                gf: 0, gs: 0, ass: 0, au: 0, esp: 0, amm: 0, rp: 0, rs: 0, rf: 0
+                            };
+                        });
+
+                        (sq.schierati || []).forEach(tit => {
+                            const vInfo = votiObj[tit.nome];
+                            let eff = vInfo;
+                            const isSenzaVoto = !vInfo || vInfo.sv === true || !vInfo.voto || vInfo.voto === 0;
+
+                            if (isSenzaVoto) {
+                                const riserveRuolo = (sq.riserveSelezionate || {})[tit.ruolo] || [];
+                                let riservaValida = null;
+
+                                for (const ris of riserveRuolo) {
+                                    if (!riserveGiaSubentrate.has(ris.nome)) {
+                                        const risInfo = votiObj[ris.nome];
+                                        if (risInfo && risInfo.sv !== true && risInfo.voto > 0) {
+                                            riservaValida = { obj: ris, info: risInfo };
+                                            riserveGiaSubentrate.add(ris.nome);
+                                            break;
+                                        }
+                                    }
+                                }
+                                eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
+                            }
+                            totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
+                        });
+
+                        sq.votiGiornata = votiObj;
+                        sq.punteggioTotale = totaleSquadra;
+                        modificato = true;
+                    }
+                });
+
+                if (modificato) {
+                    await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
+                    haAggiornatoQualcosa = true;
                 }
-            });
-
-            if (modificato) {
-                await db.collection("utenti").doc(docUser.id).update({ squadre: squadreArr });
-                haAggiornatoQualcosa = true;
+            } catch (docErr) {
+                console.warn("[Voti Auto] Documento saltato (" + docUser.id + "):", docErr && docErr.message ? docErr.message : docErr);
             }
         }
 
