@@ -2187,6 +2187,9 @@ auth.onAuthStateChanged(async (user) => {
         if (modal) modal.style.display = 'flex';
         if (globalHeader) globalHeader.style.display = 'none';
         if (globalFooter) globalFooter.style.display = 'none';
+        // [106] Arrivo da link invito senza sessione su questo
+        // dominio/browser: avvisa che l'invito aspetta dopo l'accesso.
+        if (typeof mostraAvvisoInvitoInAttesa === "function") mostraAvvisoInvitoInAttesa();
     }
 });
 
@@ -7055,6 +7058,30 @@ function linkInvitoStanza(codice) {
 
 let invitoStanzaInGestione = false;
 let invitoStanzaCorrente = null;
+
+// [106] Se l'utente arriva da un link invito ma su questo
+// dominio/browser non ha una sessione attiva (es. app installata
+// dal vecchio indirizzo, link aperto in Safari: storage separati),
+// la schermata di accesso spiega che l'invito e' in attesa e
+// comparira' subito dopo il login, invece di sembrare perso.
+function mostraAvvisoInvitoInAttesa() {
+    let codice = null;
+    try { codice = sessionStorage.getItem("1di5_stanza_invito"); } catch (e) {}
+    const tabs = document.getElementById("auth-tabs-header");
+    let avviso = document.getElementById("auth-invito-avviso");
+    if (!codice) { if (avviso) avviso.remove(); return; }
+    if (!tabs) return;
+    if (!avviso) {
+        avviso = document.createElement("div");
+        avviso.id = "auth-invito-avviso";
+        avviso.style.cssText = "margin:0 0 14px;padding:12px 14px;border-radius:12px;" +
+            "background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.55);" +
+            "color:#dbeafe;font-size:14px;line-height:1.45;text-align:center;";
+        tabs.parentNode.insertBefore(avviso, tabs);
+    }
+    avviso.innerHTML = "🎟️ Hai un <strong>invito a una stanza</strong> in attesa.<br>" +
+        "Accedi o registrati: subito dopo ti mostro l'invito e decidi tu se entrare.";
+}
 
 // Invito da link: NIENTE ingresso automatico. L'utente atterra in Home,
 // vede chi lo ha invitato e decide lui con la modale. Il codice viene
