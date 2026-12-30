@@ -232,7 +232,7 @@
             </div>
             <!-- [108] Contattaci anche prima del login (chi non riesce a entrare) -->
             <p style="text-align:center; margin:14px 0 0; font-size:13px; color:#94a3b8;">
-                Problemi o domande? <a href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" style="color:#7dd3fc; font-weight:700; text-decoration:none;"><i class="fa-solid fa-envelope"></i> Contattaci: info@1di5.it</a>
+                Problemi o domande? <a href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" onclick="apriContattaci(event)" style="color:#7dd3fc; font-weight:700; text-decoration:none;"><i class="fa-solid fa-envelope"></i> Contattaci: info@1di5.it</a>
             </p>
         </div>
     </div>
@@ -293,7 +293,7 @@
                 <i class="fa-solid fa-book-open"></i> Istruzioni
             </button>
             <!-- [108] Contattaci: apre la mail a info@1di5.it -->
-            <a class="scopri-di-piu-btn" style="text-decoration:none;" href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5">
+            <a class="scopri-di-piu-btn" style="text-decoration:none;" href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" onclick="apriContattaci(event)">
                 <i class="fa-solid fa-envelope"></i> Contattaci
             </a>
         </div>
@@ -779,11 +779,11 @@
     <!-- VISTA 2: CLASSIFICA MISTER -->
     <div id="classifica-mister-view" style="display: none;">
         <div class="mister-subfilter-bar" role="tablist" aria-label="Ambito classifica mister">
-            <button type="button" id="btn-mister-mode-generale" class="mister-subfilter-btn active" onclick="cambiaModalitaMister('generale')">
-                <i class="fa-solid fa-globe"></i> Generale (Stagione)
-            </button>
-            <button type="button" id="btn-mister-mode-giornata" class="mister-subfilter-btn" onclick="cambiaModalitaMister('giornata')">
+            <button type="button" id="btn-mister-mode-giornata" class="mister-subfilter-btn active" onclick="cambiaModalitaMister('giornata')">
                 <i class="fa-solid fa-calendar-day"></i> <span id="btn-mister-giornata-label">Giornata</span>
+            </button>
+            <button type="button" id="btn-mister-mode-generale" class="mister-subfilter-btn" onclick="cambiaModalitaMister('generale')">
+                <i class="fa-solid fa-globe"></i> Generale (Stagione)
             </button>
         </div>
 

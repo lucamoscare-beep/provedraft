@@ -253,7 +253,7 @@ let classificaDataCache = {
 };
 
 let classificaActiveView = "squadre"; // "squadre" | "mister"
-let misterRankingMode = "generale";   // "generale" | "giornata"
+let misterRankingMode = "giornata";   // [112] prima Giornata, poi Generale
 let misterCurrentPage = 1;
 let allUsersSnapshotCache = [];
 let allUsersSnapshotCacheAt = 0; // quando la cache utenti e' stata scaricata
@@ -2039,6 +2039,28 @@ function switchAuthTab(tab) {
     } else if (tab === 'forgot') {
         forgotForm.style.display = 'block';
         tabsHeader.style.display = 'none';
+    }
+}
+
+// [110] Contattaci: il semplice mailto su alcuni telefoni (specie
+// app installata senza app mail predefinita) non fa nulla in
+// silenzio. Mostra sempre una modale con scelta: aprire la mail
+// oppure copiare l'indirizzo.
+async function apriContattaci(event) {
+    if (event) event.preventDefault();
+    const apri = await mostraConferma("Contattaci",
+        "Scrivici a <strong>info@1di5.it</strong> per problemi, domande o suggerimenti.<br><br>" +
+        "Se sul telefono non si apre nessuna app di posta, copia l'indirizzo e incollalo nella tua mail.",
+        "info", "Apri la mail", "Copia indirizzo");
+    if (apri) {
+        window.location.href = "mailto:info@1di5.it?subject=Contatto%20da%20app%201di5";
+    } else {
+        let ok = false;
+        try { ok = await copiaTestoStanze("info@1di5.it"); } catch (e) {}
+        mostraNotifica(ok ? "Indirizzo copiato" : "Il nostro indirizzo",
+            ok ? "<strong>info@1di5.it</strong> copiato: incollalo nella tua app di posta."
+               : "Scrivici a <strong>info@1di5.it</strong>.",
+            ok ? "success" : "info");
     }
 }
 
@@ -7955,8 +7977,10 @@ function mostraTappaTour() {
     } else {
         posiziona();
     }
-    // Riallinea a scroll/layout assestati (Android in particolare).
-    setTimeout(posiziona, 380);
+    // Riallinea a scroll/layout assestati (Android in particolare:
+    // dati classifiche/font possono spostare l'elemento dopo il
+    // primo posizionamento, tagliando l'inquadratura).
+    [380, 900, 1600].forEach(ms => setTimeout(posiziona, ms));
 }
 
 function tourAvanti() {
@@ -7988,6 +8012,18 @@ function chiudiTourGuidato() {
 window.addEventListener("resize", () => {
     if (tourAttivo) mostraTappaTour();
 });
+// [110] Se la pagina scorre o il layout si sposta durante una
+// tappa, spotlight e fumetto seguono l'elemento evidenziato.
+let tourScrollRaf = null;
+window.addEventListener("scroll", () => {
+    if (!tourAttivo || tourScrollRaf) return;
+    tourScrollRaf = requestAnimationFrame(() => {
+        tourScrollRaf = null;
+        if (!tourAttivo) return;
+        const tappa = TAPPE_TOUR[tappaTourCorrente];
+        if (tappa) posizionaTourSuElemento(elementoTappaTour(tappa));
+    });
+}, { passive: true });
 
 
 
