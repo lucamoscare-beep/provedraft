@@ -5869,3 +5869,30 @@ h1, h2, h3, h4 {
         animation: none;
     }
 }
+
+/* =========================================================
+   [103] ONBOARDING NUOVO UTENTE + TOUR 12 PASSI
+   Modali benvenuto/proposta tour nella famiglia grafica delle
+   altre modali di apertura, accento blu elettrico 1di5.
+   Fumetto tour: mai piu' alto dello schermo mobile, scorre
+   dentro se serve, cosi' non copre l'elemento evidenziato.
+   ========================================================= */
+.onboarding-modal-card {
+    border-color: rgba(56, 189, 248, 0.8) !important;
+    background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.38), transparent 62%),
+        linear-gradient(160deg, #0b2a4a, #0f172a 78%) !important;
+    box-shadow: 0 24px 60px rgba(2, 132, 199, 0.45) !important;
+}
+.onboarding-modal-card .new-mission-modal-icon {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    border-color: rgba(186, 230, 253, 0.7);
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45);
+}
+.onboarding-modal-card .new-mission-modal-go {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+}
+#tour-bubble {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+}

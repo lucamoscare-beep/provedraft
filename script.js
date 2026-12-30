@@ -652,6 +652,16 @@ let tipoModaleInCorso = null;
 // ("Vai alla classifica"): la modale successiva aspetta il ritorno in homepage.
 let codaModaliInPausa = false;
 let sospendiModaliPerDraft = false;
+// [103] Onboarding nuovo utente + tour: stato della sequenza
+// (benvenuto -> installazione -> proposta tour), per account.
+let onboardingUidCorrente = null;
+let onboardingPassoCorrente = null; // "benvenuto" | "installa" | "tour"
+let onboardingAccodato = false; // sequenza in coda o in corso
+let onboardingCompletatoSessione = false;
+let onboardingInstallaInAttesaPrompt = false;
+let tourAttivo = false;
+let tourInAvvio = false;
+let tappaTourCorrente = 0;
 
 function accodaModale(tipo, mostraFn) {
     if (tipo === tipoModaleInCorso) return;
@@ -1020,6 +1030,10 @@ function snapshotConUtenteAggiornato(snapshot, uData) {
         username: getRealUsername(uData, (currentUser && uid === currentUser.uid) ? currentUser : null),
         photoURL: uData.photoURL || (idx >= 0 ? base[idx].photoURL : null),
         creatoIl: uData.creatoIl || (idx >= 0 ? base[idx].creatoIl : null) || null,
+        onboardingVisto: uData.onboardingVisto === true ||
+            (idx >= 0 && base[idx].onboardingVisto === true),
+        tourVisto: uData.tourVisto === true ||
+            (idx >= 0 && base[idx].tourVisto === true),
         squadre: uData.squadre
     };
     if (idx >= 0) base[idx] = Object.assign({}, base[idx], voce);
@@ -2100,6 +2114,9 @@ async function handleRegister(e) {
                 privacyAcceptedAt: new Date(),
                 squadre: [],
                 draftTentati: 0,
+                // [103] Nuovo account: onboarding e tour da vedere.
+                onboardingVisto: false,
+                tourVisto: false,
                 creatoIl: new Date()
             }, { merge: true });
         } catch (fsErr) {
@@ -2113,7 +2130,8 @@ async function handleRegister(e) {
         if (globalHeader) globalHeader.style.display = 'flex';
         if (globalFooter) { globalFooter.style.display = 'block'; refreshFooterMarquees(); }
 
-        mostraNotifica("Registrazione Completata", `Registrazione completata! Benvenuto, <strong>${username}</strong>.`, "success");
+        // [103] Niente modale doppia: il benvenuto lo fa la
+        // sequenza onboarding (benvenuto -> installazione -> tour).
     } catch (err) {
         mostraNotifica("Errore Registrazione", err.message, "error");
     }
@@ -2229,6 +2247,8 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
                 modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
                 misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
                 creatoIl: uData.creatoIl || null,
+                onboardingVisto: uData.onboardingVisto === true,
+                tourVisto: uData.tourVisto === true,
                 squadre: squadreArr
             });
             squadreArr.forEach(sq => {
@@ -2400,8 +2420,11 @@ function renderWelcomeScreen() {
     aggiornaBoxStanzeHome();
     // Dopo un invito stanza accettato le altre modali aspettano il
     // prossimo ritorno in Home: niente sopra il campo nome squadra.
-    codaModaliInPausa = sospendiModaliPerDraft;
+    codaModaliInPausa = sospendiModaliPerDraft || tourAttivo;
     sospendiModaliPerDraft = false;
+    // [103] Nuovo utente: la sequenza benvenuto -> installazione ->
+    // proposta tour entra in coda per prima (una alla volta).
+    if (typeof verificaOnboardingNuovoUtente === "function") verificaOnboardingNuovoUtente();
     verificaModaleVoti();
     aggiornaBannerMisterDelMeseHome();
     verificaModaleMisterDelMese();
@@ -3000,9 +3023,14 @@ function vaiAPaginaMister(page) {
     }
 }
 
-async function apriSchermataClassifica(giornata) {
-    impostaPallinoNav("nav-footer-classifica", false);
-    if (isVotiOkAvailable) segnaVotiGiornataVisti(getUltimaGiornataConVoti());
+async function apriSchermataClassifica(giornata, opzioni) {
+    // [103] Dal tour guidato: guardare la pagina non segna i voti
+    // come visti e non spegne il pallino (niente effetti collaterali).
+    const dalTour = !!(opzioni && opzioni.dalTour);
+    if (!dalTour) {
+        impostaPallinoNav("nav-footer-classifica", false);
+        if (isVotiOkAvailable) segnaVotiGiornataVisti(getUltimaGiornataConVoti());
+    }
     if (giornata === undefined || giornata === null) {
         giornata = getUltimaGiornataConVoti();
     }
@@ -3066,6 +3094,8 @@ async function apriSchermataClassifica(giornata) {
                 modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
                 misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
                 creatoIl: uData.creatoIl || null,
+                onboardingVisto: uData.onboardingVisto === true,
+                tourVisto: uData.tourVisto === true,
                 squadre: squadreArr
             });
 
@@ -3930,6 +3960,8 @@ async function ottieniPodiStats(uid) {
             modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
             misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
             creatoIl: uData.creatoIl || null,
+            onboardingVisto: uData.onboardingVisto === true,
+            tourVisto: uData.tourVisto === true,
             squadre: uData.squadre || []
         });
     });
@@ -4381,13 +4413,15 @@ function tornaAllaHome() {
     if (welcomeEl) welcomeEl.scrollTop = 0;
 }
 
-function avviaTestDraft() {
+function avviaTestDraft(opzioni) {
     if (customPlayersList.length < 24) {
         mostraNotifica("Lista Giocatori Non Pronta", "Caricamento giocatori in corso o file <strong>giocatori.xlsx</strong> non valido.", "warning");
         return;
     }
 
-    incrementaDraftTentatiCloud();
+    // [103] Dal tour: Allenati dimostrativo, non conta come draft
+    // tentato (e non consuma gettoni ne' salva squadre).
+    if (!(opzioni && opzioni.dalTour)) incrementaDraftTentatiCloud();
     isTestMode = true;
     tempNomeSquadra = "Allenamento Libero";
 
@@ -6490,6 +6524,8 @@ async function assicuraSnapshotUtentiStanze() {
             modaleVotiVistaGiornata: uData.modaleVotiVistaGiornata || 0,
             misterDelMeseAnnuncioVistoMese: uData.misterDelMeseAnnuncioVistoMese || "",
             creatoIl: uData.creatoIl || null,
+            onboardingVisto: uData.onboardingVisto === true,
+            tourVisto: uData.tourVisto === true,
             squadre: uData.squadre || []
         });
     });
@@ -7034,7 +7070,7 @@ async function gestisciInvitoStanzaPendente() {
             mostraNotifica("Invito non valido",
                 "Nessuna stanza con codice <strong>" + escapeHtmlStanze(codice) +
                 "</strong>. Chiedi a chi ti ha invitato di rimandarti il link.", "error");
-            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+            if (typeof verificaOnboardingEInstalla === "function") verificaOnboardingEInstalla();
             return;
         }
         const doc = snap.docs[0];
@@ -7044,14 +7080,14 @@ async function gestisciInvitoStanzaPendente() {
             mostraNotifica("Sei già dentro",
                 "Fai già parte della stanza <strong>" + escapeHtmlStanze(stanza.nome) +
                 "</strong>: la trovi in Stanze e nel box in fondo alla Home.", "success");
-            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+            if (typeof verificaOnboardingEInstalla === "function") verificaOnboardingEInstalla();
             return; // resta in Home
         }
         if (stanzaAlCompleto(stanza)) {
             mostraNotifica("Stanza al completo",
                 "La stanza <strong>" + escapeHtmlStanze(stanza.nome) + "</strong> ha già raggiunto il numero massimo di partecipanti (" +
                 testoPartecipantiStanza(stanza) + ") e non accetta nuovi ingressi.", "warning");
-            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+            if (typeof verificaOnboardingEInstalla === "function") verificaOnboardingEInstalla();
             return;
         }
         invitoStanzaCorrente = stanza;
@@ -7096,6 +7132,13 @@ async function accettaInvitoStanza() {
     // Niente modale installazione in mezzo al percorso invito -> draft:
     // se era in coda, salta questa apertura, tornera' alla prossima.
     codaModali = codaModali.filter(m => m.tipo !== "installa-app");
+    // [103] Anche la sequenza onboarding in coda salta il draft:
+    // riparte dal passo corrente al prossimo ritorno in Home,
+    // mai sopra il draft dell'invito.
+    codaModali = codaModali.filter(m =>
+        m.tipo !== "onboarding-benvenuto" && m.tipo !== "onboarding-tour");
+    onboardingAccodato = false;
+    try { sessionStorage.removeItem("1di5_tour_rimandato_invito"); } catch (e) {}
     // Anche le altre modali in coda (nuova missione, completata)
     // aspettano: si va dritti al Draft.
     sospendiModaliPerDraft = true;
@@ -7109,7 +7152,7 @@ async function accettaInvitoStanza() {
             sospendiModaliPerDraft = false;
             codaModaliInPausa = false;
             processaCodaModali();
-            if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+            if (typeof verificaOnboardingEInstalla === "function") verificaOnboardingEInstalla();
         }
     }
 }
@@ -7118,8 +7161,10 @@ function rifiutaInvitoStanza() {
     invitoStanzaCorrente = null;
     chiudiModaleInvitoStanza();
     rilasciaCodaModali(); // resta in Home, non entra
-    // Deciso sull'invito: ora puo' arrivare la modale installazione.
-    if (typeof verificaModaleInstallaApp === "function") verificaModaleInstallaApp();
+    // Deciso sull'invito: ora puo' arrivare la sequenza onboarding
+    // (benvenuto -> installazione -> tour) o la sola installazione.
+    try { sessionStorage.removeItem("1di5_tour_rimandato_invito"); } catch (e) {}
+    if (typeof verificaOnboardingEInstalla === "function") verificaOnboardingEInstalla();
 }
 
 
@@ -7404,110 +7449,440 @@ async function apriStanzaDaHome(stanzaId) {
 }
 
 
-// TOUR GUIDATO PRIMA APERTURA
-const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto";
-const TAPPE_TOUR = [
-    { sel: "#new-team-creation-area", titolo: "Qui inizia tutto", testo: "Scrivi il nome della squadra e tocca INIZIA DRAFT. Hai 3 gettoni, quindi puoi schierare 3 squadre per ogni giornata." },
-    { sel: "#players", azione: "allenati", titolo: "Scegli 1 carta su 5", testo: "A ogni scelta ti vengono proposte 5 carte: tocca il giocatore che vuoi. Nome, squadra, ruolo, prossima partita e costo in crediti sono sulla carta." },
-    { sel: ".skip-bar", titolo: "Le stelline skip", testo: "Se il lotto di 5 non ti convince, scartalo con una stellina: ne hai 3 per draft e ricevi 5 carte nuove." },
-    { sel: "#budget-card-row", titolo: "Budget e ruoli", testo: "Hai 800 crediti per 24 giocatori: 3 portieri, 7 difensori, 8 centrocampisti, 6 attaccanti. I box colorati ti aiutano a capire quanti giocatori hai scelto e quanti ne mancano per quel ruolo." },
-    { sel: "#nav-footer-missioni", azione: "home", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
-    { sel: "#nav-footer-classifica", titolo: "Classifiche e voti", testo: "Qui vedi i voti di giornata, la tua posizione e chi sta vincendo." },
-    { sel: "#nav-footer-statistiche", titolo: "Le tue statistiche", testo: "Podio, punti, giocatore piu' scelto e le missioni che hai completato." },
-    { sel: "#nav-footer-stanze", titolo: "Stanze con gli amici", testo: "Crea una stanza, manda il codice ai tuoi amici e sfidali in una classifica tutta vostra. Il Regolamento lo trovi in alto in Home, vicino alle Istruzioni: da lì puoi anche rivedere questo tour." },
-    { sel: "#nav-footer-home", titolo: "Pronto a giocare?", testo: "Torna in Home e tocca INIZIA DRAFT. Buon draft, Mister!" }
-];
-let tappaTourCorrente = 0;
+// ============================================================
+// [103] ONBOARDING NUOVO UTENTE + TOUR GUIDATO RIVISTO
+// Problema: un nuovo utente registrato entrava senza nessuna
+// modale e senza tour. Cause: il tour era segnato visto con una
+// chiave localStorage globale (non per account: sullo stesso
+// browser un secondo account non lo vedeva mai) e partiva fuori
+// dalla coda modali, in concorrenza con installazione/missioni.
+// Ora, solo per i nuovi account, una sequenza in coda modali,
+// una alla volta: 1) benvenuto, 2) installazione app esistente
+// (snooze 2 giorni invariato; saltata se gia' installata, su
+// desktop o rimandata, senza bloccare la sequenza), 3) proposta
+// tour guidato (avvia/salta). Stato visto per account su
+// localStorage + Firestore (onboardingVisto / tourVisto).
+// Invito stanza: la sequenza non va mai sopra il draft, aspetta
+// la decisione sull'invito e il ritorno in Home.
+// ============================================================
+const STORAGE_KEY_TOUR_VISTO = "1di5_tour_visto"; // legacy globale
+const ONBOARDING_GIORNI_NUOVO_ACCOUNT = 30;
+const ONBOARDING_ORE_NUOVO_CON_SQUADRE = 48;
 
-let tourInAvvio = false;
-function avviaTourGuidato(forzato) {
-    if (tourInAvvio) return;
-    if (!forzato) {
-        try { if (localStorage.getItem(STORAGE_KEY_TOUR_VISTO)) return; } catch (e) {}
-        // Arrivo da invito stanza: niente tour in questa apertura,
-        // l'utente deve decidere sull'invito e fare il draft.
-        // Il tour partira' alla prossima apertura normale.
-        try { if (sessionStorage.getItem("1di5_tour_rimandato_invito")) return; } catch (e) {}
+function chiaveOnboardingVisto(uid) {
+    return "1di5_onboarding_visto_" + (uid || "anon");
+}
+function chiaveTourVisto(uid) {
+    return "1di5_tour_visto_" + (uid || "anon");
+}
+function datiUtenteOnboarding(uid) {
+    if (typeof ultimiDatiUtenteMissioni === "object" &&
+        ultimiDatiUtenteMissioni && ultimiDatiUtenteMissioni.uid === uid) {
+        return ultimiDatiUtenteMissioni;
     }
-    // Se una modale e' in corso o in coda, il tour aspetta: niente conflitti.
-    if (!forzato && (modaleInCorso || codaModali.length > 0)) {
-        setTimeout(() => avviaTourGuidato(false), 1200);
+    return {};
+}
+function flagVistoAccount(uid, campo, chiave) {
+    try { if (localStorage.getItem(chiave) === "1") return true; } catch (e) {}
+    if (datiUtenteOnboarding(uid)[campo] === true) return true;
+    if (Array.isArray(allUsersSnapshotCache)) {
+        const mioDoc = allUsersSnapshotCache.find(u => u.userId === uid);
+        if (mioDoc && mioDoc[campo] === true) return true;
+    }
+    return false;
+}
+function onboardingGiaVisto(uid) {
+    return flagVistoAccount(uid, "onboardingVisto", chiaveOnboardingVisto(uid));
+}
+function tourGiaVisto(uid) {
+    return flagVistoAccount(uid, "tourVisto", chiaveTourVisto(uid));
+}
+function segnaFlagVistoAccount(campo, chiave) {
+    if (!currentUser) return;
+    const uid = currentUser.uid;
+    try { localStorage.setItem(chiave, "1"); } catch (e) {}
+    const dati = datiUtenteOnboarding(uid);
+    if (dati && dati.uid === uid) dati[campo] = true;
+    if (Array.isArray(allUsersSnapshotCache)) {
+        const mioDoc = allUsersSnapshotCache.find(u => u.userId === uid);
+        if (mioDoc) mioDoc[campo] = true;
+    }
+    if (typeof db !== "undefined") {
+        const aggiornamento = {};
+        aggiornamento[campo] = true;
+        aggiornamento[campo + "Il"] = new Date();
+        db.collection("utenti").doc(uid).update(aggiornamento).catch(() => {});
+    }
+}
+function segnaOnboardingVisto() {
+    segnaFlagVistoAccount("onboardingVisto", chiaveOnboardingVisto(
+        currentUser ? currentUser.uid : null));
+}
+function segnaTourVisto() {
+    // Chiave per account + legacy globale (compatibilita'), Firestore.
+    try { localStorage.setItem(STORAGE_KEY_TOUR_VISTO, "1"); } catch (e) {}
+    segnaFlagVistoAccount("tourVisto", chiaveTourVisto(
+        currentUser ? currentUser.uid : null));
+}
+
+// Chi e' "nuovo"? Solo la prima volta per account, mai benvenuto
+// retroattivo in massa agli esistenti senza flag:
+// - flag onboarding visto: mai piu'.
+// - account creato da piu' di 30 giorni (creatoIl o creationTime
+//   auth): esistente, flag segnato in silenzio.
+// - squadre gia' presenti e account non freschissimo (oltre 48
+//   ore) o senza data di creazione: esistente (ha gia' giocato),
+//   flag in silenzio. Le 48 ore coprono chi si registra da un
+//   invito stanza, fa subito il draft e torna in Home: la
+//   sequenza gli arriva dopo, come le altre modali.
+// - altrimenti nuovo: account recente senza squadre (anche se
+//   rientra giorni dopo la registrazione), account freschissimo
+//   con squadre da invito, oppure nessuna data e nessuna squadra.
+function valutaOnboardingNuovoUtente(opzioni) {
+    const o = opzioni || {};
+    if (o.flagVisto) return { mostra: false, motivo: "gia-visto", segnaSilenzioso: false };
+    const adesso = o.adesso instanceof Date ? o.adesso : new Date();
+    const creato = dataIscrizioneAccount(o.creatoIl) ||
+        dataIscrizioneAccount(o.creationTime);
+    const etaMs = creato ? Math.max(0, adesso.getTime() - creato.getTime()) : null;
+    const numSquadre = Number(o.numSquadre) || 0;
+    if (etaMs !== null &&
+        etaMs > ONBOARDING_GIORNI_NUOVO_ACCOUNT * 24 * 60 * 60 * 1000) {
+        return { mostra: false, motivo: "account-vecchio", segnaSilenzioso: true };
+    }
+    if (numSquadre > 0 &&
+        (etaMs === null ||
+         etaMs > ONBOARDING_ORE_NUOVO_CON_SQUADRE * 60 * 60 * 1000)) {
+        return { mostra: false, motivo: "ha-gia-squadre", segnaSilenzioso: true };
+    }
+    return { mostra: true, motivo: "nuovo", segnaSilenzioso: false };
+}
+
+function invitoStanzaBloccaOnboarding() {
+    if (sospendiModaliPerDraft) return true;
+    if (typeof invitoStanzaInGestione !== "undefined" && invitoStanzaInGestione) return true;
+    if (typeof invitoStanzaCorrente !== "undefined" && invitoStanzaCorrente) return true;
+    if (tipoModaleInCorso === "invito-stanza") return true;
+    if (codaModali.some(m => m.tipo === "invito-stanza")) return true;
+    try { if (sessionStorage.getItem("1di5_stanza_invito")) return true; } catch (e) {}
+    return false;
+}
+
+function verificaOnboardingNuovoUtente() {
+    if (!currentUser || tourAttivo || tourInAvvio) return false;
+    const uid = currentUser.uid;
+    if (onboardingUidCorrente !== uid) {
+        onboardingUidCorrente = uid;
+        onboardingPassoCorrente = null;
+        onboardingAccodato = false;
+        onboardingCompletatoSessione = false;
+    }
+    if (onboardingCompletatoSessione || onboardingAccodato) return false;
+    if (codaModaliInPausa) return false; // es. appena tornato dal draft invito
+    if (invitoStanzaBloccaOnboarding()) return false;
+    // Lettura Firestore fallita: non decidere alla cieca (rischio
+    // benvenuto retroattivo), riprova alla prossima Home.
+    if (!datiUtenteCloudCaricati) return false;
+    const dati = datiUtenteOnboarding(uid);
+    if (!dati || dati.uid !== uid) return false;
+    const numSquadre = Array.isArray(userSquadre) ? userSquadre.length :
+        (Array.isArray(dati.squadre) ? dati.squadre.length : 0);
+    const esito = valutaOnboardingNuovoUtente({
+        flagVisto: onboardingGiaVisto(uid),
+        creatoIl: dati.creatoIl,
+        creationTime: currentUser.metadata &&
+            currentUser.metadata.creationTime,
+        numSquadre
+    });
+    if (esito.segnaSilenzioso) {
+        segnaOnboardingVisto();
+        onboardingCompletatoSessione = true;
+        return false;
+    }
+    if (!esito.mostra) {
+        onboardingCompletatoSessione = true;
+        return false;
+    }
+    if (!onboardingPassoCorrente) onboardingPassoCorrente = "benvenuto";
+    accodaPassoOnboarding();
+    return true;
+}
+
+// Dopo la decisione sull'invito stanza: prima l'onboarding (che
+// contiene il passo installazione), altrimenti la sola modale
+// installazione come prima.
+function verificaOnboardingEInstalla() {
+    const accodato = verificaOnboardingNuovoUtente();
+    if (!accodato && typeof verificaModaleInstallaApp === "function") {
+        verificaModaleInstallaApp();
+    }
+    return accodato;
+}
+
+function accodaPassoOnboarding() {
+    let voce = null;
+    if (onboardingPassoCorrente === "benvenuto") {
+        voce = { tipo: "onboarding-benvenuto", mostraFn: mostraModaleBenvenutoOnboarding };
+    } else if (onboardingPassoCorrente === "installa") {
+        voce = { tipo: "installa-app", mostraFn: mostraModaleInstallaApp };
+        modaleInstallaAccodata = true;
+    } else if (onboardingPassoCorrente === "tour") {
+        voce = { tipo: "onboarding-tour", mostraFn: mostraModaleTourOnboarding };
+    }
+    if (!voce) return;
+    onboardingAccodato = true;
+    if (tipoModaleInCorso === voce.tipo ||
+        codaModali.some(m => m.tipo === voce.tipo)) return;
+    // Davanti alle altre modali di apertura (voti, missioni...),
+    // ma mai davanti a un invito stanza in coda.
+    let pos = 0;
+    codaModali.forEach((m, i) => {
+        if (m.tipo === "invito-stanza") pos = i + 1;
+    });
+    codaModali.splice(pos, 0, voce);
+    processaCodaModali();
+}
+
+function nomeMisterOnboarding() {
+    const nome = getRealUsername(
+        datiUtenteOnboarding(currentUser ? currentUser.uid : null),
+        currentUser);
+    return (!nome || nome === "Utente") ? "Mister" : nome;
+}
+
+function mostraModaleBenvenutoOnboarding() {
+    const modal = document.getElementById("onboarding-benvenuto-modal");
+    const title = document.getElementById("onboarding-benvenuto-title");
+    const text = document.getElementById("onboarding-benvenuto-text");
+    if (!modal || !title || !text) {
+        onboardingPassoCorrente = "tour";
+        accodaPassoOnboarding();
+        rilasciaCodaModali();
         return;
     }
+    const nome = nomeMisterOnboarding();
+    title.textContent = nome === "Mister"
+        ? "Benvenuto Mister"
+        : "Benvenuto Mister " + nome;
+    text.textContent = "Grazie per giocare a 1di5, il gioco basato sul " +
+        "draft del fantacalcio dove puoi creare squadre sempre più " +
+        "forti e competere con tutti gli altri Mister.";
+    modal.style.display = "flex";
+}
+
+function onboardingInstallaDaMostrare() {
+    return typeof appGiaInstallata === "function" &&
+        !appGiaInstallata() && !installaRimandata() &&
+        !!tipoPropostaInstallazione();
+}
+
+function continuaOnboardingBenvenuto() {
+    const modal = document.getElementById("onboarding-benvenuto-modal");
+    if (modal) modal.style.display = "none";
+    // Passo 2: installazione esistente, solo se proponibile ora
+    // (gia' installata/desktop/rimandata: si salta senza bloccare).
+    onboardingPassoCorrente = onboardingInstallaDaMostrare()
+        ? "installa" : "tour";
+    accodaPassoOnboarding();
+    rilasciaCodaModali();
+}
+
+// Chiusa (in qualunque modo) la modale installazione del passo 2:
+// si passa alla proposta tour, in testa alla coda.
+function avanzaOnboardingDopoInstalla() {
+    if (onboardingPassoCorrente !== "installa") return;
+    onboardingPassoCorrente = "tour";
+    accodaPassoOnboarding();
+}
+
+function mostraModaleTourOnboarding() {
+    const modal = document.getElementById("onboarding-tour-modal");
+    if (!modal) {
+        segnaOnboardingVisto();
+        onboardingPassoCorrente = null;
+        onboardingAccodato = false;
+        onboardingCompletatoSessione = true;
+        rilasciaCodaModali();
+        return;
+    }
+    modal.style.display = "flex";
+}
+
+function chiudiSequenzaOnboarding() {
+    segnaOnboardingVisto();
+    onboardingPassoCorrente = null;
+    onboardingAccodato = false;
+    onboardingCompletatoSessione = true;
+}
+
+function saltaTourOnboarding() {
+    const modal = document.getElementById("onboarding-tour-modal");
+    if (modal) modal.style.display = "none";
+    chiudiSequenzaOnboarding();
+    segnaTourVisto();
+    rilasciaCodaModali();
+}
+
+function avviaTourDaOnboarding() {
+    const modal = document.getElementById("onboarding-tour-modal");
+    if (modal) modal.style.display = "none";
+    chiudiSequenzaOnboarding();
+    // Il tour parte subito: le modali in coda dietro la sequenza
+    // aspettano la fine del tour (coda in pausa in avviaTourGuidato).
+    modaleInCorso = false;
+    tipoModaleInCorso = null;
+    avviaTourGuidato(true);
+}
+
+// TOUR GUIDATO: 12 passi. Passi draft in Allenati (niente gettoni
+// consumati, niente squadre salvate, draftTentati non incrementato),
+// poi Classifiche (voce + pagina, senza segnare i voti visti),
+// Statistiche, Missioni, Stanze, Allenati e chiusura in Home.
+const TAPPE_TOUR = [
+    { schermata: "home", sel: "#new-team-creation-area", selFallback: ".hero-draft-card", titolo: "Dai un nome alla tua squadra", testo: "Dai un nome alla tua squadra e tocca INIZIA IL DRAFT. Ogni giornata di campionato hai 3 gettoni per schierare altrettante squadre, ma non ti preoccupare: i draft sono infiniti... fin quando non trovi la tua formazione ideale puoi rifarlo quante volte vuoi senza salvare." },
+    { schermata: "allenati", sel: "#budget-card-row", titolo: "Il budget: 800 crediti", testo: "Hai 800 crediti per costruire la tua rosa da 24 giocatori. A parità di punteggio tra squadre vince chi ha conservato più crediti residui: spendi bene, ma non buttare via i crediti." },
+    { schermata: "allenati", sel: "#players", titolo: "Scegli 1 carta su 5", testo: "A ogni scelta ti vengono proposte 5 carte: tocca il giocatore che vuoi. Nome, squadra, ruolo, prossima partita e costo in crediti sono sulla carta." },
+    { schermata: "allenati", sel: ".skip-bar", titolo: "Le stelline skip", testo: "Se i 5 giocatori proposti non ti piacciono puoi sostituirli. Ti costerà una stellina. Ogni draft avrai 3 stelline a disposizione." },
+    { schermata: "allenati", sel: "#btn-draft-reset", selFallback: "#draft-bottom-actions", titolo: "Reset del draft", testo: "Se la tua rosa non ti soddisfa puoi annullarla e rifarla a qualsiasi punto del draft. Salva solo la tua formazione ideale." },
+    { schermata: "home", sel: "#nav-footer-classifica", titolo: "Classifiche", testo: "Da qui entri nelle classifiche: tocca Classifiche per vedere come sta andando la giornata." },
+    { schermata: "classifica", sel: ".classifica-view-tabs", selFallback: ".classifica-header", titolo: "Giornata, Mister e mese", testo: "Qui vedi le classifiche di giornata, mensili e il tuo posto in confronto agli altri Mister." },
+    { schermata: "home", sel: "#nav-footer-statistiche", titolo: "Statistiche", testo: "Tutte le curiosità sul Mister: podi conquistati, punti e album delle missioni da completare." },
+    { schermata: "home", sel: "#nav-footer-missioni", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
+    { schermata: "home", sel: "#nav-footer-stanze", titolo: "Stanze con gli amici", testo: "Crea una stanza, manda il codice ai tuoi amici e sfidali in una classifica tutta vostra." },
+    { schermata: "home", sel: "#nav-footer-allenati", titolo: "Allenati", testo: "Qui puoi affinare le tue strategie per creare le squadre. Nessun credito consumato e draft aperti anche durante la giornata di campionato in corso." },
+    { schermata: "home", sel: "#new-team-creation-area", selFallback: ".hero-draft-card", titolo: "Pronto a giocare?", testo: "Ora tocca a te, Mister: dai un nome alla tua squadra e tocca INIZIA IL DRAFT. Buon draft!" }
+];
+
+let schermataTourCorrente = null;
+
+function avviaTourGuidato(forzato) {
+    if (tourAttivo || tourInAvvio) return;
+    if (!forzato) {
+        // Niente piu' tour automatico fuori sequenza: per i nuovi
+        // utenti lo propone l'onboarding, per gli altri resta il
+        // replay da Regolamento/Istruzioni.
+        verificaOnboardingNuovoUtente();
+        return;
+    }
+    if (modaleInCorso && tipoModaleInCorso !== "tour-guidato") {
+        // Replay chiesto con una modale aperta: il tour aspetta in
+        // coda invece di sovrapporsi (e non si annulla col primo run).
+        accodaModale("tour-guidato", () => avviaTourGuidato(true));
+        return;
+    }
+    if (tipoModaleInCorso === "tour-guidato") {
+        // E' il turno in coda del tour stesso: libera la coda, che
+        // resta in pausa per tutta la durata del tour.
+        modaleInCorso = false;
+        tipoModaleInCorso = null;
+    }
     tourInAvvio = true;
-    try { localStorage.setItem(STORAGE_KEY_TOUR_VISTO, "1"); } catch (e) {}
+    tourAttivo = true;
+    segnaTourVisto(); // visto dall'inizio, anche se poi salta
+    const overlay = document.getElementById("tour-overlay");
+    const spot = document.getElementById("tour-spotlight");
+    if (spot) spot.style.display = "none";
+    if (overlay) overlay.style.display = "block";
     tornaAllaHome();
+    schermataTourCorrente = "home";
+    codaModaliInPausa = true; // le altre modali aspettano il tour
     tappaTourCorrente = 0;
-    setTimeout(() => {
-        tourInAvvio = false;
-        const overlay = document.getElementById("tour-overlay");
-        if (overlay) overlay.style.display = "block";
-        mostraTappaTour();
-    }, 450);
+    tourInAvvio = false;
+    mostraTappaTour();
+}
+
+function elementoTappaTour(tappa) {
+    const candidati = [tappa.sel, tappa.selFallback].filter(Boolean);
+    for (const sel of candidati) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return el;
+    }
+    return document.querySelector(tappa.sel);
+}
+
+// Spotlight sull'elemento, fumetto nello spazio libero sopra o
+// sotto senza coprirlo (su mobile le voci del footer stanno in
+// basso: fumetto sopra; budget in alto: fumetto sotto).
+function posizionaTourSuElemento(el) {
+    const spot = document.getElementById("tour-spotlight");
+    const bubble = document.getElementById("tour-bubble");
+    if (!spot || !bubble) return;
+    const r = el ? el.getBoundingClientRect() : null;
+    if (!r || r.width === 0 || r.height === 0) {
+        spot.style.display = "none";
+        bubble.style.top = "auto";
+        bubble.style.bottom = "118px";
+        return;
+    }
+    spot.style.display = "block";
+    spot.style.left = (r.left - 6) + "px";
+    spot.style.top = (r.top - 6) + "px";
+    spot.style.width = (r.width + 12) + "px";
+    spot.style.height = (r.height + 12) + "px";
+    const bubbleH = bubble.offsetHeight || 220;
+    const spazioSopra = r.top - 18;
+    const spazioSotto = window.innerHeight - r.bottom - 18;
+    let top;
+    if (bubbleH <= spazioSopra) {
+        top = r.top - bubbleH - 18;
+    } else if (bubbleH <= spazioSotto) {
+        top = r.bottom + 18;
+    } else if (spazioSopra >= spazioSotto) {
+        top = r.top - bubbleH - 18;
+    } else {
+        top = r.bottom + 18;
+    }
+    top = Math.max(8, Math.min(top, window.innerHeight - bubbleH - 8));
+    bubble.style.top = top + "px";
+    bubble.style.bottom = "auto";
 }
 
 function mostraTappaTour() {
     const tappa = TAPPE_TOUR[tappaTourCorrente];
     if (!tappa) { chiudiTourGuidato(); return; }
-    const serveAllenati = tappa.azione === "allenati" ||
-        (tappaTourCorrente > 1 && tappaTourCorrente < 4);
-    if (serveAllenati && !isTestMode) {
-        avviaTestDraft();
-    } else if (!serveAllenati && isTestMode) {
-        tornaAllaHome();
+    const indice = tappaTourCorrente;
+    // Naviga solo al cambio di schermata (avanti/indietro/resize
+    // sulla stessa tappa non ricaricano la pagina).
+    if (tappa.schermata !== schermataTourCorrente) {
+        if (tappa.schermata === "allenati") {
+            if (!isTestMode) avviaTestDraft({ dalTour: true });
+        } else if (tappa.schermata === "classifica") {
+            apriSchermataClassifica(undefined, { dalTour: true });
+        } else {
+            tornaAllaHome();
+        }
+        schermataTourCorrente = tappa.schermata;
     }
-    const el = document.querySelector(tappa.sel);
-    const spot = document.getElementById("tour-spotlight");
     const label = document.getElementById("tour-step-label");
     const title = document.getElementById("tour-title");
     const text = document.getElementById("tour-text");
     const back = document.getElementById("tour-back");
     const next = document.getElementById("tour-next");
-    if (label) label.textContent = `TOUR · TAPPA ${tappaTourCorrente + 1} DI ${TAPPE_TOUR.length}`;
+    if (label) label.textContent = `TOUR · TAPPA ${indice + 1} DI ${TAPPE_TOUR.length}`;
     if (title) title.textContent = tappa.titolo;
     if (text) text.textContent = tappa.testo;
-    if (back) back.style.visibility = tappaTourCorrente === 0 ? "hidden" : "visible";
-    if (next) next.textContent = tappaTourCorrente === TAPPE_TOUR.length - 1 ? "Inizia a giocare!" : "Avanti →";
-    if (spot) spot.style.display = "none";
-    if (el && spot) {
-        el.scrollIntoView({ block: "center", behavior: "smooth" });
-        setTimeout(() => {
-            const r = el.getBoundingClientRect();
-            spot.style.display = "block";
-            spot.style.left = (r.left - 6) + "px";
-            spot.style.top = (r.top - 6) + "px";
-            spot.style.width = (r.width + 12) + "px";
-            spot.style.height = (r.height + 12) + "px";
-            const bubble = document.getElementById("tour-bubble");
-            if (bubble) {
-                const bubbleH = bubble.offsetHeight || 220;
-                if (tappa.sel === "#budget-card-row") {
-                    // Tappa crediti: fumetto in basso, crediti scoperti in alto.
-                    bubble.style.top = "auto";
-                    bubble.style.bottom = "118px";
-                } else if (r.top - bubbleH - 24 > 8) {
-                    // Spazio sopra l'elemento: fumetto sopra, senza coprirlo.
-                    bubble.style.top = Math.max(8, r.top - bubbleH - 24) + "px";
-                    bubble.style.bottom = "auto";
-                } else if (r.bottom + bubbleH + 24 < window.innerHeight) {
-                    bubble.style.top = (r.bottom + 18) + "px";
-                    bubble.style.bottom = "auto";
-                } else {
-                    bubble.style.top = "8px";
-                    bubble.style.bottom = "auto";
-                }
-            }
-        }, 320);
-        setTimeout(() => {
-            const r2 = el.getBoundingClientRect();
-            spot.style.left = (r2.left - 6) + "px";
-            spot.style.top = (r2.top - 6) + "px";
-            spot.style.width = (r2.width + 12) + "px";
-            spot.style.height = (r2.height + 12) + "px";
-        }, 750);
-    } else if (spot) {
-        spot.style.display = "none";
+    if (back) back.style.visibility = indice === 0 ? "hidden" : "visible";
+    if (next) next.textContent = indice === TAPPE_TOUR.length - 1
+        ? "Inizia a giocare!" : "Avanti →";
+    const spot = document.getElementById("tour-spotlight");
+    if (spot) spot.style.display = "none"; // niente highlight stantio in navigazione
+    const el = elementoTappaTour(tappa);
+    if (el && tappa.sel.indexOf("#nav-footer") !== 0) {
+        try { el.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) {}
     }
+    const posiziona = () => {
+        if (!tourAttivo || tappaTourCorrente !== indice) return;
+        posizionaTourSuElemento(elementoTappaTour(tappa));
+    };
+    if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => requestAnimationFrame(posiziona));
+    } else {
+        posiziona();
+    }
+    // Riallinea a scroll/layout assestati (Android in particolare).
+    setTimeout(posiziona, 380);
 }
 
 function tourAvanti() {
@@ -7523,15 +7898,21 @@ function tourIndietro() {
 }
 
 function chiudiTourGuidato() {
-    if (isTestMode) tornaAllaHome();
     const overlay = document.getElementById("tour-overlay");
     if (overlay) overlay.style.display = "none";
-    try { localStorage.setItem(STORAGE_KEY_TOUR_VISTO, "1"); } catch (e) {}
+    if (!tourAttivo) return;
+    tourAttivo = false;
+    schermataTourCorrente = null;
+    segnaTourVisto();
+    // Uscita pulita in Home anche saltando da Allenati/Classifiche:
+    // niente draft di allenamento residuo, niente gettoni consumati.
+    tornaAllaHome();
+    codaModaliInPausa = false;
+    processaCodaModali();
 }
 
 window.addEventListener("resize", () => {
-    const overlay = document.getElementById("tour-overlay");
-    if (overlay && overlay.style.display !== "none") mostraTappaTour();
+    if (tourAttivo) mostraTappaTour();
 });
 
 
@@ -7587,6 +7968,10 @@ function invitoStanzaInSospeso() {
 // missioni/completate -> tour (che aspetta la coda vuota).
 function verificaModaleInstallaApp() {
     if (modaleInstallaAccodata || !currentUser) return;
+    // [103] Sequenza onboarding in corso: il passo installazione
+    // lo gestisce lei, in ordine dopo il benvenuto. Un prompt
+    // arrivato tardi resta salvato e viene rivalutato li'.
+    if (onboardingAccodato) return;
     if (appGiaInstallata() || installaRimandata()) return;
     // Chi arriva da un invito stanza decide prima sull'invito: la modale
     // installazione viene riproposta dopo il rifiuto, o alla prossima
@@ -7604,7 +7989,8 @@ function verificaModaleInstallaApp() {
     // anche se quelle sono state accodate prima (prompt tardivo).
     let pos = 0;
     codaModali.forEach((m, i) => {
-        if (m.tipo === "voti" || m.tipo === "invito-stanza" || m.tipo === "mister-mese") pos = i + 1;
+        if (m.tipo === "voti" || m.tipo === "invito-stanza" || m.tipo === "mister-mese" ||
+            m.tipo === "onboarding-benvenuto") pos = i + 1;
     });
     codaModali.splice(pos, 0, voce);
     processaCodaModali();
@@ -7615,6 +8001,9 @@ function mostraModaleInstallaApp() {
     const btn = document.getElementById("installa-app-modal-go");
     const tipo = tipoPropostaInstallazione();
     if (!modal || !testo || !btn || !tipo || appGiaInstallata() || installaRimandata()) {
+        // [103] Passo installazione non proponibile al momento di
+        // mostrarlo: la sequenza passa alla proposta tour.
+        avanzaOnboardingDopoInstalla();
         rilasciaCodaModali();
         return;
     }
@@ -7639,6 +8028,9 @@ function mostraModaleInstallaApp() {
 function chiudiModaleInstallaApp() {
     const modal = document.getElementById("installa-app-modal");
     if (modal) modal.style.display = "none";
+    // [103] Fine passo installazione dell'onboarding (tranne mentre
+    // il prompt nativo Android e' in attesa di risposta).
+    if (!onboardingInstallaInAttesaPrompt) avanzaOnboardingDopoInstalla();
     rilasciaCodaModali();
 }
 function rimandaModaleInstallaApp() {
@@ -7655,6 +8047,10 @@ async function installaApp1di5() {
     }
     const prompt = promptInstallazionePWA;
     promptInstallazionePWA = null;
+    // [103] Nell'onboarding la proposta tour aspetta la risposta al
+    // prompt nativo, con la coda in pausa (niente modali in mezzo).
+    onboardingInstallaInAttesaPrompt = onboardingPassoCorrente === "installa";
+    if (onboardingInstallaInAttesaPrompt) codaModaliInPausa = true;
     chiudiModaleInstallaApp();
     prompt.prompt();
     try {
@@ -7665,6 +8061,12 @@ async function installaApp1di5() {
             rimandaInstallazione(); // rifiutata dal prompt nativo: tra 2 giorni
         }
     } catch (e) { rimandaInstallazione(); }
+    if (onboardingInstallaInAttesaPrompt) {
+        onboardingInstallaInAttesaPrompt = false;
+        avanzaOnboardingDopoInstalla();
+        codaModaliInPausa = false;
+        processaCodaModali();
+    }
 }
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -7680,4 +8082,9 @@ window.addEventListener("appinstalled", () => {
     codaModali = codaModali.filter(m => m.tipo !== "installa-app");
     const modal = document.getElementById("installa-app-modal");
     if (modal && modal.style.display !== "none") chiudiModaleInstallaApp();
+    else if (onboardingPassoCorrente === "installa") {
+        // [103] Installata mentre il passo era in coda: si prosegue.
+        avanzaOnboardingDopoInstalla();
+        processaCodaModali();
+    }
 });

@@ -472,6 +472,34 @@
         </div>
     </div>
 
+    <!-- [103] ONBOARDING NUOVO UTENTE, passo 1: benvenuto.
+         Sequenza in coda modali: benvenuto -> installazione app
+         -> proposta tour guidato, solo la prima volta per account. -->
+    <div id="onboarding-benvenuto-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="onboarding-benvenuto-title">
+        <div class="new-mission-modal-card onboarding-modal-card">
+            <div class="new-mission-modal-icon"><i class="fa-solid fa-crown"></i></div>
+            <h2 id="onboarding-benvenuto-title" class="new-mission-modal-title">Benvenuto Mister</h2>
+            <p id="onboarding-benvenuto-text" class="new-mission-modal-text"></p>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" onclick="continuaOnboardingBenvenuto()">Continua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [103] ONBOARDING NUOVO UTENTE, passo 3: proposta tour guidato
+         (il passo 2 e' la modale installazione qui sotto). -->
+    <div id="onboarding-tour-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="onboarding-tour-title">
+        <div class="new-mission-modal-card onboarding-modal-card">
+            <div class="new-mission-modal-icon"><i class="fa-solid fa-route"></i></div>
+            <h2 id="onboarding-tour-title" class="new-mission-modal-title">Impara a giocare grazie al tour guidato</h2>
+            <p class="new-mission-modal-text">In pochi passi ti mostriamo come creare la tua prima squadra, usare budget e stelline e dove trovare classifiche, missioni e stanze.</p>
+            <div class="new-mission-modal-actions">
+                <button type="button" class="new-mission-modal-go" onclick="avviaTourDaOnboarding()">Avvia il tour</button>
+                <button type="button" class="new-mission-modal-later" onclick="saltaTourOnboarding()">Salta</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODALE INSTALLA APP (PWA): modale di apertura, in coda dopo
          voti e invito stanza, prima di missioni e tour guidato -->
     <div id="installa-app-modal" class="new-mission-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="installa-app-modal-title">
@@ -1234,7 +1262,7 @@
 <div id="tour-overlay" style="display:none;" aria-live="polite">
     <div id="tour-spotlight"></div>
     <div id="tour-bubble">
-        <div id="tour-step-label">TOUR · TAPPA 1 DI 7</div>
+        <div id="tour-step-label">TOUR · TAPPA 1 DI 12</div>
         <h3 id="tour-title"></h3>
         <p id="tour-text"></p>
         <div class="tour-actions">
