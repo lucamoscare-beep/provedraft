@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://1di5.it/sitemap.xml
