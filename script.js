@@ -7320,7 +7320,7 @@ function renderDettaglioStanza() {
                 membri.push({ uid: uid, username: (u && u.username) || "Utente" });
             });
             let html = '<h3 class="stanza-rank-title"><i class="fa-solid fa-users-gear"></i> Partecipanti</h3>' +
-                '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Sei il creatore di questa stanza: puoi rimuovere un partecipante. Le sue squadre e la classifica generale restano.</p>';
+                '<p style="font-size:12px; color:var(--text-muted); margin:-4px 0 10px;">Sei il creatore di questa stanza: puoi rimuovere un partecipante o cancellare la stanza. Le squadre e la classifica generale restano.</p>';
             html += membri.map(m => {
                 const isCreatore = m.uid === stanza.creatoreUid;
                 return '<div class="stanza-rank-row">' +
@@ -7331,6 +7331,9 @@ function renderDettaglioStanza() {
                         '<i class="fa-solid fa-user-minus"></i> Rimuovi</button>') +
                     '</div>';
             }).join("");
+            // [107] Il creatore puo' anche cancellare la sua stanza.
+            html += '<button type="button" class="btn-action-danger" style="width:100%; margin-top:14px; padding:12px; font-size:13px; min-height:48px;" onclick="cancellaStanzaCreatore()">' +
+                '<i class="fa-solid fa-trash"></i> Cancella questa stanza</button>';
             boxPartecipanti.innerHTML = html;
         }
     }
@@ -7448,6 +7451,47 @@ async function rimuoviPartecipanteStanza(uid) {
             "</strong> non fa più parte della stanza <strong>" + escapeHtmlStanze(stanza.nome || "") + "</strong>.", "success");
     } catch (e) {
         mostraNotifica("Errore", "Rimozione non riuscita: " + escapeHtmlStanze(e.message), "error");
+    }
+}
+
+// [107] Cancellazione stanza da parte del creatore: conferma forte,
+// controllo creatore sui dati freschi in transazione, poi delete.
+// Squadre, account e classifica generale dei partecipanti restano.
+async function cancellaStanzaCreatore() {
+    const stanza = stanzaCorrente;
+    if (!stanza || !currentUser || stanza.creatoreUid !== currentUser.uid) return;
+    const n = numeroPartecipantiStanza(stanza);
+    const ok = await mostraConferma("Cancellare la stanza?",
+        "Vuoi cancellare definitivamente la stanza <strong>" + escapeHtmlStanze(stanza.nome || "") +
+        "</strong> (" + n + (n === 1 ? " partecipante" : " partecipanti") + ")?<br><br>" +
+        "La stanza sparisce per tutti e <strong>non si può recuperare</strong>: codice e link di invito smettono di funzionare. " +
+        "Le squadre, gli account e la classifica generale NON vengono cancellati.",
+        "error", "Sì, cancella la stanza", "Annulla");
+    if (!ok) return;
+    try {
+        const stanzaRef = db.collection("stanze").doc(stanza.id);
+        let esito = null;
+        await db.runTransaction(async (transaction) => {
+            const fresco = await transaction.get(stanzaRef);
+            if (!fresco.exists) { esito = "inesistente"; return; }
+            if (fresco.data().creatoreUid !== currentUser.uid) { esito = "non-creatore"; return; }
+            transaction.delete(stanzaRef);
+            esito = "cancellata";
+        });
+        if (esito === "non-creatore") {
+            mostraNotifica("Non consentito", "Solo il creatore può cancellare questa stanza.", "error");
+            return;
+        }
+        mieStanze = mieStanze.filter(x => x.id !== stanza.id);
+        stanzaCorrente = null;
+        tornaElencoStanze();
+        renderElencoStanze();
+        if (typeof aggiornaBoxStanzeHome === "function") aggiornaBoxStanzeHome();
+        if (typeof aggiornaInterfacciaMissioniStanze === "function") aggiornaInterfacciaMissioniStanze();
+        mostraNotifica("Stanza cancellata", "La stanza <strong>" + escapeHtmlStanze(stanza.nome || "") +
+            "</strong> è stata cancellata.", "success");
+    } catch (e) {
+        mostraNotifica("Errore", "Cancellazione non riuscita: " + escapeHtmlStanze(e.message), "error");
     }
 }
 
