@@ -7814,15 +7814,15 @@ function avviaTourDaOnboarding() {
 // Statistiche, Missioni, Stanze, Allenati e chiusura in Home.
 const TAPPE_TOUR = [
     { schermata: "home", sel: "#new-team-creation-area", selFallback: ".hero-draft-card", titolo: "Dai un nome alla tua squadra", testo: "Dai un nome alla tua squadra e tocca INIZIA IL DRAFT. Ogni giornata di campionato hai 3 gettoni per schierare altrettante squadre, ma non ti preoccupare: i draft sono infiniti... fin quando non trovi la tua formazione ideale puoi rifarlo quante volte vuoi senza salvare." },
-    { schermata: "allenati", sel: "#budget-card-row", titolo: "Il budget: 800 crediti", testo: "Hai 800 crediti per costruire la tua rosa da 24 giocatori. A parità di punteggio tra squadre vince chi ha conservato più crediti residui: spendi bene, ma non buttare via i crediti." },
+    { schermata: "allenati", sel: "#budget-card-row", titolo: "Il budget: 800 crediti", testo: "Hai 800 crediti per costruire la tua rosa da 24 giocatori. A fine giornata, a parità di punteggio tra squadre vince chi ha conservato più crediti residui: spendi bene, ma non buttare via i crediti." },
     { schermata: "allenati", sel: "#players", titolo: "Scegli 1 carta su 5", testo: "A ogni scelta ti vengono proposte 5 carte: tocca il giocatore che vuoi. Nome, squadra, ruolo, prossima partita e costo in crediti sono sulla carta." },
-    { schermata: "allenati", sel: ".skip-bar", titolo: "Le stelline skip", testo: "Se i 5 giocatori proposti non ti piacciono puoi sostituirli. Ti costerà una stellina. Ogni draft avrai 3 stelline a disposizione." },
-    { schermata: "allenati", sel: "#btn-draft-reset", selFallback: "#draft-bottom-actions", titolo: "Reset del draft", testo: "Se la tua rosa non ti soddisfa puoi annullarla e rifarla a qualsiasi punto del draft. Salva solo la tua formazione ideale." },
-    { schermata: "home", sel: "#nav-footer-classifica", titolo: "Classifiche", testo: "Da qui entri nelle classifiche: tocca Classifiche per vedere come sta andando la giornata." },
-    { schermata: "classifica", sel: ".classifica-view-tabs", selFallback: ".classifica-header", titolo: "Giornata, Mister e mese", testo: "Qui vedi le classifiche di giornata, mensili e il tuo posto in confronto agli altri Mister." },
+    { schermata: "allenati", sel: ".skip-bar", titolo: "Le stelline skip", testo: "Ad ogni draft avrai 3 stelline a disposizione: se i 5 giocatori proposti non ti piacciono puoi sostituirli, ti costerà una stellina." },
+    { schermata: "allenati", sel: "#btn-draft-reset", selFallback: "#draft-bottom-actions", titolo: "Reset del draft", testo: "Se la tua rosa non ti soddisfa puoi annullarla e rifarla a qualsiasi punto del draft. Salva solo la tua squadra ideale." },
+    { schermata: "home", sel: "#nav-footer-classifica", titolo: "Classifiche", testo: "Clicca su Classifiche per vedere come sta andando la giornata." },
+    { schermata: "classifica", sel: ".classifica-view-tabs", selFallback: ".classifica-header", titolo: "Le classifiche", testo: "Qui trovi le classifiche e il tuo posto in confronto agli altri Mister." },
     { schermata: "home", sel: "#nav-footer-statistiche", titolo: "Statistiche", testo: "Tutte le curiosità sul Mister: podi conquistati, punti e album delle missioni da completare." },
     { schermata: "home", sel: "#nav-footer-missioni", titolo: "Missioni da collezionare", testo: "Qui trovi gli obiettivi: completali per sbloccare carte Comuni, Rare, Epiche e Leggendarie." },
-    { schermata: "home", sel: "#nav-footer-stanze", titolo: "Stanze con gli amici", testo: "Crea una stanza, manda il codice ai tuoi amici e sfidali in una classifica tutta vostra." },
+    { schermata: "home", sel: "#nav-footer-stanze", titolo: "Stanze con gli amici", testo: "Crea una stanza, manda il codice ai tuoi amici e sfidali in una classifica tutta vostra, in un mini campionato della durata che desideri." },
     { schermata: "home", sel: "#nav-footer-allenati", titolo: "Allenati", testo: "Qui puoi affinare le tue strategie per creare le squadre. Nessun credito consumato e draft aperti anche durante la giornata di campionato in corso." },
     { schermata: "home", sel: "#new-team-creation-area", selFallback: ".hero-draft-card", titolo: "Pronto a giocare?", testo: "Ora tocca a te, Mister: dai un nome alla tua squadra e tocca INIZIA IL DRAFT. Buon draft!" }
 ];
