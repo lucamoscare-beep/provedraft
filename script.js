@@ -7027,16 +7027,19 @@ async function apriDettaglioStanza(stanzaId) {
 }
 
 function linkInvitoStanza(codice) {
-    // Base provvisoria Vercel con token di condivisione: senza questo
-    // parametro il sito di prova non si apre per gli invitati.
-    // Quando ci sara' il dominio definitivo, cambiare solo questa riga.
-    const base = "https://sitodiprovafantadraft.vercel.app?_vercel_share=pSRnb7qCWbrUjDVQwFHB0h8y7c3z1aXA";
-    return base + "&stanza=" + encodeURIComponent(codice);
+    // [104] Dominio definitivo: niente piu' base provvisoria Vercel
+    // ne' token _vercel_share nei nuovi link di invito.
+    return "https://1di5.it?stanza=" + encodeURIComponent(codice);
 }
 
 
 // Codice stanza arrivato da link (?stanza=CODICE): salvato subito e
 // tolto dall'URL, cosi' sopravvive al login e non rientra a ogni ricarica.
+// [104] Compatibile anche con i vecchi link
+// (?_vercel_share=...&stanza=CODICE): URLSearchParams legge "stanza"
+// in entrambi i formati e _vercel_share viene semplicemente ignorato
+// (lasciato nell'URL, come prima, per non rompere le ricariche sul
+// vecchio sito di prova).
 (function catturaCodiceStanzaDaUrl() {
     try {
         const codice = new URLSearchParams(location.search).get("stanza");
