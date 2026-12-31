@@ -6756,3 +6756,23 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     margin-top: 22px !important; margin-bottom: 8px !important;
     font-size: 14.5px !important; line-height: 1.55;
 }
+
+/* [152] Box regole stesso stile in tutte le classifiche */
+#regola-parita-box, #mister-regola-parita-box, .mese-regola-box {
+    background: rgba(56,189,248,.08) !important;
+    border: 1px solid rgba(56,189,248,.4) !important;
+    color: #fff !important; border-radius: 14px !important;
+    padding: 14px 16px !important;
+}
+#regola-parita-box i, #mister-regola-parita-box i, .mese-regola-box i {
+    color: #ffd23f !important; font-size: 18px !important;
+}
+#regola-parita-box strong, #mister-regola-parita-box strong,
+.mese-regola-box strong { color: #ffd23f !important; }
+
+/* [153] Box regole gialli come gli altri */
+#regola-parita-box, #mister-regola-parita-box, .mese-regola-box {
+    background: rgba(255,210,63,.08) !important;
+    border: 1px solid rgba(255,210,63,.4) !important;
+    color: #fff !important;
+}

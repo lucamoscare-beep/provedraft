@@ -725,12 +725,6 @@
                 </button>
             </div>
         </div>
-
-        <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
-            <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Credito Residuo</strong> più alto.</span>
-        </div>
-
         <div id="podium-area" class="podium-container"></div>
 
         <!-- BOX SQUADRE DELL'ALLENATORE LOGGATO -->
@@ -769,6 +763,10 @@
 
         <!-- PAGINAZIONE DA 10 SQUADRE -->
         <div id="classifica-pagination" class="classifica-pagination" style="display: none;"></div>
+        <div id="regola-parita-box" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-gold); display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
+            <span><strong>Regola di Parità:</strong> A parità di punteggio totale, la classifica e i piazzamenti sul podio premiano la squadra con il <strong>Budget Credito Residuo</strong> più alto.</span>
+        </div>
     </div>
 
     <!-- VISTA 2: CLASSIFICA MISTER -->
@@ -793,12 +791,6 @@
                 <i class="fa-solid fa-chevron-right"></i>
             </button>
         </div>
-
-        <div id="mister-regola-parita-box" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-blue); display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
-            <span id="mister-regola-text"><strong>Classifica Mister:</strong> Somma dei punti totalizzati da tutte le squadre schierate da ciascun allenatore. A parità di punteggio viene prima chi ha schierato <strong>meno squadre</strong>, perché ha ottenuto una media punti per squadra più alta.</span>
-        </div>
-
         <div id="mister-podium-area" class="podium-container"></div>
 
         <!-- BOX POSIZIONE MISTER LOGGATO -->
@@ -835,6 +827,10 @@
         </div>
 
         <div id="mister-pagination" class="classifica-pagination" style="display: none;"></div>
+        <div id="mister-regola-parita-box" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; color: var(--accent-blue); display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-info" style="font-size: 16px;"></i>
+            <span id="mister-regola-text"><strong>Classifica Mister:</strong> Somma dei punti totalizzati da tutte le squadre schierate da ciascun allenatore. A parità di punteggio viene prima chi ha schierato <strong>meno squadre</strong>, perché ha ottenuto una media punti per squadra più alta.</span>
+        </div>
     </div>
 
     <!-- VISTA 3: MISTER DEL MESE (mese in corso + mesi passati) -->
@@ -843,13 +839,12 @@
             <h4><i class="fa-solid fa-calendar-check"></i> Mese di campionato</h4>
             <p>Scegli il mese: quello in corso e i mesi già conclusi.</p>
         </div>
-        <div id="mese-pills-container" class="mese-pills" role="listbox" aria-label="Scelta mese Mister del Mese"></div>
+        <div id="mese-pills-container" class="mese-pills" role="listbox" aria-label="Scelta mese Mister del Mese"></div>        <div id="mese-my-position" class="mese-my-position" style="display:none;"></div>
+        <div id="mese-ranking-rows" class="mese-ranking-rows"></div>
         <div class="mese-regola-box">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             <span id="mese-regola-text"></span>
         </div>
-        <div id="mese-my-position" class="mese-my-position" style="display:none;"></div>
-        <div id="mese-ranking-rows" class="mese-ranking-rows"></div>
     </div>
 </div>
 
