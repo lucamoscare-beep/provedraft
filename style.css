@@ -6550,3 +6550,26 @@ body {
     #welcome-screen #home-status-banner.home-status-banner:after,
     .home-mister-carta { animation: none; }
 }
+
+/* [138] Draft visibile senza scroll su mobile */
+.hero-gettoni { margin-top: 14px; }
+@media (max-width: 767px) {
+    .home-hero-mister img {
+        max-height: 24vh; width: auto; max-width: 100%;
+        object-fit: contain; margin: 0 auto;
+    }
+    .hero-draft-title.hero-call-title { font-size: 34px; margin: 6px 0 4px; }
+    .hero-draft-sub { font-size: 15px; margin: 0 0 12px; line-height: 1.4; }
+    .hero-gettone {
+        width: 38px !important; height: 38px !important;
+        font-size: 17px !important;
+    }
+    .hero-gettoni { gap: 10px; margin-top: 12px; }
+    .hero-gettoni-label { font-size: 12px; margin-top: 6px; }
+    .hero-draft-form .styled-input { min-height: 52px; }
+    .hero-draft-btn { min-height: 64px; }
+}
+@media (max-height: 700px) and (max-width: 767px) {
+    .home-hero-mister img { max-height: 19vh; }
+    .hero-draft-title.hero-call-title { font-size: 30px; }
+}
