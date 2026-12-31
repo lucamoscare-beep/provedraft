@@ -5104,6 +5104,24 @@ function chiudiModale() {
 }
 
 function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
+    // [164] Ripara eventuali duplicati gia' creati dai cambi.
+    schierati = schierati.filter((s, i, a) => a.findIndex(x => x.nome === s.nome) === i);
+    if (moduloSelezionato) {
+        const [mD, mC, mA] = moduloSelezionato.split("-").map(n => parseInt(n, 10));
+        const limitiModulo = { Portiere: 1, Difensore: mD, Centrocampista: mC, Attaccante: mA };
+        const conteggi = {};
+        schierati = schierati.filter(s => {
+            conteggi[s.ruolo] = (conteggi[s.ruolo] || 0) + 1;
+            return conteggi[s.ruolo] <= (limitiModulo[s.ruolo] || 0);
+        });
+    }
+    Object.keys(riserveSelezionate).forEach(r => {
+        riserveSelezionate[r] = (riserveSelezionate[r] || [])
+            .filter(Boolean)
+            .filter((x, i, a) => a.findIndex(y => y.nome === x.nome) === i)
+            .filter(x => !schierati.some(s => s.nome === x.nome))
+            .slice(0, 2);
+    });
     const playerObj = rosa[ruolo].find(p => p.nome === nomeGiocatore);
     if (!playerObj) return;
 
@@ -5116,45 +5134,39 @@ function assegnaGiocatoreDaModale(nomeGiocatore, ruolo, targetType) {
         schierati.push(playerObj);
     } else if (targetType.startsWith("campo_indice_")) {
         const indexTitolare = parseInt(targetType.replace("campo_indice_", ""), 10);
+        const titolariRuolo = schierati.filter(s => s.ruolo === ruolo);
+        const vecchioTitolare = titolariRuolo[indexTitolare];
 
+        if (vecchioTitolare && vecchioTitolare.nome === playerObj.nome) {
+            chiudiModale();
+            return;
+        }
+        // [164] Il vecchio titolare va rimosso dal campo prima
+        // di inserire il nuovo: prima restava in campo e finiva
+        // anche in panchina, gonfiando i titolari a ogni cambio.
+        if (vecchioTitolare) {
+            schierati = schierati.filter(s => s.nome !== vecchioTitolare.nome);
+        }
+        schierati = schierati.filter(s => s.nome !== playerObj.nome);
+        if (idxGiocatoreInPanca !== -1) {
+            riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
+        }
         const indiciRuolo = [];
         schierati.forEach((s, idx) => {
             if (s.ruolo === ruolo) indiciRuolo.push(idx);
         });
-        const globalIdxTarget = indiciRuolo[indexTitolare];
+        const insertIdx = indiciRuolo[indexTitolare] ?? schierati.length;
+        schierati.splice(insertIdx, 0, playerObj);
 
-        if (globalIdxTarget !== undefined) {
-            const vecchioTitolare = schierati[globalIdxTarget];
-
-            if (vecchioTitolare && vecchioTitolare.nome === playerObj.nome) {
-                chiudiModale();
-                return;
+        if (vecchioTitolare && !riserveSelezionate[ruolo].some(r => r.nome === vecchioTitolare.nome)) {
+            if (idxGiocatoreInPanca !== -1) {
+                riserveSelezionate[ruolo].splice(
+                    Math.min(idxGiocatoreInPanca, riserveSelezionate[ruolo].length), 0, vecchioTitolare);
+            } else if (riserveSelezionate[ruolo].length < 2) {
+                riserveSelezionate[ruolo].push(vecchioTitolare);
             }
-
-            if (idxGiocatoreInCampo !== -1) schierati.splice(idxGiocatoreInCampo, 1);
-            if (idxGiocatoreInPanca !== -1) riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
-
-            const indiciAggiornati = [];
-            schierati.forEach((s, idx) => {
-                if (s.ruolo === ruolo) indiciAggiornati.push(idx);
-            });
-            const nuovoGlobalIdx = indiciAggiornati[indexTitolare] ?? schierati.length;
-
-            schierati.splice(nuovoGlobalIdx, 0, playerObj);
-
-            const ancoraInCampo = schierati.some(s => s.nome === vecchioTitolare.nome);
-            const giaInPanca = (riserveSelezionate[ruolo] || []).some(r => r.nome === vecchioTitolare.nome);
-            if (!ancoraInCampo && !giaInPanca && riserveSelezionate[ruolo].length < 2) {
-                if (idxGiocatoreInPanca !== -1 && idxGiocatoreInPanca <= riserveSelezionate[ruolo].length) {
-                    riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 0, vecchioTitolare);
-                } else {
-                    riserveSelezionate[ruolo].push(vecchioTitolare);
-                }
-            }
-        } else {
-            if (idxGiocatoreInCampo !== -1) schierati.splice(idxGiocatoreInCampo, 1);
-            if (idxGiocatoreInPanca !== -1) riserveSelezionate[ruolo].splice(idxGiocatoreInPanca, 1);
-            schierati.push(playerObj);
+            // Panchina piena e scelto disponibile: il vecchio
+            // torna semplicemente disponibile nella rosa.
         }
     } else {
         const index = parseInt(targetType, 10);
