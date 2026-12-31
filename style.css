@@ -5903,3 +5903,93 @@ h1, h2, h3, h4 {
     .classifica-view-tabs { gap: 5px; padding: 4px; }
     .classifica-view-btn { font-size: 11px; padding: 9px 3px; gap: 4px; white-space: nowrap; }
 }
+
+/* ============================================================
+   [115] RESTYLE LIVELLO COMUNE (2026-12-31, direzione
+   Ultimate 11 approvata in anteprima da Gabriele)
+   Solo veste: font sportivo titoli/numeri/pulsanti, navy
+   profondo, giallo per azione principale e tab attiva.
+   Strutture, informazioni, carte draft (proporzioni e
+   contenuti) e logica invariati. Lose-nothing: nessun
+   elemento rimosso, solo ridisegnato.
+   ============================================================ */
+:root {
+    --bg-dark: #050914;
+    --accent-gold: #ffd23f;
+    --font-sport: 'Barlow Condensed', 'Barlow', sans-serif;
+}
+body {
+    font-family: 'Barlow', 'Poppins', sans-serif;
+    background-image:
+        radial-gradient(120% 42% at 50% -8%, rgba(22, 48, 110, 0.85), transparent 62%),
+        radial-gradient(circle at 85% 95%, rgba(56, 189, 248, 0.07), transparent 40%);
+    background-size: 100% 100%, 100% 100%;
+}
+h1, h2, h3 {
+    font-family: var(--font-sport);
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+/* Pulsante azione principale: giallo 3D come in anteprima */
+.btn-action-primary {
+    background: linear-gradient(180deg, #ffe14d, #ffc400);
+    color: #141414;
+    font-family: var(--font-sport);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 0.6px;
+    border-radius: 13px;
+    box-shadow: 0 5px 0 #b8860b, 0 14px 26px rgba(255, 196, 0, 0.28);
+}
+.btn-action-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #b8860b, 0 8px 16px rgba(255, 196, 0, 0.25);
+}
+@media (hover: hover) and (pointer: fine) {
+    .btn-action-primary:hover { box-shadow: 0 6px 0 #b8860b, 0 16px 30px rgba(255, 196, 0, 0.34); }
+}
+.btn-action-danger {
+    font-family: var(--font-sport);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    border-radius: 13px;
+}
+/* Tab e filtri: attiva gialla, testo sportivo */
+.classifica-view-btn,
+.mister-subfilter-btn,
+.mission-filter-btn,
+.btn-matchday-pill {
+    font-family: var(--font-sport);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+.classifica-view-btn { font-size: 15px; }
+.classifica-view-btn.active,
+.mister-subfilter-btn.active,
+.btn-matchday-pill.active {
+    background: linear-gradient(180deg, #ffe14d, #ffc400);
+    color: #141414;
+    border-color: #ffc400;
+}
+@media (max-width: 480px) {
+    .classifica-view-btn { font-size: 13.5px; white-space: nowrap; }
+}
+/* Menu in basso: etichette sportive, attiva oro */
+.footer-nav-label {
+    font-family: var(--font-sport);
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+.footer-nav-tile.active-nav .footer-nav-label { color: #ffd23f; }
+/* Numeri grandi statistiche in font sportivo */
+.stat-value, .stat-number, [class*="stat-"] .value {
+    font-family: var(--font-sport);
+    font-weight: 800;
+}
