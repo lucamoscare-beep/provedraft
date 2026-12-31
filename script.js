@@ -1985,6 +1985,8 @@ function initCountdown() {
 
         const textEl = document.getElementById("welcome-deadline-text");
         if (textEl) textEl.innerText = `Iscrivi le tue squadre alla giornata ${ACTIVE_MATCHDAY} entro l'inizio della prima partita:`;
+        const heroGiornata = document.getElementById("hero-giornata-label");
+        if (heroGiornata) heroGiornata.innerText = `GIORNATA ${ACTIVE_MATCHDAY}`;
     }
 
     updateTimer();
@@ -2468,6 +2470,9 @@ function renderWelcomeScreen() {
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
     let gettoniRimasti = 3 - squadreGiornataCorrente.length;
     document.getElementById("tokens-count-display-inline").innerText = `${gettoniRimasti} / 3`;
+    document.querySelectorAll(".hero-gettone").forEach(el => {
+        el.classList.toggle("usato", Number(el.dataset.gettone) > gettoniRimasti);
+    });
     if (!isMarketOpen()) {
         document.getElementById("new-team-creation-area").style.display = "none";
         document.getElementById("tokens-exhausted-msg").style.display = "block";
