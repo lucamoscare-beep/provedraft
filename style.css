@@ -7087,3 +7087,14 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .landing-subtitle { font-size: 17px !important; }
 .landing-feature-card p { font-size: 15.5px !important; }
 .landing-feature-card { padding-top: 12px !important; padding-bottom: 12px !important; }
+
+/* [176] Album missioni testi non tagliati */
+.album-figurina-nome, .album-figurina-retro-desc,
+.album-figurina-retro-rarita, .album-figurina-retro-data {
+    white-space: normal !important; overflow: visible !important;
+    text-overflow: clip !important; overflow-wrap: anywhere;
+    line-height: 1.3;
+}
+.album-figurina-retro-desc { font-size: 12.5px !important; }
+.album-figurina-nome { font-size: 13.5px !important; }
+#profilo-missioni-completate-section { scroll-margin-top: 16px; }

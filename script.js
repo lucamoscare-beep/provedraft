@@ -3782,7 +3782,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
                     '<span class="album-figurina-retro">' +
                     '<span class="album-figurina-retro-rarita">◆ ' + cat.chiave + ' · ' + numeroTesto + '</span>' +
                     '<span class="album-figurina-retro-desc">' + escapeHtmlStanze(t.descrizione) + '</span>' +
-                    '<span class="album-figurina-retro-data">' + (data ? 'Ottenuta il ' + data : '✓ Ottenuta') + '</span>' +
+                    '<span class="album-figurina-retro-data">' + '✓ Ottenuta' + '</span>' +
                     '</span></span></button>';
             } else {
                 const attuale = Math.min(Number(t.attuale) || 0, Number(t.target) || 1);
