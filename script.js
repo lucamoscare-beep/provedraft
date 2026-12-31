@@ -332,7 +332,7 @@ function renderDraftPanelShell(title, subtitle, isAllenamento = false) {
     draftPanel.innerHTML = `
         <div style="margin-bottom:8px;">
             <h2 style="margin:0;">${title}</h2>
-            <span style="font-size:11px; color:var(--accent-blue); font-weight:600;">${subtitle}</span>
+            <span class="draft-panel-subtitle">${subtitle}</span>
         </div>
         <div id="players" class="players-container"></div>
         ${getSkipBarHtml()}
@@ -4519,7 +4519,7 @@ function avviaTestDraft(opzioni) {
     const mainApp = document.getElementById("main-app");
     mainApp.style.display = "flex";
     mainApp.scrollTop = 0;
-    document.getElementById("current-draft-team-title").innerText = `Allenamento: ${tempNomeSquadra} (Non salvato)`;
+    document.getElementById("current-draft-team-title").innerText = "ALLENAMENTO LIBERO";
 
     nextPick();
 }
@@ -4562,7 +4562,7 @@ async function preparaEAvviaDraft() {
 
     renderDraftPanelShell(
         "Scegli il tuo giocatore",
-        "👇 Tocca la scheda per acquistarlo",
+        "",
         false
     );
 
@@ -4624,7 +4624,7 @@ async function annullaERicominciaDraft() {
             isTestMode ? "Allenati • Scegli il giocatore" : "Scegli il tuo giocatore",
             isTestMode
                 ? "Draft di allenamento: la squadra non partecipa alla classifica di giornata"
-                : "👇 Tocca la scheda per acquistarlo",
+                : "",
             isTestMode
         );
         document.getElementById("main-app").scrollTop = 0;

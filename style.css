@@ -6869,3 +6869,10 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #missioni-sottotitolo {
     display: block; margin-top: 6px; font-size: 15px; color: #cbd5e1;
 }
+
+/* [159] Allenamento: sottotitolo grande */
+.draft-panel-subtitle {
+    display: block; margin-top: 4px;
+    font-size: 17px; line-height: 1.45;
+    color: #38bdf8; font-weight: 700;
+}
