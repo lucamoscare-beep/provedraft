@@ -945,21 +945,19 @@
 
 <!-- PAGINA MISSIONI DEDICATA -->
 <div id="missioni-screen">
-    <div class="profilo-header">
+    <div class="profilo-header missioni-header">
         <div>
-            <h2 style="margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-rocket" style="color:#c4b5fd;"></i> Missioni & Traguardi
-            </h2>
-            <span id="missioni-sottotitolo" style="font-size:11px; color:var(--text-muted);">Completa gli obiettivi per sbloccare i badge del tuo profilo</span>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <div id="missioni-summary-pill" class="missioni-summary-pill">
-                <i class="fa-solid fa-trophy"></i> <span id="missioni-completate-count">0/0</span>
+            <div class="missioni-title-row">
+                <h2><i class="fa-solid fa-rocket"></i> Missioni &amp; Traguardi</h2>
+                <div id="missioni-summary-pill" class="missioni-summary-pill">
+                    <i class="fa-solid fa-trophy"></i> <span id="missioni-completate-count">0/0</span>
+                </div>
             </div>
-            <button onclick="apriProfiloUtente()" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); flex:none; padding:10px 14px; font-size:12px;">
-                <i class="fa-solid fa-chart-column"></i> Statistiche
-            </button>
+            <span id="missioni-sottotitolo">Completa gli obiettivi per sbloccare i badge del tuo profilo</span>
         </div>
+        <button onclick="apriProfiloUtente()" class="btn-missioni-statistiche">
+            <i class="fa-solid fa-chart-column"></i> Statistiche
+        </button>
     </div>
 
     <!-- MENÙ FILTRI MISSIONI -->

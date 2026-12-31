@@ -6841,3 +6841,31 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .mister-mese-profilo-icona {
     width: 74px; height: 74px; object-fit: contain; display: block;
 }
+
+/* [158] Stanze font grandi, header Missioni allineato */
+#stanze-screen { font-size: 17px; }
+#stanze-screen h2, #stanze-screen h3 { font-size: 26px !important; }
+#stanze-screen p, #stanze-screen label, #stanze-screen .stanza-card-meta {
+    font-size: 16.5px !important; line-height: 1.55;
+}
+#stanze-screen .stanza-card-nome { font-size: 23px !important; }
+#stanze-screen .stanza-card-pos { font-size: 16px !important; }
+#stanze-screen button, #stanze-screen input, #stanze-screen select {
+    font-size: 16.5px !important;
+}
+.missioni-title-row {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.missioni-title-row h2 {
+    margin: 0; font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; font-size: 28px; color: #fff;
+    text-transform: uppercase; display: flex; align-items: center; gap: 8px;
+}
+.missioni-title-row h2 i { color: #38bdf8; }
+.missioni-summary-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 16px !important; padding: 6px 12px !important;
+}
+#missioni-sottotitolo {
+    display: block; margin-top: 6px; font-size: 15px; color: #cbd5e1;
+}
