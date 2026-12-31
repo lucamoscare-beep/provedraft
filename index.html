@@ -233,7 +233,7 @@
             </div>
             <!-- [108] Contattaci anche prima del login (chi non riesce a entrare) -->
             <p style="text-align:center; margin:14px 0 0; font-size:13px; color:#94a3b8;">
-                Problemi o domande? <a href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" onclick="apriContattaci(event)" style="color:#7dd3fc; font-weight:700; text-decoration:none;"><i class="fa-solid fa-envelope"></i> Contattaci: info@1di5.it</a>
+                Problemi o domande? <a href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" onclick="apriContattaci(event)" style="color:#7dd3fc; font-weight:700; text-decoration:none;"><i class="fa-solid fa-envelope" aria-label="Contattaci"></i>: info@1di5.it</a>
             </p>
         </div>
     </div>
@@ -280,81 +280,6 @@
 
 <!-- LANDING PAGE MOBILE-FIRST -->
 <div id="welcome-screen">
-    <!-- 1. SALUTO COMPATTO + ACCESSO RAPIDO ALLE REGOLE -->
-    <div id="welcome-intro-banner" class="welcome-top-strip">
-        <div id="welcome-intro-greeting" class="welcome-greeting-pill">
-            <i class="fa-solid fa-crown"></i>
-            <span>Bentornato Mister!</span>
-        </div>
-        <div class="welcome-top-actions">
-            <button type="button" class="scopri-di-piu-btn" onclick="apriSchermataRegolamento()">
-                <i class="fa-solid fa-scale-balanced"></i> Regolamento
-            </button>
-            <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="apriIstruzioniRapide()">
-                <i class="fa-solid fa-book-open"></i> Istruzioni
-            </button>
-            <!-- [108] Contattaci: apre la mail a info@1di5.it -->
-            <a class="scopri-di-piu-btn" style="text-decoration:none;" href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" onclick="apriContattaci(event)">
-                <i class="fa-solid fa-envelope"></i> Contattaci
-            </a>
-        </div>
-    </div>
-
-    <!-- BOX ISTRUZIONI / REGOLAMENTO (Aperto su richiesta) -->
-    <div id="istruzioni-4-passi-boxino" class="istruzioni-boxino" style="display: none;">
-        <div class="istruzioni-boxino-header">
-            <span><i class="fa-solid fa-book-open"></i> Istruzioni di gioco in 4 passi</span>
-            <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <p style="font-size: 12px; color: #cbd5e1; margin: 0 0 12px 0; line-height: 1.5;">
-            Scegli un nome alla tua squadra e avvia il Draft: crea una rosa di 24 giocatori, tramite draft dei giocatori. Per ogni giocatore in rosa, scegli tra 5 opzioni casuali. La rosa sarà così composta: 3P, 7D, 8C, 6A. Se un lotto di 5 giocatori non ti convince, puoi skippare quella scelta usando una delle <strong>3 stelline</strong> a disposizione per ogni draft. Scegli poi il modulo di gioco, gli 11 titolari e le 8 riserve prima dell'inizio della giornata.
-        </p>
-        <button type="button" onclick="avviaTourGuidato(true)" class="btn-action-primary" style="width:100%; justify-content:center; padding:11px 14px; font-size:13px; background:linear-gradient(135deg,#fbbf24,#d97706); color:#231a02;">
-            <i class="fa-solid fa-route"></i> Rivedi il tour guidato
-        </button>
-        <div class="rules-grid">
-            <div class="rule-box">
-                <i class="fa-solid fa-coins"></i>
-                <h4>1. Ogni giornata hai 3 possibilità</h4>
-                <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre diverse.</p>
-            </div>
-            <div class="rule-box">
-                <i class="fa-solid fa-rotate"></i>
-                <h4>2. Draft Ripetibili e Modifiche</h4>
-                <p>Puoi rifare il Draft quante volte vuoi, prima della conferma della rosa. In ogni draft hai <strong>3 stelline skip</strong>: ognuna ti permette di scartare un intero lotto di 5 giocatori e riceverne uno nuovo. Se azzeri completamente il draft e riparti da capo, le 3 stelline ti vengono riaccreditate. Una volta salvata la rosa, puoi cambiare modulo e lo schieramento in campo fino all'inizio della prima partita di campionato.</p>
-            </div>
-            <div class="rule-box">
-                <i class="fa-solid fa-sack-dollar"></i>
-                <h4>3. Budget per la rosa: 800 Crediti</h4>
-                <p>Hai <strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
-            </div>
-            <div class="rule-box">
-                <i class="fa-solid fa-ranking-star"></i>
-                <h4>4. Classifica di Giornata</h4>
-                <p>Ogni turno sarà stilata la classifica di giornata. Ogni partita si ricomincia e tutti possono vincere.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. COUNTDOWN SCADENZA GIORNATA -->
-    <div class="deadline-banner">
-        <div class="deadline-info">
-            <i class="fa-solid fa-stopwatch"></i>
-            <span id="welcome-deadline-text">Iscrivi le tue squadre entro:</span>
-        </div>
-        <div class="countdown-timer">
-            <div class="countdown-box"><div class="countdown-number" id="w-cd-days">00</div><div class="countdown-label">GG</div></div>
-            <div class="countdown-dots">:</div>
-            <div class="countdown-box"><div class="countdown-number" id="w-cd-hours">00</div><div class="countdown-label">ORE</div></div>
-            <div class="countdown-dots">:</div>
-            <div class="countdown-box"><div class="countdown-number" id="w-cd-mins">00</div><div class="countdown-label">MIN</div></div>
-            <div class="countdown-dots">:</div>
-            <div class="countdown-box"><div class="countdown-number" id="w-cd-secs">00</div><div class="countdown-label">SEC</div></div>
-        </div>
-    </div>
-
     <!-- 3. AZIONE PRINCIPALE: CREAZIONE NUOVA SQUADRA -->
     <div class="welcome-card hero-draft-card">
         <div class="home-hero-mister">
@@ -380,16 +305,32 @@
                 <div class="hero-draft-form">
                     <div class="input-wrapper">
                         <i class="fa-solid fa-signature input-icon"></i>
-                        <input type="text" id="new-team-name-input" class="styled-input" placeholder="Nome della squadra..." maxlength="26">
+                        <input type="text" id="new-team-name-input" class="styled-input" placeholder="Nome della squadra" maxlength="26">
                     </div>
                     <button onclick="preparaEAvviaDraft()" class="btn-action-primary hero-draft-btn" id="hero-draft-btn">
-                        <i class="fa-solid fa-play"></i> INIZIA IL DRAFT
+                        INIZIA IL DRAFT
                     </button>
                 </div>
             </div>
             <div id="tokens-exhausted-msg" style="display:none; color:var(--accent-gold); font-weight:700; font-size:13px; text-align: center;">
                 ⚠️ Hai utilizzato tutti i 3 gettoni a disposizione per questa giornata!
             </div>
+        </div>
+    </div>
+
+    <!-- 2. COUNTDOWN SCADENZA GIORNATA -->
+    <div class="deadline-banner">
+        <div class="deadline-info">
+            <span id="welcome-deadline-text">Iscrivi le tue squadre entro:</span>
+        </div>
+        <div class="countdown-timer">
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-days">00</div><div class="countdown-label">GG</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-hours">00</div><div class="countdown-label">ORE</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-mins">00</div><div class="countdown-label">MIN</div></div>
+            <div class="countdown-dots">:</div>
+            <div class="countdown-box"><div class="countdown-number" id="w-cd-secs">00</div><div class="countdown-label">SEC</div></div>
         </div>
     </div>
 
@@ -598,6 +539,60 @@
         <div id="home-stanze-list"></div>
         <button type="button" class="stanze-home-all-btn" onclick="apriSchermataStanze()">Tutte le stanze <i class="fa-solid fa-chevron-right"></i></button>
     </div>
+    <!-- 1. SALUTO COMPATTO + ACCESSO RAPIDO ALLE REGOLE -->
+    <div id="welcome-intro-banner" class="welcome-top-strip">
+        <div class="welcome-top-actions">
+            <button type="button" class="scopri-di-piu-btn" onclick="apriSchermataRegolamento()">
+                <i class="fa-solid fa-scale-balanced"></i> Regolamento
+            </button>
+            <button type="button" id="scopri-di-piu-link" class="scopri-di-piu-btn" onclick="apriIstruzioniRapide()">
+                <i class="fa-solid fa-book-open"></i> Istruzioni
+            </button>
+            <!-- [108] Contattaci: apre la mail a info@1di5.it -->
+            <a class="scopri-di-piu-btn" style="text-decoration:none;" href="mailto:info@1di5.it?subject=Contatto%20da%20app%201di5" onclick="apriContattaci(event)">
+                <i class="fa-solid fa-envelope"></i> Contattaci
+            </a>
+        </div>
+    </div>
+
+    <!-- BOX ISTRUZIONI / REGOLAMENTO (Aperto su richiesta) -->
+    <div id="istruzioni-4-passi-boxino" class="istruzioni-boxino" style="display: none;">
+        <div class="istruzioni-boxino-header">
+            <span><i class="fa-solid fa-book-open"></i> Istruzioni di gioco in 4 passi</span>
+            <button type="button" class="istruzioni-boxino-close" onclick="chiudiRegoleGuida()" title="Chiudi regolamento">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <p style="font-size: 12px; color: #cbd5e1; margin: 0 0 12px 0; line-height: 1.5;">
+            Scegli un nome alla tua squadra e avvia il Draft: crea una rosa di 24 giocatori, tramite draft dei giocatori. Per ogni giocatore in rosa, scegli tra 5 opzioni casuali. La rosa sarà così composta: 3P, 7D, 8C, 6A. Se un lotto di 5 giocatori non ti convince, puoi skippare quella scelta usando una delle <strong>3 stelline</strong> a disposizione per ogni draft. Scegli poi il modulo di gioco, gli 11 titolari e le 8 riserve prima dell'inizio della giornata.
+        </p>
+        <button type="button" onclick="avviaTourGuidato(true)" class="btn-action-primary" style="width:100%; justify-content:center; padding:11px 14px; font-size:13px; background:linear-gradient(135deg,#fbbf24,#d97706); color:#231a02;">
+            <i class="fa-solid fa-route"></i> Rivedi il tour guidato
+        </button>
+        <div class="rules-grid">
+            <div class="rule-box">
+                <i class="fa-solid fa-coins"></i>
+                <h4>1. Ogni giornata hai 3 possibilità</h4>
+                <p>Usa <strong>3 gettoni</strong> per ogni turno di campionato per creare fino a 3 squadre diverse.</p>
+            </div>
+            <div class="rule-box">
+                <i class="fa-solid fa-rotate"></i>
+                <h4>2. Draft Ripetibili e Modifiche</h4>
+                <p>Puoi rifare il Draft quante volte vuoi, prima della conferma della rosa. In ogni draft hai <strong>3 stelline skip</strong>: ognuna ti permette di scartare un intero lotto di 5 giocatori e riceverne uno nuovo. Se azzeri completamente il draft e riparti da capo, le 3 stelline ti vengono riaccreditate. Una volta salvata la rosa, puoi cambiare modulo e lo schieramento in campo fino all'inizio della prima partita di campionato.</p>
+            </div>
+            <div class="rule-box">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <h4>3. Budget per la rosa: 800 Crediti</h4>
+                <p>Hai <strong>800 crediti</strong> per 24 acquisti. I crediti residui fanno la differenza in caso di parità di punteggio.</p>
+            </div>
+            <div class="rule-box">
+                <i class="fa-solid fa-ranking-star"></i>
+                <h4>4. Classifica di Giornata</h4>
+                <p>Ogni turno sarà stilata la classifica di giornata. Ogni partita si ricomincia e tutti possono vincere.</p>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <!-- SCHERMATA BACKOFFICE ADMIN -->
