@@ -7010,3 +7010,35 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     background: #050b18 !important; border-width: 2px !important;
 }
 .dash-card-row.budget .dash-card-left i { font-size: 24px; }
+
+/* [169] Skip e reset allineati al resto del draft */
+.skip-bar {
+    background: linear-gradient(155deg,#0d1d42,#060d22) !important;
+    border: 1px solid rgba(56,189,248,.5) !important;
+    border-radius: 18px !important; box-shadow: none !important;
+    padding: 14px 16px !important;
+}
+.skip-bar::after { content: none !important; background-image: none !important; }
+.skip-stars { color: #ffd23f !important; text-shadow: none !important; font-size: 24px !important; }
+.skip-txt span {
+    color: #fff !important; font-family: var(--font-sport);
+    font-style: italic; font-weight: 800; font-size: 19px !important;
+    text-transform: uppercase;
+}
+.skip-btn {
+    background: linear-gradient(180deg,#ffe066,#ffc400) !important;
+    color: #111827 !important; border: none !important;
+    box-shadow: none !important; border-radius: 14px !important;
+    width: 52px !important; height: 52px !important; font-size: 21px !important;
+}
+.skip-btn:disabled { background: #334155 !important; color: #94a3b8 !important; }
+#btn-draft-reset {
+    background: linear-gradient(155deg,#0d1d42,#060d22) !important;
+    border: 1px solid rgba(56,189,248,.5) !important;
+    color: #fff !important; border-radius: 18px !important;
+    box-shadow: none !important; min-height: 56px !important;
+    font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; font-size: 19px !important;
+    text-transform: uppercase; letter-spacing: .4px;
+}
+#btn-draft-reset i { color: #ffd23f; }
