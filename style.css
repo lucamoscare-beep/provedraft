@@ -6783,3 +6783,6 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     color: #111827 !important; border-color: #ffd23f !important;
     box-shadow: 0 4px 0 #b45309 !important;
 }
+
+/* [155] Tab Mister del Mese senza ombra */
+#tab-classifica-mese.active { box-shadow: none !important; }
