@@ -6349,3 +6349,25 @@ body {
     .global-teams-box { padding: 16px; gap: 12px; }
     .global-teams-badge-number { min-width: 60px; }
 }
+
+/* [126] Squadre iscritte tutta larghezza, numero enorme */
+.top-info-row { display: block; width: 100%; }
+.global-teams-box { width: 100%; padding: 18px; gap: 14px; }
+.global-teams-heading { font-size: clamp(26px, 8.6vw, 44px); letter-spacing: 0; }
+.global-teams-giornata { font-size: clamp(17px, 5vw, 24px); letter-spacing: 2px; }
+.global-teams-badge-number {
+    min-width: 96px; font-size: clamp(56px, 17vw, 76px);
+    padding: 16px 18px; border-radius: 16px;
+}
+@media (max-width: 380px) {
+    .global-teams-badge-number { min-width: 82px; padding: 14px; }
+    .global-teams-heading { font-size: 8.2vw; }
+}
+
+/* [126b] specificita': la riga era ancora a 2 colonne */
+#welcome-screen .top-info-row {
+    display: block; width: 100%;
+}
+#welcome-screen .top-info-card.global-teams-box {
+    width: 100%; padding: 18px;
+}
