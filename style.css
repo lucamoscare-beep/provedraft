@@ -6590,3 +6590,60 @@ body {
     display: flex; flex-wrap: nowrap; gap: 6px;
     justify-content: center; align-items: center; width: 100%;
 }
+
+/* [140] Classifiche: occhietti, niente puntini, titoli Home */
+.btn-classifica-eye {
+    background: rgba(13, 24, 48, .85) !important;
+    color: #38bdf8 !important;
+    border: 1px solid rgba(56, 189, 248, .45) !important;
+    border-radius: 50% !important;
+    width: 40px; height: 40px; padding: 0 !important;
+    display: inline-grid; place-items: center;
+    box-shadow: none !important; font-size: 16px;
+}
+.my-ranking-box, .classifica-table-container,
+.podium-container, .my-ranking-team-card {
+    background-image: none !important;
+}
+.my-ranking-box-title, .classifica-list-header h3 {
+    font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; text-transform: uppercase;
+    color: #fff; font-size: 24px; letter-spacing: .4px;
+}
+.my-ranking-box-title i { color: #38bdf8; }
+.my-ranking-box {
+    background: linear-gradient(155deg, #0d1d42, #060d22);
+    border: 1px solid rgba(56, 189, 248, .35);
+    border-radius: 20px;
+}
+
+/* [141] Classifiche: font, 3 colori, occhio giallo nudo */
+.btn-classifica-eye {
+    background: transparent !important; border: none !important;
+    color: #ffd23f !important; box-shadow: none !important;
+    width: auto; height: auto; padding: 8px !important;
+    font-size: 20px;
+}
+.my-ranking-box-title, .classifica-list-header h3,
+#classifica-screen h2, #classifica-screen h3 {
+    font-family: var(--font-sport) !important;
+    font-style: italic; font-weight: 800;
+    text-transform: uppercase; color: #fff;
+}
+.my-ranking-box-title { font-size: 26px; }
+.classifica-table { font-size: 16px; }
+.classifica-table th {
+    font-family: var(--font-sport); text-transform: uppercase;
+    color: #38bdf8; font-size: 15px; letter-spacing: 1px;
+}
+.classifica-table td { font-size: 16px; padding-top: 12px; padding-bottom: 12px; }
+.classifica-table .cell-pts { color: #ffd23f !important; }
+.classifica-table .cell-cred { color: #fff !important; }
+.my-ranking-team-name { font-size: 18px; color: #fff; }
+.my-ranking-team-meta { font-size: 15px; color: #38bdf8; }
+#regola-parita-box {
+    background: rgba(255, 210, 63, .08) !important;
+    border-color: rgba(255, 210, 63, .4) !important;
+    color: #fff !important; font-size: 14.5px !important;
+    line-height: 1.55;
+}
