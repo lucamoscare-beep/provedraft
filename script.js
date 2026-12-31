@@ -2469,7 +2469,7 @@ function renderWelcomeScreen() {
 
     const squadreGiornataCorrente = userSquadre.filter(sq => (sq.giornata !== undefined ? sq.giornata : 8) === ACTIVE_MATCHDAY);
     let gettoniRimasti = 3 - squadreGiornataCorrente.length;
-    document.getElementById("tokens-count-display-inline").innerText = `${gettoniRimasti} / 3`;
+    const _tk=document.getElementById("tokens-count-display-inline"); if(_tk) _tk.innerText = `${gettoniRimasti} / 3`;
     document.querySelectorAll(".hero-gettone").forEach(el => {
         el.classList.toggle("usato", Number(el.dataset.gettone) > gettoniRimasti);
     });
