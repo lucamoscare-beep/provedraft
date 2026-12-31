@@ -4793,7 +4793,7 @@ function renderPlayers() {
             if (document.activeElement && typeof document.activeElement.blur === "function") {
                 document.activeElement.blur();
             }
-            const rosaEl = document.querySelector(".section-rosa");
+            const rosaEl = document.getElementById("count-box-" + p.ruolo)?.closest(".role-square-box") || document.querySelector(".section-rosa");
             if (rosaEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 const r = card.getBoundingClientRect();
                 const t = rosaEl.getBoundingClientRect();
@@ -4806,10 +4806,15 @@ function renderPlayers() {
                 document.body.appendChild(clone);
                 requestAnimationFrame(() => {
                     clone.style.transform = "translate(" + (t.left + t.width / 2 - (r.left + r.width / 2)) + "px," +
-                        (t.top + 40 - (r.top + r.height / 2)) + "px) scale(.35)";
+                        (t.top + t.height / 2 - (r.top + r.height / 2)) + "px) scale(.35)";
                     clone.style.opacity = "0";
                 });
-                setTimeout(() => clone.remove(), 680);
+                setTimeout(() => {
+                    clone.remove();
+                    rosaEl.classList.remove("role-box-pulse");
+                    void rosaEl.offsetWidth;
+                    rosaEl.classList.add("role-box-pulse");
+                }, 640);
             }
             setTimeout(() => {
                 delete container.dataset.sceltaInCorso;

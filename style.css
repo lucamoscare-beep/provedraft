@@ -6957,3 +6957,13 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
         width: calc(100vw - 24px) !important; max-width: 520px;
     }
 }
+
+/* [165] Carta vola nella casella contatore del ruolo */
+.role-square-box.role-box-pulse {
+    animation: role-box-pulse .45s ease;
+}
+@keyframes role-box-pulse {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.14); box-shadow: 0 0 24px rgba(255,210,63,.75); }
+    100% { transform: scale(1); }
+}
