@@ -6983,3 +6983,13 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .player-role-letter { margin: 0 auto 13px !important; }
 #main-app .player-match-badge { margin: auto auto 10px !important; }
 #main-app .valore-badge-draft { margin-top: 0 !important; }
+
+/* [167] Card draft piu' corte, testi riavvicinati */
+#main-app .player-card {
+    min-height: 0 !important;
+    padding-top: 11px !important; padding-bottom: 10px !important;
+}
+#main-app .player-name { margin-bottom: 4px !important; }
+#main-app .player-team { margin-bottom: 5px !important; }
+#main-app .player-role-letter { margin-bottom: 6px !important; }
+#main-app .player-match-badge { margin: 0 auto 6px !important; }
