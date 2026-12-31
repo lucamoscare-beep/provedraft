@@ -6776,3 +6776,10 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     border: 1px solid rgba(255,210,63,.4) !important;
     color: #fff !important;
 }
+
+/* [154] Tab Mister del Mese giallo pieno come gli altri */
+#tab-classifica-mese.active {
+    background: linear-gradient(180deg,#ffe066,#ffc400) !important;
+    color: #111827 !important; border-color: #ffd23f !important;
+    box-shadow: 0 4px 0 #b45309 !important;
+}
