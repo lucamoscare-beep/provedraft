@@ -6573,3 +6573,20 @@ body {
     .home-hero-mister img { max-height: 19vh; }
     .hero-draft-title.hero-call-title { font-size: 30px; }
 }
+
+/* [139] Regolamento/Istruzioni/mail una riga Android */
+.welcome-top-strip { width: 100%; }
+.welcome-top-strip .scopri-di-piu-btn {
+    flex: 0 1 auto; min-width: 0;
+    font-size: 14px; padding: 10px 12px; gap: 6px;
+}
+@media (max-width: 420px) {
+    .welcome-top-strip { gap: 6px; }
+    .welcome-top-strip .scopri-di-piu-btn {
+        font-size: 13px; padding: 9px 10px;
+    }
+}
+.welcome-top-actions {
+    display: flex; flex-wrap: nowrap; gap: 6px;
+    justify-content: center; align-items: center; width: 100%;
+}
