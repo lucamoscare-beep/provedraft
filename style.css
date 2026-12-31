@@ -6297,3 +6297,42 @@ body {
 #home-status-icon {
     color: #5c4300;
 }
+
+/* [124] Squadre iscritte come allegato, fatto meglio;
+   Mister silhouette oro trasparente senza cornice */
+.global-teams-box {
+    display: flex; flex-direction: row; align-items: center;
+    justify-content: space-between; gap: 18px;
+    background: linear-gradient(155deg, #0d1d42, #060d22);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px; padding: 20px 22px;
+    color: #fff; box-shadow: none;
+}
+.global-teams-box:after { content: none; }
+.global-teams-heading {
+    font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; text-transform: uppercase;
+    font-size: clamp(30px, 8vw, 40px); line-height: 1;
+    color: #fff; white-space: nowrap;
+}
+.global-teams-heading span { color: #38bdf8; }
+.global-teams-giornata {
+    font-family: var(--font-sport); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px;
+    font-size: clamp(22px, 6vw, 28px); line-height: 1.15;
+}
+.global-teams-giornata .gt-label { color: #38bdf8; }
+.global-teams-giornata .gt-num { color: #fff; }
+.global-teams-badge-number {
+    flex: none; min-width: 92px; text-align: center;
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+    color: #fff; border-radius: 14px;
+    font-family: var(--font-sport); font-weight: 800;
+    font-size: 52px; line-height: 1; padding: 14px 18px;
+    box-shadow: 0 12px 26px rgba(2, 132, 199, 0.35);
+}
+.home-mister-carta {
+    width: 46px; height: auto; border: none;
+    border-radius: 0; box-shadow: none;
+    object-fit: contain; background: transparent;
+}

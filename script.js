@@ -2332,9 +2332,9 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
             badgeEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
 
-        const titleEl = document.getElementById("global-teams-card-title");
+        const titleEl = document.getElementById("global-teams-giornata-num");
         if (titleEl) {
-            titleEl.innerText = `Giornata ${giornataCorrente}`;
+            titleEl.innerText = giornataCorrente;
             titleEl.style.cursor = "pointer";
             titleEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
