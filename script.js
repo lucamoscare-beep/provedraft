@@ -3591,7 +3591,7 @@ function ottieniListaTraguardi(uData) {
         { id: "sempre_presente_15", titolo: "Sempre Presente", descrizione: "Partecipa a 15 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-fire", colore: "#c4b5fd", sbloccato: seriePresenza >= 15, attuale: seriePresenza, target: 15 },
         { id: "sempre_presente_20", titolo: "Sempre Presente", descrizione: "Partecipa a 20 giornate di campionato consecutive con almeno una squadra", icona: "fa-solid fa-gem", colore: "#ffd23f", sbloccato: seriePresenza >= 20, attuale: seriePresenza, target: 20 },
         { id: "triplice_impegno_1", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente ad una giornata", icona: "fa-solid fa-ticket", colore: "#d1d5db", sbloccato: giornateTriplice >= 1, attuale: giornateTriplice, target: 1 },
-        { id: "triplice_impegno_5", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 5 giornate", icona: "fa-solid fa-tickets", colore: "#99f6e4", sbloccato: giornateTriplice >= 5, attuale: giornateTriplice, target: 5 },
+        { id: "triplice_impegno_5", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 5 giornate", icona: "fa-solid fa-clone", colore: "#99f6e4", sbloccato: giornateTriplice >= 5, attuale: giornateTriplice, target: 5 },
         { id: "triplice_impegno_10", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 10 giornate", icona: "fa-solid fa-layer-group", colore: "#c4b5fd", sbloccato: giornateTriplice >= 10, attuale: giornateTriplice, target: 10 },
         { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-star", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 },
         { id: "signore_delle_stanze", titolo: "Signore delle Stanze", descrizione: "Vinci come Mister all'interno di una stanza creata o a cui sei invitato", icona: "fa-solid fa-crown", colore: "#c4b5fd", sbloccato: missioniStanze.signoreDelleStanze, attuale: missioniStanze.signoreDelleStanze ? 1 : 0, target: 1 },
@@ -3780,7 +3780,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
                     '<span class="album-figurina-num">' + numeroTesto + ' ✓</span>' +
                     '</span>' +
                     '<span class="album-figurina-retro">' +
-                    '<span class="album-figurina-retro-rarita">◆ ' + cat.chiave + ' · ' + numeroTesto + '</span>' +
+                    '<span class="album-figurina-retro-rarita">' + numeroTesto + '</span>' +
                     '<span class="album-figurina-retro-desc">' + escapeHtmlStanze(t.descrizione) + '</span>' +
                     '<span class="album-figurina-retro-data">' + '✓ Ottenuta' + '</span>' +
                     '</span></span></button>';
@@ -3795,7 +3795,7 @@ function renderizzaBadgeMissioniProfilo(uData) {
                     '<span class="album-figurina-num">' + numeroTesto + '</span>' +
                     '</span>' +
                     '<span class="album-figurina-retro">' +
-                    '<span class="album-figurina-retro-rarita">◆ ' + cat.chiave + ' · ' + numeroTesto + '</span>' +
+                    '<span class="album-figurina-retro-rarita">' + numeroTesto + '</span>' +
                     '<span class="album-figurina-retro-desc">' + escapeHtmlStanze(t.descrizione) + '</span>' +
                     '<span class="album-figurina-retro-data">Progresso ' + attuale + '/' + t.target + '</span>' +
                     '</span></span></button>';

@@ -7098,3 +7098,21 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .album-figurina-retro-desc { font-size: 12.5px !important; }
 .album-figurina-nome { font-size: 13.5px !important; }
 #profilo-missioni-completate-section { scroll-margin-top: 16px; }
+
+/* [177] Album retro: solo numero, testo intero */
+.album-figurina-inner { height: 172px !important; }
+.album-figurina-retro { padding: 10px 7px !important; gap: 7px !important; }
+.album-figurina-retro-rarita { font-size: 13px !important; }
+.album-figurina-retro-desc { font-size: 11.5px !important; line-height: 1.35 !important; }
+.album-figurina-nome { font-size: 12.5px !important; }
+@media (max-width: 380px) {
+    .album-figurina-inner { height: 164px !important; }
+    .album-figurina-retro-desc { font-size: 10.5px !important; }
+}
+
+/* [178] Album 3 colonne: figurine, non colonne */
+.album-missioni-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; }
+.album-figurina-inner { height: 152px !important; }
+@media (max-width: 380px) {
+    .album-figurina-inner { height: 146px !important; }
+}
