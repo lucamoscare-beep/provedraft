@@ -6170,3 +6170,60 @@ body {
     border: 1px solid rgba(148, 163, 184, 0.25);
     border-radius: 999px; padding: 10px 18px;
 }
+
+/* [120] Home pulita come proposta: banner coerenti,
+   squadre iscritte in evidenza, font piu' leggibili */
+.hero-draft-btn {
+    background: linear-gradient(180deg, #ffe14d 0%, #ffe14d 48%, #ffc400 52%, #f5a300 100%) !important;
+    color: #141414 !important;
+    box-shadow: 0 6px 0 #b8860b, 0 16px 30px rgba(255, 196, 0, 0.30) !important;
+}
+/* Squadre totali iscritte: numero grande oro */
+.global-teams-box { justify-content: center; text-align: center; }
+.global-teams-box .kpi-left { flex-direction: column; gap: 2px; }
+.global-teams-box .kpi-left i { display: none; }
+#global-teams-card-title {
+    font-size: 15px; letter-spacing: 3px; color: #94a3b8;
+}
+.global-teams-badge-number {
+    font-size: 44px; line-height: 1; color: #ffd23f;
+}
+/* Banner voti / mister del mese / missioni: stessa famiglia */
+.home-status-banner, .home-mister-mese-banner, .home-new-mission-btn {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; text-align: left;
+    padding: 16px 18px; margin-bottom: 12px;
+    font-size: 16.5px; line-height: 1.35; color: #f8fafc;
+    cursor: pointer;
+}
+.home-status-banner i:first-child,
+.home-mister-mese-medal {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #ffe98a, #ffc400 65%, #d99a00);
+    color: #5c4300; font-size: 20px;
+    box-shadow: 0 6px 16px rgba(255, 196, 0, 0.25);
+}
+#home-status-text, .home-mister-mese-text { flex: 1; min-width: 0; }
+#home-mister-mese-title {
+    font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; text-transform: uppercase;
+    font-size: 21px; letter-spacing: 0.5px; display: block;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#home-mister-mese-sub { font-size: 14.5px; color: #cbd5e1; }
+/* Tue squadre / tue stanze */
+.my-teams-section-card, .home-stanze-card { padding: 18px; }
+.created-teams-list { font-size: 15.5px; }
+.stanze-home-all-btn {
+    font-family: var(--font-sport); font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    font-size: 17px; color: #ffd23f;
+    background: transparent; border: none; cursor: pointer;
+    padding: 10px 0 2px;
+}
+/* Leggibilita' generale Home senza andare a capo male */
+.hero-draft-sub { font-size: 17px; }
+.deadline-info { font-size: 15.5px; }
+.countdown-number { font-size: 30px; }
+.welcome-card p { font-size: 15px; }
