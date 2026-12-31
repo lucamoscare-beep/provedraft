@@ -7081,3 +7081,9 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .section-rosa .slot-nome.marquee-attivo {
     overflow: visible !important; text-overflow: clip !important;
 }
+
+/* [175] Registrazione compatta senza doppi titoli */
+.landing-feature-card h3 { font-size: 19px !important; }
+.landing-subtitle { font-size: 17px !important; }
+.landing-feature-card p { font-size: 15.5px !important; }
+.landing-feature-card { padding-top: 12px !important; padding-bottom: 12px !important; }
