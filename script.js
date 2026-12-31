@@ -2628,8 +2628,8 @@ function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
                     </div>
                     <div class="my-ranking-team-right">
                         <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i>
+                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
+                            <i class="fa-solid fa-chevron-right"></i>
                         </button>
                     </div>
                 </div>
@@ -2680,8 +2680,8 @@ function renderPaginaClassifica(page = 1) {
                 <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
                 <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
                 <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
+                        <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </td>
             `;
@@ -2698,8 +2698,8 @@ function renderPaginaClassifica(page = 1) {
                 <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
                 <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
                 <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
+                        <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </td>
             `;
@@ -2937,7 +2937,7 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
                     </div>
                     <div class="podium-side">
                         <div class="podium-score">${misterItem.punteggio} pt</div>
-                        <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-action-primary podium-eye-btn" title="Vedi Profilo Mister" aria-label="Vedi Profilo Mister">
+                        <button onclick="apriProfiloUtente('${misterItem.userId}')" class="btn-classifica-eye" title="Vedi Profilo Mister" aria-label="Vedi Profilo Mister">
                             <i class="fa-solid fa-user"></i>
                         </button>
                     </div>
@@ -2989,7 +2989,7 @@ function renderBoxMisterLoggato(righe, esistonoVoti) {
                     </div>
                     <div class="my-ranking-team-right">
                         <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
-                        <button onclick="apriProfiloUtente('${mioProfilo.userId}')" class="btn-action-primary btn-classifica-eye" title="Vedi Statistiche Mister" aria-label="Vedi Statistiche Mister">
+                        <button onclick="apriProfiloUtente('${mioProfilo.userId}')" class="btn-classifica-eye" title="Vedi Statistiche Mister" aria-label="Vedi Statistiche Mister">
                             <i class="fa-solid fa-chart-column"></i>
                         </button>
                     </div>
@@ -3053,7 +3053,7 @@ function renderPaginaMister(page = 1) {
             ${ptsHtml}
             <td class="cell-squadre-cnt" style="text-align:center; color:var(--accent-blue); font-weight:800;">${item.numeroSquadre}</td>
             <td class="cell-eye">
-                <button onclick="apriProfiloUtente('${item.userId}')" class="btn-action-primary btn-classifica-eye" title="Vedi Profilo Mister">
+                <button onclick="apriProfiloUtente('${item.userId}')" class="btn-classifica-eye" title="Vedi Profilo Mister">
                     <i class="fa-solid fa-user"></i>
                 </button>
             </td>
@@ -3257,8 +3257,8 @@ async function apriSchermataClassifica(giornata, opzioni) {
                         <div class="podium-side">
                             <div class="podium-score">${leaderCard.punteggio} pt</div>
                             <div class="podium-budget">Budget: ${leaderCard.budgetResiduo} cr</div>
-                            <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-action-primary podium-eye-btn" title="Vedi Formazione" aria-label="Vedi Formazione">
-                                <i class="fa-solid fa-eye"></i>
+                            <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
+                                <i class="fa-solid fa-chevron-right"></i>
                             </button>
                         </div>
                     `;

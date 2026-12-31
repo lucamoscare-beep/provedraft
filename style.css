@@ -6690,3 +6690,30 @@ button.btn-action-primary.btn-classifica-eye {
     font-size: 27px !important;
 }
 .my-ranking-box-title { font-size: 20px !important; }
+
+/* [144] Occhio semplice, proprie squadre azzurre, tabella ferma */
+button.btn-classifica-eye {
+    background: transparent !important; border: none !important;
+    box-shadow: none !important; color: #ffd23f !important;
+    width: auto !important; height: auto !important;
+    min-height: 0 !important; padding: 10px 6px !important;
+    font-size: 22px !important; cursor: pointer;
+}
+button.btn-classifica-eye:after { content: none !important; }
+.my-ranking-team-card {
+    border-left: 4px solid #38bdf8 !important;
+}
+.my-ranking-team-meta, .my-ranking-team-meta strong {
+    color: #38bdf8 !important;
+}
+.my-ranking-box-badge {
+    border-color: rgba(56,189,248,.6) !important; color: #38bdf8 !important;
+}
+.classifica-table-container { overflow-x: hidden !important; }
+.classifica-table { table-layout: fixed; width: 100%; }
+.classifica-table .col-pos { width: 13%; }
+.classifica-table .col-team { width: 30%; }
+.classifica-table .col-pts { width: 16%; }
+.classifica-table .col-cred { width: 14%; }
+.classifica-table .col-user { width: 19%; }
+.classifica-table .cell-eye { width: 8%; text-align: center; }
