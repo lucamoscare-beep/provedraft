@@ -4784,13 +4784,37 @@ function renderPlayers() {
         const card = document.createElement("div");
         card.className = `player-card ${p.ruolo}${isSuper ? " super-player" : ""}`;
         card.onclick = () => {
-            card.classList.add("is-picked");
+            if (container.dataset.sceltaInCorso) return;
+            container.dataset.sceltaInCorso = "1";
+            card.classList.add("is-picked", "carta-scelta-volo");
+            container.querySelectorAll(".player-card").forEach(c => {
+                if (c !== card) c.classList.add("carta-spenta");
+            });
             if (document.activeElement && typeof document.activeElement.blur === "function") {
                 document.activeElement.blur();
             }
+            const rosaEl = document.querySelector(".section-rosa");
+            if (rosaEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const r = card.getBoundingClientRect();
+                const t = rosaEl.getBoundingClientRect();
+                const clone = card.cloneNode(true);
+                clone.className += " carta-volante";
+                clone.style.left = r.left + "px";
+                clone.style.top = r.top + "px";
+                clone.style.width = r.width + "px";
+                clone.style.height = r.height + "px";
+                document.body.appendChild(clone);
+                requestAnimationFrame(() => {
+                    clone.style.transform = "translate(" + (t.left + t.width / 2 - (r.left + r.width / 2)) + "px," +
+                        (t.top + 40 - (r.top + r.height / 2)) + "px) scale(.35)";
+                    clone.style.opacity = "0";
+                });
+                setTimeout(() => clone.remove(), 680);
+            }
             setTimeout(() => {
+                delete container.dataset.sceltaInCorso;
                 draft(p.nome);
-            }, 110);
+            }, 620);
         };
 
         card.innerHTML = `

@@ -6876,3 +6876,20 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     font-size: 17px; line-height: 1.45;
     color: #38bdf8; font-weight: 700;
 }
+
+/* [161] Effetto scelta carta draft */
+#main-app .player-card { transition: transform .25s ease, opacity .25s ease, filter .25s ease; }
+#main-app .player-card.carta-scelta-volo {
+    transform: translateY(-10px) scale(1.05);
+    border-color: #ffd23f !important;
+    box-shadow: 0 14px 34px rgba(255,210,63,.45) !important;
+    z-index: 3;
+}
+#main-app .player-card.carta-spenta {
+    opacity: .28; filter: grayscale(.7); transform: scale(.96);
+}
+.carta-volante {
+    position: fixed; z-index: 9999; margin: 0 !important;
+    pointer-events: none; opacity: 1;
+    transition: transform .62s cubic-bezier(.3,.7,.3,1), opacity .62s ease;
+}
