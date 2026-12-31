@@ -6743,3 +6743,6 @@ button.btn-classifica-eye { font-size: 24px !important; padding: 6px !important;
 
 /* [148] Occhio Lucide */
 .lucide-eye { width: 27px; height: 27px; display: block; }
+
+/* [149] Occhio azzurro */
+button.btn-classifica-eye { color: #38bdf8 !important; }
