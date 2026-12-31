@@ -2142,7 +2142,18 @@ async function handleRegister(e) {
                 creatoIl: new Date()
             }, { merge: true });
         } catch (fsErr) {
+            // [114] Niente silenzio: riprova una volta e, se il
+            // documento manca ancora, avvisa. Al prossimo login
+            // assicuraDocumentoUtente lo ricrea comunque.
             console.warn("Errore scrittura profilo Firestore:", fsErr);
+            try {
+                await new Promise(r => setTimeout(r, 1200));
+                await assicuraDocumentoUtente(res.user);
+            } catch (fsErr2) {
+                mostraNotifica("Profilo da completare",
+                    "Account creato, ma il profilo non si è salvato. Chiudi e riapri l'app: si sistema da solo al prossimo accesso.",
+                    "warning");
+            }
         }
 
         const modal = document.getElementById('auth-modal');
