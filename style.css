@@ -6928,3 +6928,32 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     background: #38bdf8 !important; color: #fff !important;
     border: none !important; box-shadow: none !important;
 }
+
+/* [163] Font modali leggibili su mobile */
+.custom-modal-card h3, .new-mission-modal-title {
+    font-size: 25px !important; line-height: 1.2;
+}
+.custom-modal-card p, .new-mission-modal-text {
+    font-size: 17px !important; line-height: 1.55;
+}
+#selection-modal .modal-player-item {
+    padding: 15px 14px !important; min-height: 68px;
+    align-items: center;
+}
+#selection-modal .modal-player-item .marquee-text {
+    font-size: 19px !important; font-weight: 800; color: #fff !important;
+}
+#selection-modal .modal-player-item > div > span {
+    font-size: 15.5px !important; color: #cbd5e1 !important;
+}
+#selection-modal .modal-player-item > div:last-child span {
+    font-size: 14.5px !important; font-weight: 800; white-space: nowrap;
+}
+.custom-modal-card button, .new-mission-modal-card button {
+    font-size: 16.5px !important; min-height: 50px;
+}
+@media (max-width: 767px) {
+    .custom-modal-card, .new-mission-modal-card {
+        width: calc(100vw - 24px) !important; max-width: 520px;
+    }
+}
