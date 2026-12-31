@@ -6811,3 +6811,33 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 @media (prefers-reduced-motion: reduce) {
     .btn-missioni-statistiche:after { animation: none; }
 }
+
+/* [157] Box statistiche proposta, icone azzurre, testi bianchi */
+#profilo-screen .stats-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 12px;
+}
+#profilo-screen .stat-box {
+    background: linear-gradient(155deg,#0d1d42,#060d22) !important;
+    border: 1px solid rgba(56,189,248,.45) !important;
+    border-radius: 20px !important; padding: 18px 16px !important;
+    text-align: left !important; box-shadow: none !important;
+}
+#profilo-screen .stat-box i {
+    color: #38bdf8 !important; font-size: 27px !important;
+    width: 52px; height: 52px; display: grid; place-items: center;
+    border: 2px solid rgba(56,189,248,.55); border-radius: 50%;
+    margin-bottom: 10px;
+}
+#profilo-screen .stat-box .stat-lbl {
+    color: #fff !important; font-family: var(--font-sport);
+    font-style: italic; font-weight: 800; font-size: 16px !important;
+    text-transform: uppercase; letter-spacing: .4px;
+}
+#profilo-screen .stat-box .stat-val {
+    color: #fff !important; font-family: var(--font-sport);
+    font-weight: 800; font-size: 30px !important; line-height: 1.1;
+}
+.mister-mese-profilo-icona {
+    width: 74px; height: 74px; object-fit: contain; display: block;
+}
