@@ -6388,3 +6388,16 @@ body {
 @media (max-width: 380px) {
     .global-teams-badge-number { min-width: 88px; }
 }
+
+/* [128] Numero squadre grande quasi quanto il box */
+#welcome-screen .top-info-card.global-teams-box {
+    padding: 10px; min-height: 132px;
+}
+.global-teams-badge-number {
+    min-width: 118px;
+    font-size: clamp(96px, 30vw, 124px);
+    line-height: 0.9; padding: 0 14px;
+}
+@media (max-width: 380px) {
+    .global-teams-badge-number { min-width: 100px; }
+}
