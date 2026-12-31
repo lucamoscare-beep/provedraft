@@ -6993,3 +6993,20 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .player-team { margin-bottom: 5px !important; }
 #main-app .player-role-letter { margin-bottom: 6px !important; }
 #main-app .player-match-badge { margin: 0 auto 6px !important; }
+
+/* [168] Box crediti residui leggibile, colori budget invariati */
+.dash-card-row.budget .title-text {
+    font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; font-size: 23px !important; color: #fff !important;
+    text-transform: uppercase;
+}
+.dash-card-row.budget .sub-text {
+    font-size: 15px !important; color: #cbd5e1 !important; line-height: 1.35;
+}
+.dash-card-row.budget .dash-card-badge {
+    font-family: var(--font-sport); font-weight: 800;
+    font-size: 34px !important; line-height: 1;
+    padding: 9px 16px !important; min-width: 92px;
+    background: #050b18 !important; border-width: 2px !important;
+}
+.dash-card-row.budget .dash-card-left i { font-size: 24px; }
