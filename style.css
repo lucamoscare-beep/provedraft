@@ -6481,3 +6481,45 @@ body {
 .footer-nav-tile.active-nav.tile-purple .footer-nav-label { color: #c4b5fd !important; }
 .footer-nav-tile.active-nav.tile-emerald .footer-nav-label { color: #10b981 !important; }
 .footer-nav-tile.active-nav.tile-amber .footer-nav-label { color: #f59e0b !important; }
+
+/* [135] Voti in linea navy/blu/oro; contattaci icona */
+#welcome-screen #home-status-banner.home-status-banner {
+    background: linear-gradient(155deg, #0d1d42, #060d22) !important;
+    border: 1px solid rgba(56, 189, 248, 0.4) !important;
+    border-radius: 20px !important;
+    box-shadow: none !important;
+}
+#welcome-screen #home-status-banner #home-status-text {
+    color: #fff !important;
+    font-family: var(--font-sport); font-style: italic;
+    font-weight: 800; text-transform: uppercase;
+    font-size: 21px; letter-spacing: .4px;
+}
+#welcome-screen #home-status-banner i:first-child {
+    background: radial-gradient(circle at 35% 30%, #ffe98a, #ffc400 65%, #d99a00) !important;
+    color: #5c4300 !important; border: none !important;
+    border-radius: 50% !important;
+}
+#welcome-screen #home-status-banner .home-status-arrow {
+    color: #38bdf8 !important;
+}
+.welcome-top-strip {
+    display: flex; flex-wrap: nowrap; gap: 8px;
+    justify-content: center; align-items: center;
+}
+.welcome-top-strip .scopri-di-piu-btn {
+    white-space: nowrap; padding: 10px 14px;
+}
+
+/* [136] Istruzioni e Regolamento leggibili mobile */
+.istruzioni-boxino-header { font-size: 19px !important; }
+.rule-box h4 { font-size: 18px !important; line-height: 1.35; }
+.rule-box p { font-size: 16px !important; line-height: 1.6 !important; }
+#regolamento-screen .regolamento-card-title { font-size: 20px !important; line-height: 1.35; }
+#regolamento-screen .regolamento-intro-p,
+#regolamento-screen .regolamento-list li,
+#regolamento-screen p,
+#regolamento-screen li {
+    font-size: 16.5px !important; line-height: 1.65 !important;
+}
+#regolamento-screen h2 { font-size: 24px !important; }
