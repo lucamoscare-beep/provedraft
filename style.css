@@ -7042,3 +7042,13 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     text-transform: uppercase; letter-spacing: .4px;
 }
 #btn-draft-reset i { color: #ffd23f; }
+
+/* [170] Testo skip piu' piccolo */
+.skip-txt span { font-size: 15.5px !important; }
+
+/* [171] Testo skip come Skip esauriti */
+.skip-txt span {
+    font-family: inherit !important; font-style: normal !important;
+    font-weight: 800 !important; font-size: 13px !important;
+    text-transform: none !important; letter-spacing: normal !important;
+}
