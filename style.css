@@ -6523,3 +6523,30 @@ body {
     font-size: 16.5px !important; line-height: 1.65 !important;
 }
 #regolamento-screen h2 { font-size: 24px !important; }
+
+/* [137] Luccichio voti + effetto Mister oro */
+#welcome-screen #home-status-banner.home-status-banner {
+    position: relative; overflow: hidden;
+}
+#welcome-screen #home-status-banner.home-status-banner:after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 48%, transparent 62%);
+    transform: translateX(-120%);
+    animation: voti-luccichio 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes voti-luccichio {
+    0%, 55% { transform: translateX(-120%); }
+    85%, 100% { transform: translateX(120%); }
+}
+.home-mister-carta {
+    animation: mister-oro-bagliore 2.8s ease-in-out infinite;
+}
+@keyframes mister-oro-bagliore {
+    0%, 100% { filter: drop-shadow(0 0 3px rgba(255,210,63,.35)); }
+    50% { filter: drop-shadow(0 0 12px rgba(255,210,63,.85)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #welcome-screen #home-status-banner.home-status-banner:after,
+    .home-mister-carta { animation: none; }
+}
