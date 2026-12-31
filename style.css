@@ -7052,3 +7052,32 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     font-weight: 800 !important; font-size: 13px !important;
     text-transform: none !important; letter-spacing: normal !important;
 }
+
+/* [172] Nomi calciatori rosa piu' grandi */
+.section-rosa .slot-nome {
+    font-size: 15.5px !important; font-weight: 800; line-height: 1.3;
+}
+.section-rosa .slot { padding-top: 10px !important; padding-bottom: 10px !important; }
+
+/* [173] Nomi rosa ancora grandi senza tagli, registrazione leggibile */
+.section-rosa .slot-nome {
+    font-size: 17px !important; white-space: normal !important;
+    overflow: visible !important; text-overflow: clip !important;
+    overflow-wrap: anywhere;
+}
+.section-rosa .slot-nome-wrap { overflow: visible !important; }
+.landing-subtitle { font-size: 19px !important; line-height: 1.55 !important; }
+.landing-feature-card h3 { font-size: 22px !important; line-height: 1.25; }
+.landing-feature-card p { font-size: 17px !important; line-height: 1.55 !important; }
+.feature-tag { font-size: 12px !important; }
+.auth-form-desc { font-size: 16.5px !important; line-height: 1.5; }
+
+/* [174] Nomi rosa su una riga, scorrono se lunghi */
+.section-rosa .slot-nome {
+    white-space: nowrap !important; overflow: hidden !important;
+    text-overflow: ellipsis !important; overflow-wrap: normal;
+}
+.section-rosa .slot-nome-wrap { overflow: hidden !important; }
+.section-rosa .slot-nome.marquee-attivo {
+    overflow: visible !important; text-overflow: clip !important;
+}
