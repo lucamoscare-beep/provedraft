@@ -6717,3 +6717,26 @@ button.btn-classifica-eye:after { content: none !important; }
 .classifica-table .col-cred { width: 14%; }
 .classifica-table .col-user { width: 19%; }
 .classifica-table .cell-eye { width: 8%; text-align: center; }
+
+/* [145] Occhio di ieri, allineato a Podio/Top 10 */
+button.btn-classifica-eye { font-size: 24px !important; padding: 6px !important; }
+.my-ranking-team-right {
+    display: flex; align-items: center; gap: 8px;
+}
+.my-ranking-tier-pill { align-self: center; }
+
+/* [146] Coppe medaglione podio */
+.podium-rank-badge svg, .podium-rank-badge img {
+    width: 58px; height: 58px; padding: 12px;
+    border-radius: 50%; border: 3px solid currentColor;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(255,255,255,.04));
+    box-sizing: border-box;
+}
+.podium-card.gold .podium-rank-badge { color: #ffd23f; }
+.podium-card.gold .podium-rank-badge svg { box-shadow: 0 0 22px rgba(255,210,63,.45); }
+.podium-card.silver .podium-rank-badge { color: #e5e7eb; }
+.podium-card.bronze .podium-rank-badge { color: #f59e0b; }
+.podium-score { color: #ffd23f !important; }
+.podium-card .podium-rank-badge .podium-cup {
+    width: 58px !important; height: 58px !important;
+}
