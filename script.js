@@ -2171,6 +2171,36 @@ async function handleLogin(e) {
     }
 }
 
+
+// [113] Auto-riparazione profilo: account Auth senza documento
+// utenti (registrazione con scrittura Firestore fallita, login
+// Google, documento cancellato) -> Statistiche dava
+// "Utente Non Trovato". Al login, se manca, lo ricreiamo dai
+// dati Auth; squadre/draftTentati partono da zero perche' in
+// quel documento non c'era nulla da conservare.
+async function assicuraDocumentoUtente(user) {
+    if (!user) return null;
+    const ref = db.collection("utenti").doc(user.uid);
+    const snap = await ref.get();
+    if (snap.exists) return snap.data();
+    const username = (user.displayName || "").trim() ||
+        ((user.email || "").split("@")[0] || "Mister");
+    const dati = {
+        username: username,
+        displayName: username,
+        nome: "",
+        cognome: "",
+        email: user.email || "",
+        squadre: [],
+        draftTentati: 0,
+        onboardingVisto: false,
+        tourVisto: false,
+        creatoIl: new Date()
+    };
+    await ref.set(dati, { merge: true });
+    return dati;
+}
+
 auth.onAuthStateChanged(async (user) => {
     const modal = document.getElementById('auth-modal');
     const globalHeader = document.getElementById('global-header-bar');
@@ -2184,9 +2214,8 @@ auth.onAuthStateChanged(async (user) => {
 
         let displayUsername = getRealUsername(null, user);
         try {
-            const userDoc = await db.collection("utenti").doc(user.uid).get();
-            if (userDoc.exists) {
-                const uData = userDoc.data();
+            const uData = await assicuraDocumentoUtente(user);
+            if (uData) {
                 displayUsername = getRealUsername(uData, user);
                 controllaRuoloAdmin(uData);
                 aggiornaAvatarGrafica(uData.photoURL || null);
@@ -3790,8 +3819,14 @@ async function apriProfiloUtente(targetUserId) {
     });
 
     try {
-        const userDoc = await db.collection("utenti").doc(targetUserId).get();
+        let userDoc = await db.collection("utenti").doc(targetUserId).get();
         if (richiestaSeq !== profiloRichiestaSeq) return; // profilo cambiato nel frattempo
+        if (!userDoc.exists && isViewingOwnProfile && currentUser) {
+            // [113] Proprio profilo senza documento: ricrealo e rileggi.
+            try { await assicuraDocumentoUtente(currentUser); } catch (e) {}
+            userDoc = await db.collection("utenti").doc(targetUserId).get();
+            if (richiestaSeq !== profiloRichiestaSeq) return;
+        }
         if (!userDoc.exists) {
             mostraNotifica("Utente Non Trovato", "Impossibile trovare i dati dell'utente richiesto.", "error");
             tornaAllaHome();
