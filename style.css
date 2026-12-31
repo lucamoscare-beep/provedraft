@@ -6336,3 +6336,16 @@ body {
     border-radius: 0; box-shadow: none;
     object-fit: contain; background: transparent;
 }
+
+/* [125] Squadre iscritte mobile: niente tagli */
+.global-teams-texts { min-width: 0; flex: 1; }
+.global-teams-heading { font-size: clamp(24px, 7.2vw, 40px); }
+.global-teams-giornata { font-size: clamp(19px, 5.4vw, 28px); }
+.global-teams-badge-number {
+    min-width: 68px; font-size: clamp(38px, 11vw, 52px);
+    padding: 12px 14px;
+}
+@media (max-width: 380px) {
+    .global-teams-box { padding: 16px; gap: 12px; }
+    .global-teams-badge-number { min-width: 60px; }
+}
