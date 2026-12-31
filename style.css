@@ -6461,3 +6461,23 @@ body {
 #welcome-screen .global-teams-badge-number.cifre-5 {
     font-size: 22px; min-width: 92px; padding: 12px 10px;
 }
+
+/* [134] Footer grigio, attiva nel suo colore */
+.footer-nav-tile i {
+    background: rgba(148, 163, 184, 0.10) !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+.footer-nav-tile .footer-nav-label { color: #94a3b8 !important; }
+.footer-nav-tile.active-nav.tile-sky i { background: rgba(56,189,248,.16) !important; color: #38bdf8 !important; border-color: rgba(56,189,248,.55) !important; }
+.footer-nav-tile.active-nav.tile-gold i { background: rgba(251,191,36,.16) !important; color: #fbbf24 !important; border-color: rgba(251,191,36,.55) !important; }
+.footer-nav-tile.active-nav.tile-blue i { background: rgba(56,189,248,.16) !important; color: #38bdf8 !important; border-color: rgba(56,189,248,.55) !important; }
+.footer-nav-tile.active-nav.tile-purple i { background: rgba(167,139,250,.16) !important; color: #c4b5fd !important; border-color: rgba(167,139,250,.55) !important; }
+.footer-nav-tile.active-nav.tile-emerald i { background: rgba(16,185,129,.16) !important; color: #10b981 !important; border-color: rgba(16,185,129,.55) !important; }
+.footer-nav-tile.active-nav.tile-amber i { background: rgba(245,158,11,.16) !important; color: #f59e0b !important; border-color: rgba(245,158,11,.55) !important; }
+.footer-nav-tile.active-nav.tile-sky .footer-nav-label { color: #38bdf8 !important; }
+.footer-nav-tile.active-nav.tile-gold .footer-nav-label { color: #fbbf24 !important; }
+.footer-nav-tile.active-nav.tile-blue .footer-nav-label { color: #38bdf8 !important; }
+.footer-nav-tile.active-nav.tile-purple .footer-nav-label { color: #c4b5fd !important; }
+.footer-nav-tile.active-nav.tile-emerald .footer-nav-label { color: #10b981 !important; }
+.footer-nav-tile.active-nav.tile-amber .footer-nav-label { color: #f59e0b !important; }
