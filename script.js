@@ -4416,7 +4416,7 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
                 const rInfo = sq.votiGiornata[ris.nome];
                 const haVoto = rInfo && rInfo.sv !== true && rInfo.voto > 0;
                 const votoTxt = haVoto ? `Voto ${rInfo.voto}` : "S.V.";
-                const fantaVal = haVoto ? (rInfo.fantavoto > 0 ? rInfo.fantavoto : 0) : 0;
+                const fantaVal = haVoto ? rInfo.fantavoto : 0;
                 const fantaTxt = haVoto ? `FV ${fantaVal}` : "FV 0";
                 const statoSub = subentratiSet.has(ris.nome)
                     ? `<span style="color:var(--accent-gold); font-weight:700; margin-left:4px;">• Subentrato</span>`
@@ -5582,7 +5582,7 @@ async function verificaECalcolaVotiAutomaticamente() {
                                 }
                                 eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
                             }
-                            totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
+                            totaleSquadra += (eff && !eff.sv ? eff.fantavoto : 0);
                         });
 
                         sq.votiGiornata = votiObj;
@@ -5698,7 +5698,7 @@ function mostraTabellinoVoti(sq) {
             eff = { ...vInfo, voto: votoTit, fantavoto: parseVotoNum(vInfo.fantavoto) };
         }
 
-        const fantaEff = eff.sv ? 0 : (eff.fantavoto > 0 ? eff.fantavoto : eff.voto);
+        const fantaEff = eff.sv ? 0 : eff.fantavoto;
         totale += fantaEff;
         const diff = Math.round((fantaEff - eff.voto) * 10) / 10;
         const diffHtml = (!eff.sv && diff !== 0)
@@ -6521,7 +6521,7 @@ async function adminEseguiRicalcoloGiornata() {
                             }
                             eff = riservaValida ? riservaValida.info : { voto: 0, fantavoto: 0, sv: true };
                         }
-                        totaleSquadra += (eff && eff.fantavoto > 0 ? eff.fantavoto : 0);
+                        totaleSquadra += (eff && !eff.sv ? eff.fantavoto : 0);
                     });
 
                     sq.votiGiornata = votiObj;
