@@ -6439,3 +6439,17 @@ body {
         font-size: 48px; padding: 12px 14px; min-width: 84px;
     }
 }
+
+/* [132] Box squadre piu' piccolo, numero come countdown */
+#welcome-screen .top-info-card.global-teams-box {
+    padding: 12px 16px;
+}
+#welcome-screen .global-teams-badge-number {
+    font-size: 30px; min-width: 72px; padding: 10px 14px;
+    border-radius: 12px;
+}
+@media (max-width: 400px) {
+    #welcome-screen .global-teams-badge-number {
+        font-size: 30px; min-width: 66px; padding: 9px 12px;
+    }
+}
