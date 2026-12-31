@@ -6786,3 +6786,28 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 
 /* [155] Tab Mister del Mese senza ombra */
 #tab-classifica-mese.active { box-shadow: none !important; }
+
+/* [156] Pulsante Missioni Statistiche azzurro con luccichio */
+.btn-missioni-statistiche {
+    position: relative; overflow: hidden; flex: none;
+    background: linear-gradient(180deg,#38bdf8,#0284c7);
+    color: #fff; border: none; border-radius: 14px;
+    padding: 12px 18px; font-family: var(--font-sport);
+    font-style: italic; font-weight: 800; font-size: 17px;
+    text-transform: uppercase; letter-spacing: .5px;
+    box-shadow: none !important; cursor: pointer;
+}
+.btn-missioni-statistiche:after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%);
+    transform: translateX(-130%);
+    animation: missioni-shine 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes missioni-shine {
+    0%,55% { transform: translateX(-130%); }
+    85%,100% { transform: translateX(130%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn-missioni-statistiche:after { animation: none; }
+}
