@@ -2328,6 +2328,8 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
         const badgeEl = document.getElementById("total-global-teams-count");
         if (badgeEl) {
             badgeEl.innerText = conteggioTotale;
+            badgeEl.classList.toggle("cifre-4", String(conteggioTotale).length === 4);
+            badgeEl.classList.toggle("cifre-5", String(conteggioTotale).length >= 5);
             badgeEl.style.cursor = "pointer";
             badgeEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
