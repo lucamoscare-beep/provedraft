@@ -2629,7 +2629,7 @@ function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
                     <div class="my-ranking-team-right">
                         <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
                         <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
-                            <i class="fa-solid fa-eye"></i>
+                            <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
                 </div>
@@ -2681,7 +2681,7 @@ function renderPaginaClassifica(page = 1) {
                 <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
                 <td class="cell-eye">
                     <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
+                        <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                 </td>
             `;
@@ -2699,7 +2699,7 @@ function renderPaginaClassifica(page = 1) {
                 <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
                 <td class="cell-eye">
                     <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
-                        <i class="fa-solid fa-eye"></i>
+                        <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                 </td>
             `;
@@ -2721,7 +2721,7 @@ function renderPaginaClassifica(page = 1) {
         }
         navHtml += `
             <button type="button" class="btn-page-nav" onclick="vaiAPaginaClassifica(${classificaCurrentPage + 1})" ${classificaCurrentPage === totalPages ? "disabled" : ""} title="Pagina successiva">
-                <i class="fa-solid fa-eye"></i>
+                <i class="fa-solid fa-chevron-right"></i>
             </button>
         `;
         paginationEl.innerHTML = navHtml;
@@ -3075,7 +3075,7 @@ function renderPaginaMister(page = 1) {
         }
         navHtml += `
             <button type="button" class="btn-page-nav" onclick="vaiAPaginaMister(${misterCurrentPage + 1})" ${misterCurrentPage === totalPages ? "disabled" : ""} title="Pagina successiva">
-                <i class="fa-solid fa-eye"></i>
+                <i class="fa-solid fa-chevron-right"></i>
             </button>
         `;
         paginationEl.innerHTML = navHtml;
@@ -3258,7 +3258,7 @@ async function apriSchermataClassifica(giornata, opzioni) {
                             <div class="podium-score">${leaderCard.punteggio} pt</div>
                             <div class="podium-budget">Budget: ${leaderCard.budgetResiduo} cr</div>
                             <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
-                                <i class="fa-solid fa-eye"></i>
+                                <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </div>
                     `;

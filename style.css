@@ -6740,3 +6740,6 @@ button.btn-classifica-eye { font-size: 24px !important; padding: 6px !important;
 .podium-card .podium-rank-badge .podium-cup {
     width: 58px !important; height: 58px !important;
 }
+
+/* [148] Occhio Lucide */
+.lucide-eye { width: 27px; height: 27px; display: block; }
