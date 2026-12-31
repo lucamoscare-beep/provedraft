@@ -1984,7 +1984,7 @@ function initCountdown() {
         });
 
         const textEl = document.getElementById("welcome-deadline-text");
-        if (textEl) textEl.innerText = `Iscrivi le tue squadre alla giornata ${ACTIVE_MATCHDAY} entro l'inizio della prima partita:`;
+        if (textEl) textEl.innerText = `Iscrivi le tue squadre alla giornata ${ACTIVE_MATCHDAY} entro:`;
         const heroGiornata = document.getElementById("hero-giornata-label");
         if (heroGiornata) heroGiornata.innerText = `GIORNATA ${ACTIVE_MATCHDAY}`;
     }
@@ -2334,7 +2334,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
 
         const titleEl = document.getElementById("global-teams-card-title");
         if (titleEl) {
-            titleEl.innerText = `Squadre iscritte al Turno ${giornataCorrente}`;
+            titleEl.innerText = `Giornata ${giornataCorrente}`;
             titleEl.style.cursor = "pointer";
             titleEl.onclick = () => apriSchermataClassifica(giornataCorrente);
         }

@@ -6227,3 +6227,30 @@ body {
 .deadline-info { font-size: 15.5px; }
 .countdown-number { font-size: 30px; }
 .welcome-card p { font-size: 15px; }
+
+/* [121] Correzioni Home: titolo centrato, pulsante piu'
+   grande, squadre iscritte orizzontale come allegato */
+.hero-draft-card { text-align: center; }
+.hero-call-title { text-align: center; margin-left: auto; margin-right: auto; }
+.hero-draft-btn { font-size: 34px !important; min-height: 76px; }
+.home-section-title { margin: 18px 0 10px; text-align: left; }
+.home-section-title span { color: #38bdf8; }
+.global-teams-box {
+    display: flex; flex-direction: row; align-items: center;
+    justify-content: space-between; gap: 16px;
+    padding: 20px 22px; text-align: left;
+}
+#global-teams-card-title {
+    font-family: 'Barlow', sans-serif; font-weight: 500;
+    text-transform: none; letter-spacing: 0;
+    font-size: 21px; color: #e2e8f0; white-space: nowrap;
+}
+.global-teams-badge-number {
+    font-size: 38px; color: #fff; white-space: nowrap;
+}
+.global-teams-badge-number small {
+    font-size: 24px; font-weight: 700; color: #e2e8f0;
+}
+@media (min-width: 768px) {
+    .hero-call-title { text-align: center; }
+}
