@@ -6893,3 +6893,38 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     pointer-events: none; opacity: 1;
     transition: transform .62s cubic-bezier(.3,.7,.3,1), opacity .62s ease;
 }
+
+/* [162] Modali: box e tasti sempre leggibili */
+.custom-modal-card, .new-mission-modal-card {
+    background: linear-gradient(160deg,#0d1d42,#060d22) !important;
+    color: #fff !important; border: 1px solid rgba(56,189,248,.5);
+}
+.custom-modal-card p, .new-mission-modal-card p,
+.new-mission-modal-text, .custom-modal-card span {
+    color: #e2e8f0;
+}
+.custom-modal-card .btn-action-primary,
+.new-mission-modal-go,
+#selection-modal .btn-action-primary {
+    background: linear-gradient(180deg,#ffe066,#ffc400) !important;
+    color: #111827 !important; border: none !important;
+    box-shadow: none !important; font-size: 16px !important;
+    font-weight: 800; padding: 13px 18px !important;
+}
+.new-mission-modal-later {
+    background: linear-gradient(180deg,#38bdf8,#0284c7) !important;
+    color: #fff !important; border: none !important;
+    box-shadow: none !important; font-size: 16px !important;
+    font-weight: 800; padding: 13px 18px !important;
+}
+.custom-modal-card .btn-action-danger,
+#selection-modal .btn-action-danger {
+    background: linear-gradient(180deg,#ef4444,#b91c1c) !important;
+    color: #fff !important; border: none !important;
+    box-shadow: none !important; font-size: 16px !important;
+    font-weight: 800; padding: 13px 18px !important;
+}
+.istruzioni-boxino-close {
+    background: #38bdf8 !important; color: #fff !important;
+    border: none !important; box-shadow: none !important;
+}
