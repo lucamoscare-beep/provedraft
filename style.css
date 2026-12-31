@@ -6371,3 +6371,20 @@ body {
 #welcome-screen .top-info-card.global-teams-box {
     width: 100%; padding: 18px;
 }
+
+/* [127] Numero squadre alto quasi come il box */
+#welcome-screen .top-info-card.global-teams-box {
+    align-items: stretch; padding: 14px;
+}
+.global-teams-texts {
+    display: flex; flex-direction: column; justify-content: center;
+}
+.global-teams-badge-number {
+    display: grid; place-items: center;
+    min-width: 104px; align-self: stretch;
+    font-size: clamp(72px, 22vw, 96px);
+    padding: 6px 16px; border-radius: 16px;
+}
+@media (max-width: 380px) {
+    .global-teams-badge-number { min-width: 88px; }
+}
