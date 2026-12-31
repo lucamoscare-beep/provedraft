@@ -6967,3 +6967,19 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     45% { transform: scale(1.14); box-shadow: 0 0 24px rgba(255,210,63,.75); }
     100% { transform: scale(1); }
 }
+
+/* [166] Card draft con respiro tra i testi */
+#main-app .player-card {
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 16px !important; padding-bottom: 14px !important;
+    min-height: 178px;
+}
+#main-app .player-card > div:first-of-type {
+    display: flex; flex-direction: column; align-items: center;
+    width: 100%; flex: 1;
+}
+#main-app .player-name { margin-bottom: 9px !important; line-height: 1.25; }
+#main-app .player-team { margin-bottom: 11px !important; line-height: 1.3; }
+#main-app .player-role-letter { margin: 0 auto 13px !important; }
+#main-app .player-match-badge { margin: auto auto 10px !important; }
+#main-app .valore-badge-draft { margin-top: 0 !important; }
