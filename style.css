@@ -6401,3 +6401,16 @@ body {
 @media (max-width: 380px) {
     .global-teams-badge-number { min-width: 100px; }
 }
+
+/* [129] Box come prima, numero che lo riempie */
+#welcome-screen .top-info-card.global-teams-box {
+    min-height: 0; padding: 14px 16px; align-items: stretch;
+}
+.global-teams-badge-number {
+    align-self: stretch; display: grid; place-items: center;
+    min-width: 92px; padding: 0 12px;
+    font-size: clamp(64px, 19vw, 82px); line-height: 0.85;
+}
+@media (max-width: 380px) {
+    .global-teams-badge-number { min-width: 80px; }
+}
