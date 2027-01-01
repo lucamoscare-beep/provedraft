@@ -7245,3 +7245,28 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #draft-panel { padding: 14px !important; }
 #draft-panel h2 { font-size: 27px !important; }
 #main-app .players-container { gap: 8px !important; }
+
+/* [184] Box draft diviso netto e piu' basso */
+#main-app .player-card { min-height: 68px !important; padding: 8px 13px !important; }
+.draft-side-count, .draft-side-skip { min-height: 68px !important; }
+.draft-card-main { width: 100%; min-width: 0; position: relative; z-index: 1; }
+#main-app .player-name { font-size: 22px !important; margin: 0 0 2px !important; max-width: 100% !important; }
+.draft-card-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.draft-card-info { min-width: 0; }
+#main-app .player-team { margin: 0 !important; font-size: 13px !important; line-height: 1.15; }
+#main-app .player-match-badge { margin: 1px 0 0 !important; font-size: 13px !important; line-height: 1.15; }
+.draft-card-right { display: flex; align-items: center; gap: 10px; flex: none; }
+#main-app .player-role-letter {
+    position: static !important; transform: none !important;
+    width: 32px !important; height: 32px !important; font-size: 18px !important;
+    margin: 0 !important;
+}
+#main-app .valore-badge-draft {
+    position: static !important; transform: none !important;
+    font-size: 21px !important; margin: 0 !important;
+}
+#main-app .players-container { gap: 7px !important; }
+#draft-panel { padding: 12px !important; }
+#draft-panel h2 { font-size: 25px !important; }

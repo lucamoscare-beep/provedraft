@@ -4830,17 +4830,23 @@ function renderPlayers() {
 
         card.innerHTML = `
             ${isSuper ? `<span class="player-crown-head" title="Valore superiore a 100 crediti"><i class="fa-solid fa-crown"></i></span>` : ""}
-            <div style="width: 100%; min-width: 0;">
+            <div class="draft-card-main">
                 <div class="player-name">
                     <div class="marquee-container">
                         <span class="marquee-text">${p.nome}</span>
                     </div>
                 </div>
-                <div class="player-team">${p.squadra}</div>
-                <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
-                <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}"><i class="fa-regular fa-calendar"></i> ${partitaLabel || "-"}</div>
+                <div class="draft-card-bottom">
+                    <div class="draft-card-info">
+                        <div class="player-team">${p.squadra}</div>
+                        <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}"><i class="fa-regular fa-calendar"></i> ${partitaLabel || "-"}</div>
+                    </div>
+                    <div class="draft-card-right">
+                        <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
+                        <div class="valore-badge-draft"><i class="fa-solid fa-coins"></i> ${p.valore}</div>
+                    </div>
+                </div>
             </div>
-            <div class="valore-badge-draft"><i class="fa-solid fa-coins"></i> ${p.valore}</div>
         `;
         container.appendChild(card);
     });
