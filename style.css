@@ -7652,3 +7652,21 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .player-card .player-name .marquee-container { overflow: hidden !important; }
 #main-app .player-card .player-name .marquee-text { animation: marquee-scroll 6s linear infinite alternate !important; }
 #main-app .player-card .player-name .marquee-text { animation-name: marqueeScroll !important; }
+
+/* [224] Tasto condivisione squadra/podio */
+.btn-condividi-1di5 {
+    background: linear-gradient(135deg, #facc15, #eab308); color: #0a1428;
+    border: none; border-radius: 12px; padding: 10px 16px; font-size: 13px;
+    font-weight: 800; cursor: pointer; display: inline-flex; align-items: center;
+    gap: 8px; min-height: 44px; flex: none;
+}
+.btn-condividi-1di5:active { transform: scale(0.97); }
+
+/* [225] Riga loghi social */
+.social-share-row { display:flex; align-items:center; justify-content:center; gap:12px; margin:0 0 15px; color:var(--text-muted); font-size:13px; font-weight:700; }
+.social-btn { width:48px; height:48px; border-radius:50%; border:none; color:#fff; font-size:24px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.social-btn:active { transform:scale(0.94); }
+.social-btn.whatsapp { background:#25d366; }
+.social-btn.instagram { background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
+.social-btn.facebook { background:#1877f2; }
+.social-btn.telegram { background:#229ed9; }

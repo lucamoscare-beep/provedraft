@@ -804,6 +804,10 @@ function mostraModaleVoti(giornata, migliore, altreSulPodio) {
         title.textContent = `Voti giornata ${giornata} disponibili!`;
         text.textContent = "Scopri come si sono classificate le tue squadre.";
     }
+    window.__podioDaCondividere = (migliore && migliore.rank <= 3)
+        ? { rank: migliore.rank, nomeSquadra: migliore.nomeSquadra, punteggio: migliore.punteggio, giornata: giornata } : null;
+    const btnSharePodio = document.getElementById("votes-modal-share");
+    if (btnSharePodio) btnSharePodio.style.display = window.__podioDaCondividere ? "" : "none";
     generaEffettoPodio(migliore && migliore.rank <= 3 ? migliore.rank : 0);
     modal.style.display = "flex";
     // Segnata come vista appena compare: e' il messaggio del primo login
@@ -8349,4 +8353,159 @@ async function getUtentiSnapshotCached(force=false){
   __utentiPromise=db.collection("utenti").get().then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
     .catch(e=>{__utentiPromise=null;throw e;});
   return __utentiPromise;
+}
+
+// [224] Condivisione squadra/podio con immagine generata.
+// Logo corretto: 1 bianco, DI azzurro unito, 5 bianco.
+// Nei pallini dorati il RUOLO (POR/DIF/CEN/ATT), non lettere a caso.
+function abbreviazioneRuoloCondivisione(ruolo) {
+    return { Portiere: "POR", Difensore: "DIF", Centrocampista: "CEN", Attaccante: "ATT" }[ruolo] || "";
+}
+function disegnaImmagineSquadraCondivisione(sq) {
+    const W = 1080, H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#071126"); grad.addColorStop(0.55, "#0a1f45"); grad.addColorStop(1, "#071126");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    // Riflettori stadio
+    [[70, 330], [1010, 330]].forEach(([x, y]) => {
+        const g = ctx.createRadialGradient(x, y, 10, x, y, 360);
+        g.addColorStop(0, "rgba(125,211,252,0.85)"); g.addColorStop(1, "rgba(125,211,252,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 360, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e0f2fe";
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+            ctx.beginPath(); ctx.arc(x + (c - 1.5) * 26, y + (r - 1) * 26, 9, 0, Math.PI * 2); ctx.fill();
+        }
+    });
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    // Logo 1DI5 corretto: 1 bianco, DI azzurro, 5 bianco
+    ctx.font = "italic 900 118px 'Barlow Condensed', Arial, sans-serif";
+    const w1 = ctx.measureText("1").width, wDI = ctx.measureText("DI").width, w5 = ctx.measureText("5").width;
+    let lx = W / 2 - (w1 + wDI + w5) / 2;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff"; ctx.fillText("1", lx, 92); lx += w1;
+    ctx.fillStyle = "#38bdf8"; ctx.fillText("DI", lx, 92); lx += wDI;
+    ctx.fillStyle = "#ffffff"; ctx.fillText("5", lx, 92);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#93c5fd"; ctx.font = "700 34px 'Barlow Condensed', Arial, sans-serif";
+    ctx.fillText("U N O   D I   C I N Q U E", W / 2, 168);
+    ctx.fillStyle = "#facc15"; ctx.font = "italic 900 76px 'Barlow Condensed', Arial, sans-serif";
+    ctx.fillText("LA MIA SQUADRA", W / 2, 238);
+    const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
+    ctx.fillStyle = "#ffffff"; ctx.font = "600 40px 'Barlow', Arial, sans-serif";
+    ctx.fillText((sq.nomeSquadra || "La mia squadra") + " · Giornata " + giornata, W / 2, 300);
+    // Campo in prospettiva
+    const pitch = [[170, 370], [910, 370], [1010, 1130], [70, 1130]];
+    const pg = ctx.createLinearGradient(0, 370, 0, 1130);
+    pg.addColorStop(0, "#166534"); pg.addColorStop(1, "#14532d");
+    ctx.beginPath(); pitch.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.fillStyle = pg; ctx.fill();
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 3;
+    [560, 750, 940].forEach(y => {
+        const t = (y - 370) / 760, xl = 170 + (70 - 170) * t, xr = 910 + (1010 - 910) * t;
+        ctx.beginPath(); ctx.moveTo(xl, y); ctx.lineTo(xr, y); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.ellipse(W / 2, 750, 105, 72, 0, 0, Math.PI * 2); ctx.stroke();
+    const reparti = ["Portiere", "Difensore", "Centrocampista", "Attaccante"];
+    const ys = [465, 655, 845, 1035];
+    reparti.forEach((ruolo, ri) => {
+        const giocatori = (sq.schierati || []).filter(p => p && p.ruolo === ruolo);
+        const n = giocatori.length || 1;
+        giocatori.forEach((p, i) => {
+            const x = W / 2 + (i - (n - 1) / 2) * (820 / Math.max(n, 1));
+            const y = ys[ri];
+            const bg = ctx.createRadialGradient(x - 14, y - 16, 8, x, y, 52);
+            bg.addColorStop(0, "#fef08a"); bg.addColorStop(1, "#eab308");
+            ctx.beginPath(); ctx.arc(x, y, 50, 0, Math.PI * 2);
+            ctx.fillStyle = bg; ctx.fill();
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.stroke();
+            ctx.fillStyle = "#0a1428"; ctx.font = "900 30px 'Barlow Condensed', Arial, sans-serif";
+            ctx.fillText(abbreviazioneRuoloCondivisione(ruolo), x, y + 2);
+            const nome = String(p.nome || "");
+            let fs = 30; ctx.font = "700 " + fs + "px 'Barlow', Arial, sans-serif";
+            const maxW = Math.min(230, 860 / Math.max(n, 1) - 14);
+            while (ctx.measureText(nome).width > maxW - 24 && fs > 18) { fs -= 2; ctx.font = "700 " + fs + "px 'Barlow', Arial, sans-serif"; }
+            const bw = Math.min(maxW, ctx.measureText(nome).width + 34);
+            ctx.fillStyle = "rgba(7,17,38,0.94)";
+            ctx.beginPath(); ctx.roundRect(x - bw / 2, y + 60, bw, 46, 14); ctx.fill();
+            ctx.strokeStyle = "rgba(56,189,248,0.8)"; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = "#ffffff"; ctx.fillText(nome, x, y + 84);
+        });
+    });
+    ctx.fillStyle = "#ffffff"; ctx.font = "italic 900 58px 'Barlow Condensed', Arial, sans-serif";
+    ctx.fillText("Riesci a battermi?", W / 2, 1195);
+    ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.roundRect(290, 1245, 500, 72, 18); ctx.fill();
+    ctx.fillStyle = "#0a1428"; ctx.font = "800 40px 'Barlow', Arial, sans-serif";
+    ctx.fillText("Gioca su 1di5.it", W / 2, 1283);
+    return canvas;
+}
+async function condividiSquadraRecap() {
+    const sq = currentRecapSquadraObj;
+    if (!sq) return;
+    const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
+    const testo = "Ho fatto la mia squadra su 1di5: " + (sq.nomeSquadra || "") +
+        " (giornata " + giornata + "). Riesci a battermi? Gioca su https://1di5.it";
+    try {
+        const canvas = disegnaImmagineSquadraCondivisione(sq);
+        const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+        const file = new File([blob], "squadra-1di5.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "La mia squadra su 1di5", text: testo, files: [file] });
+            return;
+        }
+        if (navigator.share) { await navigator.share({ title: "La mia squadra su 1di5", text: testo, url: "https://1di5.it" }); return; }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "squadra-1di5.png"; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        if (typeof copiaTestoStanze === "function") await copiaTestoStanze(testo);
+        mostraNotifica("Immagine pronta", "Immagine della squadra scaricata e testo copiato: mandali a chi vuoi sfidare.", "success");
+    } catch (e) {
+        if (e && e.name === "AbortError") return;
+        mostraNotifica("Condivisione non riuscita", "Prova a fare uno screenshot della squadra e mandalo ai tuoi amici.", "warning");
+    }
+}
+async function condividiPodio() {
+    const p = window.__podioDaCondividere;
+    if (!p) return;
+    const testo = "Sono arrivato " + p.rank + "° su 1di5 con " + p.nomeSquadra +
+        " (" + p.punteggio + " pt, giornata " + p.giornata + ")! Riesci a battermi? Gioca su https://1di5.it";
+    try {
+        if (navigator.share) { await navigator.share({ title: "Podio 1di5", text: testo, url: "https://1di5.it" }); return; }
+        if (typeof copiaTestoStanze === "function") await copiaTestoStanze(testo);
+        mostraNotifica("Testo copiato", "Testo del podio copiato: incollalo dove vuoi.", "success");
+    } catch (e) { if (!e || e.name !== "AbortError") mostraNotifica("Condivisione non riuscita", "Riprova tra un attimo.", "warning"); }
+}
+
+// [225] Loghi social diretti: WhatsApp, Instagram, Facebook, Telegram.
+async function condividiSquadraSuSocial(rete) {
+    const sq = currentRecapSquadraObj;
+    if (!sq) return;
+    const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
+    const testo = "Ho fatto la mia squadra su 1di5: " + (sq.nomeSquadra || "") +
+        " (giornata " + giornata + "). Riesci a battermi? Gioca su https://1di5.it";
+    const url = "https://1di5.it";
+    if (rete === "whatsapp") { window.open("https://wa.me/?text=" + encodeURIComponent(testo), "_blank"); return; }
+    if (rete === "telegram") { window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(testo), "_blank"); return; }
+    if (rete === "facebook") { window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url) + "&quote=" + encodeURIComponent(testo), "_blank"); return; }
+    if (rete === "instagram") {
+        // Instagram da browser non accetta testo/immagine gia' pronti:
+        // proviamo la condivisione nativa con immagine, altrimenti scarichiamo.
+        try {
+            const canvas = disegnaImmagineSquadraCondivisione(sq);
+            const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+            const file = new File([blob], "squadra-1di5.png", { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: "La mia squadra su 1di5", text: testo, files: [file] });
+                return;
+            }
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob); a.download = "squadra-1di5.png"; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            if (typeof copiaTestoStanze === "function") await copiaTestoStanze(testo);
+            mostraNotifica("Pronta per Instagram", "Immagine scaricata e testo copiato: caricala su Instagram e incolla il testo.", "success");
+        } catch (e) { if (!e || e.name !== "AbortError") mostraNotifica("Condivisione non riuscita", "Riprova tra un attimo.", "warning"); }
+    }
 }

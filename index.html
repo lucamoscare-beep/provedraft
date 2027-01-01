@@ -476,6 +476,7 @@
             <p id="votes-modal-text" class="new-mission-modal-text"></p>
             <div class="new-mission-modal-actions">
                 <button type="button" class="new-mission-modal-go" onclick="vaiAllaClassificaDaModale()">Vai alla classifica</button>
+                <button type="button" id="votes-modal-share" class="btn-condividi-1di5" style="display:none;" onclick="condividiPodio()">↗ Condividi podio</button>
                 <button type="button" class="new-mission-modal-later" onclick="chiudiModaleVoti()">Chiudi</button>
             </div>
         </div>
@@ -1202,10 +1203,21 @@
             <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
+            <button id="btn-recap-condividi" onclick="condividiSquadraRecap()" class="btn-condividi-1di5" type="button">
+                <i class="fa-solid fa-share-nodes"></i> Condividi squadra
+            </button>
             <button id="btn-recap-back-classifica" onclick="tornaDaRecap()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
                 <i class="fa-solid fa-ranking-star"></i> Classifica
             </button>
         </div>
+    </div>
+
+    <div class="social-share-row" aria-label="Condividi sui social">
+        <span>Condividi su</span>
+        <button type="button" class="social-btn whatsapp" onclick="condividiSquadraSuSocial('whatsapp')" aria-label="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+        <button type="button" class="social-btn instagram" onclick="condividiSquadraSuSocial('instagram')" aria-label="Condividi su Instagram"><i class="fa-brands fa-instagram"></i></button>
+        <button type="button" class="social-btn facebook" onclick="condividiSquadraSuSocial('facebook')" aria-label="Condividi su Facebook"><i class="fa-brands fa-facebook-f"></i></button>
+        <button type="button" class="social-btn telegram" onclick="condividiSquadraSuSocial('telegram')" aria-label="Condividi su Telegram"><i class="fa-brands fa-telegram"></i></button>
     </div>
 
     <div style="text-align: center; margin-bottom: 15px;">
