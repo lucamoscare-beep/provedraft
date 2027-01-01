@@ -7421,3 +7421,12 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 @media (prefers-reduced-motion: reduce) {
     #main-app .player-card::after { animation: none !important; }
 }
+
+/* [194] Via guanto e righe, due linee diagonali, corona oro */
+#main-app .player-card::before {
+    background-image: linear-gradient(115deg, transparent 58%, rgba(255,255,255,.10) 58.4%, transparent 59%, transparent 68%, rgba(255,255,255,.07) 68.4%, transparent 69%) !important;
+}
+#main-app .player-crown-head {
+    color: #ffd23f !important; font-size: 21px !important;
+    filter: drop-shadow(0 0 7px rgba(255,210,63,.95)) !important;
+}
