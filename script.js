@@ -4285,21 +4285,16 @@ function apriSelezioneGiornataRapida() {
     document.body.appendChild(overlay);
 }
 
-async function apriRecapSquadraUtenteCorrente(index) {
+function apriRecapSquadraUtenteCorrente(index) {
     const sq = userSquadre[index];
+    if (!sq) return;
     currentRecapSquadraIndex = index;
-    let username = "Fantallenatore";
-    let ownerId = currentUser ? currentUser.uid : null;
-
-    if (currentUser) {
-        try {
-            const uDoc = await db.collection("utenti").doc(currentUser.uid).get();
-            username = uDoc.exists ? getRealUsername(uDoc.data(), currentUser) : getRealUsername(null, currentUser);
-        } catch (e) {
-            username = getRealUsername(null, currentUser);
-        }
-    }
-    renderRecapScreenReadOnly(sq, username, false, ownerId);
+    // [227] Apertura immediata: niente attesa Firestore per lo
+    // username, si usa quello gia' in memoria.
+    const datiMemoria = (typeof ultimiDatiUtenteMissioni === "object" && ultimiDatiUtenteMissioni &&
+        currentUser && ultimiDatiUtenteMissioni.uid === currentUser.uid) ? ultimiDatiUtenteMissioni : null;
+    const username = getRealUsername(datiMemoria, currentUser);
+    renderRecapScreenReadOnly(sq, username, false, currentUser ? currentUser.uid : null);
 }
 
 let recapOrigine = "classifica";
@@ -8521,3 +8516,37 @@ async function condividiSquadraSuSocial(rete) {
         } catch (e) { if (!e || e.name !== "AbortError") mostraNotifica("Condivisione non riuscita", "Riprova tra un attimo.", "warning"); }
     }
 }
+
+// [228] Indicatore di caricamento: compare se un'apertura
+// ci mette piu' di un attimo, cosi' si capisce che sta lavorando.
+let __caricamentoTimer = null, __caricamentoAttivi = 0;
+function mostraCaricamento() {
+    __caricamentoAttivi++;
+    if (__caricamentoTimer) return;
+    __caricamentoTimer = setTimeout(() => {
+        const o = document.getElementById("caricamento-overlay");
+        if (o && __caricamentoAttivi > 0) o.style.display = "flex";
+    }, 250);
+}
+function nascondiCaricamento() {
+    __caricamentoAttivi = Math.max(0, __caricamentoAttivi - 1);
+    if (__caricamentoAttivi > 0) return;
+    if (__caricamentoTimer) { clearTimeout(__caricamentoTimer); __caricamentoTimer = null; }
+    const o = document.getElementById("caricamento-overlay");
+    if (o) o.style.display = "none";
+}
+(function () {
+    ["apriSchermataClassifica", "apriSchermataMissioni", "apriSchermataStanze",
+     "apriDettaglioStanza", "apriProfiloUtente", "visualizzaSquadraGenerica",
+     "caricaMieStanze"].forEach(nome => {
+        const orig = window[nome];
+        if (typeof orig !== "function" || orig.__conCaricamento) return;
+        const wrapped = async function (...args) {
+            mostraCaricamento();
+            try { return await orig.apply(this, args); }
+            finally { nascondiCaricamento(); }
+        };
+        wrapped.__conCaricamento = true;
+        window[nome] = wrapped;
+    });
+})();

@@ -7670,3 +7670,9 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .social-btn.instagram { background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
 .social-btn.facebook { background:#1877f2; }
 .social-btn.telegram { background:#229ed9; }
+
+/* [228] Indicatore caricamento */
+#caricamento-overlay { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:rgba(4,10,24,0.55); }
+.caricamento-box { background:#0b1c3a; border:1px solid #38bdf8; border-radius:18px; padding:26px 34px; color:#fff; font-weight:800; font-size:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.caricamento-spinner { width:44px; height:44px; border-radius:50%; border:5px solid rgba(56,189,248,0.25); border-top-color:#facc15; animation:caricamento-gira 0.8s linear infinite; }
+@keyframes caricamento-gira { to { transform:rotate(360deg); } }

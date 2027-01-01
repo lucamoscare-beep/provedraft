@@ -1200,7 +1200,7 @@
             <div id="recap-utente-owner" style="font-size:11px; color:var(--accent-blue); font-weight:700;">-</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap: wrap;">
-            <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding:8px 14px; font-size:12px; flex:none;">
+            <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #38bdf8, #0284c7); padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
             <button id="btn-recap-condividi" onclick="condividiSquadraRecap()" class="btn-condividi-1di5" type="button">
@@ -1396,5 +1396,11 @@
 
 <!-- Collegamento al file JavaScript esterno -->
 <script src="script.js"></script>
+<div id="caricamento-overlay" style="display:none;" aria-live="polite">
+    <div class="caricamento-box">
+        <div class="caricamento-spinner"></div>
+        <div>Caricamento…</div>
+    </div>
+</div>
 </body>
 </html>
