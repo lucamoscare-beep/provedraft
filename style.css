@@ -7446,3 +7446,13 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 
 /* [196] Box draft puliti, niente linee diagonali */
 #main-app .player-card::before { content: none !important; background: none !important; }
+
+/* [197] Corona oro vera, niente linee */
+#main-app .player-card::before,
+#main-app .player-card.Portiere::before,
+#main-app .player-card.Difensore::before,
+#main-app .player-card.Centrocampista::before,
+#main-app .player-card.Attaccante::before {
+    content: none !important; background: none !important; background-image: none !important;
+}
+#main-app .player-crown-head { filter: drop-shadow(0 0 6px rgba(255,210,63,.85)) !important; }
