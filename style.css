@@ -7564,3 +7564,7 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #nav-footer-allenati.active-nav, #nav-footer-allenati.active-nav i, #nav-footer-allenati.active-nav .footer-nav-label { color:#fb923c !important; }
 .footer-nav-tile.active-nav i { box-shadow: 0 0 16px currentColor !important; }
 .footer-nav-tile.active-nav { filter: drop-shadow(0 0 8px currentColor) !important; }
+
+/* [208] Glow menu solo accennato */
+.footer-nav-tile.active-nav i { box-shadow: 0 0 7px currentColor !important; }
+.footer-nav-tile.active-nav { filter: drop-shadow(0 0 3px currentColor) !important; }
