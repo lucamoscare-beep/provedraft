@@ -7627,3 +7627,14 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     white-space: nowrap !important; overflow: visible !important;
     text-overflow: clip !important; font-size: clamp(17px, 5.4vw, 24px) !important;
 }
+
+/* [220] Nome draft entra nel box */
+#main-app .player-card { padding-left: 12px !important; padding-right: 8px !important; }
+#main-app .player-card .nome-giocatore-draft {
+    font-size: clamp(16px, 4.9vw, 23px) !important; letter-spacing: 0 !important;
+}
+
+/* [221] Nome draft: entra anche il piu' lungo */
+#main-app .player-card .nome-giocatore-draft {
+    font-size: clamp(15px, 4.4vw, 22px) !important;
+}
