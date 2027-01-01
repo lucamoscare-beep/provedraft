@@ -7308,3 +7308,19 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .player-card.Difensore { border-color: rgba(74,222,128,.38) !important; box-shadow: inset 0 0 18px rgba(74,222,128,.07) !important; }
 #main-app .player-card.Centrocampista { border-color: rgba(56,189,248,.42) !important; box-shadow: inset 0 0 18px rgba(56,189,248,.08) !important; }
 #main-app .player-card.Attaccante { border-color: rgba(248,113,113,.42) !important; box-shadow: inset 0 0 18px rgba(248,113,113,.08) !important; }
+
+/* [187] Accento ruolo in alto per tutti, corona a destra, titolo compatto */
+#main-app .player-card { border-top-width: 3px !important; }
+#main-app .player-card.Portiere { border-top-color: rgba(251,191,36,.75) !important; }
+#main-app .player-card.Difensore { border-top-color: rgba(74,222,128,.75) !important; }
+#main-app .player-card.Centrocampista { border-top-color: rgba(56,189,248,.8) !important; }
+#main-app .player-card.Attaccante { border-top-color: rgba(248,113,113,.8) !important; }
+#main-app .player-crown-head {
+    left: auto !important; right: 12px !important; top: 7px !important;
+    font-size: 19px !important;
+}
+#draft-panel { padding: 10px 12px !important; }
+#draft-panel h2 { font-size: 22px !important; line-height: 1.05 !important; }
+.draft-panel-subtitle { font-size: 13.5px !important; }
+#main-app .player-card { min-height: 64px !important; }
+.draft-side-count, .draft-side-skip { min-height: 64px !important; }
