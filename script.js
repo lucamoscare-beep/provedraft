@@ -2306,7 +2306,7 @@ async function caricaDatiUtenteCloud() {
 
 async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_MATCHDAY) {
     try {
-        const snapshot = await db.collection("utenti").get();
+        const snapshot = await getUtentiSnapshotCached();
         let conteggioTotale = 0;
 
         allUsersSnapshotCache = [];
@@ -2375,7 +2375,7 @@ function nomiSquadreDaCache(giornata) {
 
 async function ottieniNomiSquadreGlobaliGiornata(giornata) {
     try {
-        const snapshot = await db.collection("utenti").get();
+        const snapshot = await getUtentiSnapshotCached();
         let nomiSquadre = [];
 
         snapshot.forEach(doc => {
@@ -2517,6 +2517,7 @@ function renderWelcomeScreen() {
     avviaTourGuidato(false);
     processaCodaModali();
     document.getElementById("user-created-teams-title").innerText = `Le tue Squadre • Giornata ${ACTIVE_MATCHDAY}`;
+    if (window.__nascondiCaricamento) window.__nascondiCaricamento();
 
     const container = document.getElementById("created-teams-container");
     container.innerHTML = "";
@@ -2758,7 +2759,7 @@ function aggiornaIntestazioneClassifica() {
         if (misterRankingMode === "generale") {
             headingEl.innerText = "Classifica Generale Mister";
         } else {
-            headingEl.innerText = `Classifica Mister – Giornata n°${currentSelectedMatchday}`;
+            headingEl.innerText = `Classifica Mister – Giornata n°${misterSelectedMatchday || currentSelectedMatchday}`;
         }
     } else {
         headingEl.innerText = classificaDataCache.esistonoVoti
@@ -2839,6 +2840,7 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
             regolaTextEl.innerHTML = `<strong>Classifica Mister (Giornata ${giornata}):</strong> Somma dei punti delle squadre schierate dal mister nella Giornata ${giornata}. A parità di punteggio viene prima chi ha schierato <strong>meno squadre</strong>, perché ha ottenuto una media punti per squadra più alta.`;
         }
         if (listTitleEl) listTitleEl.innerText = `Mister iscritti – Giornata n°${giornata}`;
+        aggiornaIntestazioneClassifica();
     }
 
     const mappaMister = new Map();
@@ -3153,7 +3155,7 @@ async function apriSchermataClassifica(giornata, opzioni) {
     if (misterPaginationEl) misterPaginationEl.style.display = "none";
 
     try {
-        const snapshot = await db.collection("utenti").get();
+        const snapshot = await getUtentiSnapshotCached();
         // Se nel frattempo l'utente ha scelto un'altra giornata, questa
         // risposta e' vecchia: non deve sovrascrivere quella nuova.
         if (richiestaSeq !== classificaRichiestaSeq) return;
@@ -4033,7 +4035,7 @@ async function ottieniPodiStats(uid) {
         }));
         return calcolaPodiUtenteDaSnapshot(uid, docs);
     }
-    const snap = await db.collection("utenti").get();
+    const snap = await getUtentiSnapshotCached();
     allUsersSnapshotCache = [];
     snap.forEach(doc => {
         const uData = doc.data();
@@ -4367,6 +4369,8 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
 
     btnModifica.style.display = (isOwner && isMarketOpenForThisTeam && !sq.isTest) ? "inline-flex" : "none";
 
+    const recapBanner = document.getElementById("recap-deadline-banner");
+    if (recapBanner) recapBanner.style.display = (giornataSquadra === ACTIVE_MATCHDAY && !sq.isTest) ? "" : "none";
     const recapBadge = document.getElementById("recap-badge-status");
     if (sq.isTest) {
         recapBadge.style.background = "rgba(139, 92, 246, 0.2)";
@@ -5559,7 +5563,7 @@ async function verificaECalcolaVotiAutomaticamente() {
 
         let docsDaControllare = [];
         try {
-            const snapshot = await db.collection("utenti").get();
+            const snapshot = await getUtentiSnapshotCached();
             // [94] Nuove regole Firestore: un non-admin puo' scrivere
             // solo il proprio documento utenti, un admin tutti.
             // Ruolo letto anche dal proprio documento nello snapshot,
@@ -6348,7 +6352,7 @@ async function cancellaStanzaAdmin(stanzaId) {
 
 async function caricaStatisticheAdmin() {
     try {
-        const snapshot = await db.collection("utenti").get();
+        const snapshot = await getUtentiSnapshotCached();
         let utentiCount = snapshot.size;
         let squadreCount = 0;
 
@@ -6530,7 +6534,7 @@ async function adminEseguiRicalcoloGiornata() {
         const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
         const rows = estraiVotiCalcolatiDaWorkbook(workbook);
 
-        const snapshot = await db.collection("utenti").get();
+        const snapshot = await getUtentiSnapshotCached();
         let squadreAggiornate = 0;
 
         for (const docUser of snapshot.docs) {
@@ -6665,7 +6669,7 @@ async function assicuraSnapshotUtentiStanze() {
     const fresca = Array.isArray(allUsersSnapshotCache) && allUsersSnapshotCache.length > 0 &&
         (Date.now() - allUsersSnapshotCacheAt) < 120000;
     if (fresca) return;
-    const snap = await db.collection("utenti").get();
+    const snap = await getUtentiSnapshotCached();
     allUsersSnapshotCache = [];
     snap.forEach(doc => {
         const uData = doc.data();
@@ -8325,3 +8329,24 @@ window.addEventListener("appinstalled", () => {
         processaCodaModali();
     }
 });
+
+// [216] Schermata caricamento con percentuale
+(function(){
+  let pct=0; const el=()=>document.getElementById("app-loading-pct");
+  const bar=()=>document.getElementById("app-loading-bar-fill");
+  const t=setInterval(()=>{ pct=Math.min(92,pct+Math.random()*14); if(el())el().innerText=Math.floor(pct)+"%"; if(bar())bar().style.width=pct+"%"; },220);
+  window.__nascondiCaricamento=function(){ clearInterval(t); if(el())el().innerText="100%"; if(bar())bar().style.width="100%";
+    setTimeout(()=>{ const o=document.getElementById("app-loading-overlay"); if(o)o.style.display="none"; },250); };
+  setTimeout(()=>window.__nascondiCaricamento(),12000);
+})();
+
+// [217] Cache utenti: una lettura sola riusata da tutte le pagine
+let __utentiCache=null, __utentiCacheAt=0, __utentiPromise=null;
+async function getUtentiSnapshotCached(force=false){
+  const now=Date.now();
+  if(!force && __utentiCache && now-__utentiCacheAt<60000) return __utentiCache;
+  if(__utentiPromise) return __utentiPromise;
+  __utentiPromise=db.collection("utenti").get().then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
+    .catch(e=>{__utentiPromise=null;throw e;});
+  return __utentiPromise;
+}

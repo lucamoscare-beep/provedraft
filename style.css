@@ -7601,3 +7601,10 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .mister-table th:nth-child(3), .mister-table td:nth-child(3) { width: 52px !important; }
 .mister-table th:nth-child(4), .mister-table td:nth-child(4) { width: 42px !important; }
 .mister-table th:nth-child(5), .mister-table td:nth-child(5) { width: 30px !important; }
+
+/* [216] Overlay caricamento */
+#app-loading-overlay { position:fixed; inset:0; z-index:9999; background:#050b1d; display:flex; align-items:center; justify-content:center; color:#fff; }
+.app-loading-box { text-align:center; width:min(300px,80vw); font-weight:800; }
+.app-loading-logo { font-family:'Barlow Condensed',sans-serif; font-size:56px; font-style:italic; color:#38bdf8; }
+.app-loading-bar { height:10px; background:rgba(255,255,255,.15); border-radius:99px; overflow:hidden; margin:16px 0 8px; }
+#app-loading-bar-fill { height:100%; width:0; background:linear-gradient(90deg,#38bdf8,#ffe600); transition:width .2s; }
