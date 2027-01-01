@@ -7545,3 +7545,12 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
         filter: none !important;
     }
 }
+
+/* [206] Menu basso colori glow */
+#nav-footer-home.active { color:#2563eb !important; filter:drop-shadow(0 0 10px rgba(37,99,235,.95)) !important; }
+#nav-footer-classifica.active { color:#ffe600 !important; filter:drop-shadow(0 0 10px rgba(255,230,0,.95)) !important; }
+#nav-footer-statistiche.active { color:#38bdf8 !important; filter:drop-shadow(0 0 10px rgba(56,189,248,.95)) !important; }
+#nav-footer-missioni.active { color:#a78bfa !important; filter:drop-shadow(0 0 10px rgba(167,139,250,.95)) !important; }
+#nav-footer-stanze.active { color:#4ade80 !important; filter:drop-shadow(0 0 10px rgba(74,222,128,.95)) !important; }
+#nav-footer-allenati.active { color:#fb923c !important; filter:drop-shadow(0 0 10px rgba(251,146,60,.95)) !important; }
+.footer-nav-tile.active i, .footer-nav-tile.active .footer-nav-label { color: inherit !important; }
