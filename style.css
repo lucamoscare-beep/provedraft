@@ -7116,3 +7116,88 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 @media (max-width: 380px) {
     .album-figurina-inner { height: 146px !important; }
 }
+
+/* [179] Draft righe grandi con luci, maglia, contatori destra */
+#main-app .roles-grid-container { display: none !important; }
+#main-app .skip-bar { display: none !important; }
+#main-app .players-container {
+    grid-template-columns: minmax(0,1fr) 86px !important;
+    gap: 10px !important; padding-top: 6px !important;
+}
+#main-app .player-card {
+    grid-column: 1; position: relative; overflow: hidden;
+    flex-direction: row !important; align-items: center !important;
+    text-align: left !important; min-height: 92px !important;
+    padding: 14px 16px !important; border-radius: 18px !important;
+    background: linear-gradient(120deg, rgba(56,189,248,.16), #0d1d42 45%, #060d22) !important;
+}
+#main-app .player-card::before {
+    content: "\f553"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+    position: absolute; right: 58px; top: 50%; transform: translateY(-50%) rotate(-8deg);
+    font-size: 92px; opacity: .13; color: #fff; pointer-events: none;
+}
+#main-app .player-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.20) 48%, transparent 62%);
+    transform: translateX(-130%); animation: draft-card-shine 3.6s ease-in-out infinite;
+}
+@keyframes draft-card-shine { 0%,55%{transform:translateX(-130%)} 85%,100%{transform:translateX(130%)} }
+#main-app .player-card > div:first-of-type { align-items: flex-start !important; z-index: 1; }
+#main-app .player-name { font-size: 25px !important; font-family: var(--font-sport); font-style: italic; margin-bottom: 3px !important; }
+#main-app .player-team { font-size: 15px !important; margin-bottom: 7px !important; }
+#main-app .player-role-letter {
+    position: absolute; right: 14px; top: 12px; width: 38px; height: 38px;
+    font-size: 21px; margin: 0 !important; z-index: 2;
+}
+#main-app .player-match-badge { margin: 0 !important; font-size: 15px !important; font-weight: 800; }
+#main-app .valore-badge-draft {
+    position: absolute; right: 12px; bottom: 12px; z-index: 2;
+    width: auto !important; max-width: none !important; height: auto !important;
+    background: transparent !important; border: none !important;
+    color: #ffd23f !important; font-size: 25px !important; font-weight: 900;
+}
+#main-app .player-crown-head {
+    position: absolute; left: 12px; top: 10px; z-index: 3;
+    color: #ffd23f; font-size: 22px;
+    filter: drop-shadow(0 0 8px rgba(255,210,63,.9));
+}
+.draft-side-count, .draft-side-skip {
+    grid-column: 2; border-radius: 18px; min-height: 92px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(155deg,#0d1d42,#060d22);
+    border: 1px solid rgba(56,189,248,.5); color: #fff;
+}
+.draft-side-count span { font-size: 11px; font-weight: 900; }
+.draft-side-count strong { font-size: 29px; line-height: 1.1; }
+.draft-side-count.Portiere { border-color:#fbbf24; color:#fbbf24; }
+.draft-side-count.Difensore { border-color:#4ade80; color:#4ade80; }
+.draft-side-count.Centrocampista { border-color:#38bdf8; color:#38bdf8; }
+.draft-side-count.Attaccante { border-color:#f87171; color:#f87171; }
+.draft-side-skip { border-color:#ffd23f; cursor:pointer; font-family:inherit; }
+.draft-side-stars { color:#ffd23f; font-size:19px; letter-spacing:2px; }
+.draft-side-skip small { color:#fff; font-size:12px; font-weight:800; line-height:1.25; margin-top:5px; }
+.draft-side-skip:disabled { opacity:.45; cursor:not-allowed; }
+.draft-side-count.role-box-pulse { animation: role-box-pulse .45s ease; }
+@media (prefers-reduced-motion: reduce) {
+    #main-app .player-card::after { animation: none; }
+}
+
+/* [180] Calendario partita, glow menu, colori footer, Visualizza azzurri */
+#main-app .player-match-badge i { color: #38bdf8; margin-right: 5px; }
+.global-footer-nav {
+    box-shadow: 0 -6px 28px rgba(56,189,248,.28), 0 0 22px rgba(56,189,248,.18) !important;
+}
+.footer-nav-tile.active {
+    filter: drop-shadow(0 0 9px currentColor);
+}
+#nav-footer-home.active, #nav-footer-home.active i, #nav-footer-home.active .footer-nav-label {
+    color: #1d4ed8 !important;
+}
+#nav-footer-classifica.active, #nav-footer-classifica.active i, #nav-footer-classifica.active .footer-nav-label {
+    color: #ffe600 !important;
+}
+.btn-team-action {
+    background: linear-gradient(155deg,#38bdf8,#0284c7) !important;
+    color: #fff !important; border: none !important;
+    box-shadow: 0 0 14px rgba(56,189,248,.35) !important;
+}

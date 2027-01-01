@@ -351,6 +351,12 @@ function renderSkipStars() {
         ? "Scarta i 5 giocatori attuali"
         : "Skip esauriti";
     if (starsContainer) starsContainer.innerHTML = getStarsHtml();
+    const sideSkip = document.getElementById("draft-side-skip");
+    if (sideSkip) {
+        sideSkip.disabled = !hasSkips;
+        sideSkip.innerHTML = '<span class="draft-side-stars">' + getStarsHtml() + '</span><small>' +
+            (hasSkips ? "Scarta i 5 giocatori" : "Skip esauriti") + "</small>";
+    }
     if (bar) bar.classList.toggle("esaurita", !hasSkips);
 
     if (btn) {
@@ -4793,7 +4799,7 @@ function renderPlayers() {
             if (document.activeElement && typeof document.activeElement.blur === "function") {
                 document.activeElement.blur();
             }
-            const rosaEl = document.getElementById("count-box-" + p.ruolo)?.closest(".role-square-box") || document.querySelector(".section-rosa");
+            const rosaEl = document.getElementById("side-count-" + p.ruolo) || document.getElementById("count-box-" + p.ruolo)?.closest(".role-square-box") || document.querySelector(".section-rosa");
             if (rosaEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 const r = card.getBoundingClientRect();
                 const t = rosaEl.getBoundingClientRect();
@@ -4832,12 +4838,27 @@ function renderPlayers() {
                 </div>
                 <div class="player-team">${p.squadra}</div>
                 <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
-                <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}">${partitaLabel || "-"}</div>
+                <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}"><i class="fa-regular fa-calendar"></i> ${partitaLabel || "-"}</div>
             </div>
             <div class="valore-badge-draft"><i class="fa-solid fa-sack-dollar"></i> ${p.valore}</div>
         `;
         container.appendChild(card);
     });
+
+    // [179] Contatori ruolo a destra delle righe + skip
+    [["Portiere","PORTIERI"],["Difensore","DIFENSORI"],["Centrocampista","CENTROC."],["Attaccante","ATTACCANTI"]].forEach(([ruolo,label]) => {
+        const side = document.createElement("div");
+        side.className = "draft-side-count " + ruolo;
+        side.id = "side-count-" + ruolo;
+        side.innerHTML = "<span>" + label + "</span><strong>" + rosa[ruolo].length + "/" + limits[ruolo] + "</strong>";
+        container.appendChild(side);
+    });
+    const sideSkip = document.createElement("button");
+    sideSkip.type = "button";
+    sideSkip.className = "draft-side-skip";
+    sideSkip.id = "draft-side-skip";
+    sideSkip.onclick = () => usaSkipDraft();
+    container.appendChild(sideSkip);
 
     renderSkipStars();
     refreshAllMarquees();
