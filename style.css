@@ -7638,3 +7638,17 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .player-card .nome-giocatore-draft {
     font-size: clamp(15px, 4.4vw, 22px) !important;
 }
+
+/* [222] Nome draft vero: player-name, niente marquee */
+#main-app .player-card .player-name {
+    width: 100% !important; max-width: 100% !important;
+    font-size: clamp(15px, 4.4vw, 22px) !important;
+    white-space: nowrap !important; overflow: visible !important;
+}
+#main-app .player-card .player-name .marquee-container { overflow: visible !important; width: 100% !important; }
+#main-app .player-card .player-name .marquee-text { animation: none !important; transform: none !important; }
+
+/* [223] Scorrimento solo nomi lunghissimi */
+#main-app .player-card .player-name .marquee-container { overflow: hidden !important; }
+#main-app .player-card .player-name .marquee-text { animation: marquee-scroll 6s linear infinite alternate !important; }
+#main-app .player-card .player-name .marquee-text { animation-name: marqueeScroll !important; }
