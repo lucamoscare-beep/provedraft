@@ -7201,3 +7201,16 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     color: #fff !important; border: none !important;
     box-shadow: 0 0 14px rgba(56,189,248,.35) !important;
 }
+
+/* [181] Allineamento righe draft e contatori */
+#main-app .players-container > .player-card:nth-child(1) { grid-row: 1; }
+#main-app .players-container > .player-card:nth-child(2) { grid-row: 2; }
+#main-app .players-container > .player-card:nth-child(3) { grid-row: 3; }
+#main-app .players-container > .player-card:nth-child(4) { grid-row: 4; }
+#main-app .players-container > .player-card:nth-child(5) { grid-row: 5; }
+#main-app .players-container > .draft-side-count:nth-child(6) { grid-row: 1; }
+#main-app .players-container > .draft-side-count:nth-child(7) { grid-row: 2; }
+#main-app .players-container > .draft-side-count:nth-child(8) { grid-row: 3; }
+#main-app .players-container > .draft-side-count:nth-child(9) { grid-row: 4; }
+#main-app .players-container > .draft-side-skip:nth-child(10) { grid-row: 5; }
+.draft-side-count, .draft-side-skip { height: 100%; }
