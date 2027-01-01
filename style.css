@@ -7338,3 +7338,20 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .player-card.Difensore::before { content: "\f3ed" !important; }
 #main-app .player-card.Centrocampista::before { content: "\f553" !important; }
 #main-app .player-card.Attaccante::before { content: "\f140" !important; }
+
+/* [189] Colore ruolo a sinistra, niente barra budget, icona a destra */
+.progress-bar-container { display: none !important; }
+#main-app .player-card {
+    border-top: 1px solid rgba(255,255,255,.14) !important;
+    border-left: 5px solid rgba(255,255,255,.25) !important;
+}
+#main-app .player-card.Portiere { border-left-color: rgba(251,191,36,.9) !important; }
+#main-app .player-card.Difensore { border-left-color: rgba(74,222,128,.9) !important; }
+#main-app .player-card.Centrocampista { border-left-color: rgba(56,189,248,.95) !important; }
+#main-app .player-card.Attaccante { border-left-color: rgba(248,113,113,.95) !important; }
+#main-app .player-card::before {
+    right: 8px !important; left: auto !important;
+    top: 50% !important; transform: translateY(-50%) !important;
+    font-size: 42px !important; opacity: .28 !important;
+}
+.draft-card-right { margin-right: 34px !important; }
