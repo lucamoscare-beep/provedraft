@@ -7324,3 +7324,17 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .draft-panel-subtitle { font-size: 13.5px !important; }
 #main-app .player-card { min-height: 64px !important; }
 .draft-side-count, .draft-side-skip { min-height: 64px !important; }
+
+/* [188] Striscia ruolo per tutti, icone ruolo sfondo */
+#main-app .player-card {
+    border-top: 3px solid rgba(255,255,255,.25) !important;
+}
+#main-app .player-card.Portiere { border-top-color: rgba(251,191,36,.85) !important; }
+#main-app .player-card.Difensore { border-top-color: rgba(74,222,128,.85) !important; }
+#main-app .player-card.Centrocampista { border-top-color: rgba(56,189,248,.9) !important; }
+#main-app .player-card.Attaccante { border-top-color: rgba(248,113,113,.9) !important; }
+#main-app .player-card::before { opacity: .10 !important; font-size: 76px !important; }
+#main-app .player-card.Portiere::before { content: "\f256" !important; }
+#main-app .player-card.Difensore::before { content: "\f3ed" !important; }
+#main-app .player-card.Centrocampista::before { content: "\f553" !important; }
+#main-app .player-card.Attaccante::before { content: "\f140" !important; }
