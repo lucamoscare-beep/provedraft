@@ -7464,3 +7464,17 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     width: auto !important; height: auto !important; padding: 0 !important;
     filter: none !important;
 }
+
+/* [199] Carta che entra nel contatore */
+.carta-volante {
+    transition: transform .58s cubic-bezier(.45,-0.1,.25,1), opacity .58s ease !important;
+    border-radius: 18px !important;
+}
+.draft-side-count.role-box-pulse {
+    animation: counter-absorb .5s ease !important;
+}
+@keyframes counter-absorb {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.14); box-shadow: 0 0 0 5px rgba(255,210,63,.35), 0 0 24px rgba(255,210,63,.65); }
+    100% { transform: scale(1); }
+}

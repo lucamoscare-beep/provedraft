@@ -4812,8 +4812,8 @@ function renderPlayers() {
                 document.body.appendChild(clone);
                 requestAnimationFrame(() => {
                     clone.style.transform = "translate(" + (t.left + t.width / 2 - (r.left + r.width / 2)) + "px," +
-                        (t.top + t.height / 2 - (r.top + r.height / 2)) + "px) scale(.35)";
-                    clone.style.opacity = "0";
+                        (t.top + t.height / 2 - (r.top + r.height / 2)) + "px) scale(.16) rotate(-4deg)";
+                    clone.style.opacity = ".15";
                 });
                 setTimeout(() => {
                     clone.remove();
