@@ -7456,3 +7456,11 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     content: none !important; background: none !important; background-image: none !important;
 }
 #main-app .player-crown-head { filter: drop-shadow(0 0 6px rgba(255,210,63,.85)) !important; }
+
+/* [198] Corona senza pallino dietro */
+#main-app .player-crown-head {
+    background: none !important; border: none !important;
+    box-shadow: none !important; border-radius: 0 !important;
+    width: auto !important; height: auto !important; padding: 0 !important;
+    filter: none !important;
+}
