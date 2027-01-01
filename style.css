@@ -7584,3 +7584,8 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     background: transparent !important; border: none !important;
     box-shadow: none !important; color: #ffd23f !important;
 }
+
+/* [212] Classifica Mister: omino piccolo, nome piu' largo */
+.cell-eye { width: 34px !important; padding: 4px 2px !important; }
+.cell-eye .btn-classifica-eye { width: 28px !important; height: 28px !important; font-size: 14px !important; }
+.podium-side .btn-classifica-eye { width: 28px !important; height: 28px !important; font-size: 14px !important; }
