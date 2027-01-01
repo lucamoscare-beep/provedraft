@@ -4512,8 +4512,8 @@ function avviaTestDraft(opzioni) {
     resetDraftState();
 
     renderDraftPanelShell(
-        "Allenati • Scegli i giocatori",
-        "Draft di allenamento: la squadra non gareggia alla classifica",
+        "Allenati - Scegli i giocatori",
+        "Draft di allenamento: non vale per la classifica",
         true
     );
 
@@ -4627,9 +4627,9 @@ async function annullaERicominciaDraft() {
         resetDraftState();
 
         renderDraftPanelShell(
-            isTestMode ? "Allenati • Scegli il giocatore" : "Scegli il tuo giocatore",
+            isTestMode ? "Allenati - Scegli i giocatori" : "Scegli il tuo giocatore",
             isTestMode
-                ? "Draft di allenamento: la squadra non partecipa alla classifica di giornata"
+                ? "Draft di allenamento: non vale per la classifica"
                 : "",
             isTestMode
         );
@@ -4840,7 +4840,7 @@ function renderPlayers() {
                 <div class="player-role-letter" title="${p.ruolo}">${letteraRuolo}</div>
                 <div class="player-match-badge" title="Partita Giornata ${ACTIVE_MATCHDAY}"><i class="fa-regular fa-calendar"></i> ${partitaLabel || "-"}</div>
             </div>
-            <div class="valore-badge-draft"><i class="fa-solid fa-sack-dollar"></i> ${p.valore}</div>
+            <div class="valore-badge-draft"><i class="fa-solid fa-coins"></i> ${p.valore}</div>
         `;
         container.appendChild(card);
     });

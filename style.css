@@ -7214,3 +7214,34 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .players-container > .draft-side-count:nth-child(9) { grid-row: 4; }
 #main-app .players-container > .draft-side-skip:nth-child(10) { grid-row: 5; }
 .draft-side-count, .draft-side-skip { height: 100%; }
+
+/* [182] Nome draft senza sovrapposizioni */
+#main-app .player-card > div:first-of-type { max-width: calc(100% - 108px) !important; }
+#main-app .player-name { max-width: 100% !important; overflow: hidden !important; }
+#main-app .player-role-letter { width: 34px !important; height: 34px !important; font-size: 19px !important; }
+#main-app .valore-badge-draft { font-size: 22px !important; }
+
+/* [183] Draft compatto: 5 nomi nella prima schermata mobile */
+#budget-card-row .dash-card { padding: 10px 14px !important; }
+#budget-card-row .title-text { font-size: 22px !important; }
+#budget-card-row .dash-card-badge { font-size: 30px !important; padding: 3px 14px !important; }
+#main-app .player-card { min-height: 78px !important; padding: 10px 14px !important; }
+.draft-side-count, .draft-side-skip { min-height: 78px !important; }
+#main-app .player-name { font-size: 23px !important; }
+#main-app .player-team { font-size: 13.5px !important; margin-bottom: 4px !important; }
+#main-app .player-match-badge { font-size: 13.5px !important; }
+#main-app .player-role-letter {
+    top: 50% !important; right: 76px !important;
+    transform: translateY(-50%) !important;
+}
+#main-app .valore-badge-draft {
+    top: 50% !important; bottom: auto !important; right: 12px !important;
+    transform: translateY(-50%) !important;
+}
+.draft-panel-subtitle, .allenati-subtitle {
+    white-space: nowrap !important; overflow: hidden !important;
+    text-overflow: ellipsis !important; font-size: 15px !important;
+}
+#draft-panel { padding: 14px !important; }
+#draft-panel h2 { font-size: 27px !important; }
+#main-app .players-container { gap: 8px !important; }
