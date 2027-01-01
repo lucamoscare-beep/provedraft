@@ -7493,3 +7493,13 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     #budget-card-row .title-text { font-size: 19px !important; white-space: nowrap !important; }
     #budget-card-row .dash-card-badge { font-size: 26px !important; }
 }
+
+/* [202] Android: niente bagliore/movimento pagina al tocco draft */
+#draft-panel, #main-app .player-card, .draft-side-count, .draft-side-skip {
+    -webkit-tap-highlight-color: transparent !important;
+    touch-action: manipulation;
+}
+#main-app .player-card:active { transform: none !important; }
+@media (max-width: 600px) {
+    #main-app .player-card::after { animation: none !important; opacity: 0 !important; }
+}
