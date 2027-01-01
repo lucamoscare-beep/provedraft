@@ -7554,3 +7554,13 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #nav-footer-stanze.active { color:#4ade80 !important; filter:drop-shadow(0 0 10px rgba(74,222,128,.95)) !important; }
 #nav-footer-allenati.active { color:#fb923c !important; filter:drop-shadow(0 0 10px rgba(251,146,60,.95)) !important; }
 .footer-nav-tile.active i, .footer-nav-tile.active .footer-nav-label { color: inherit !important; }
+
+/* [207] Menu glow con classe active-nav vera */
+#nav-footer-home.active-nav, #nav-footer-home.active-nav i, #nav-footer-home.active-nav .footer-nav-label { color:#2563eb !important; }
+#nav-footer-classifica.active-nav, #nav-footer-classifica.active-nav i, #nav-footer-classifica.active-nav .footer-nav-label { color:#ffe600 !important; }
+#nav-footer-statistiche.active-nav, #nav-footer-statistiche.active-nav i, #nav-footer-statistiche.active-nav .footer-nav-label { color:#38bdf8 !important; }
+#nav-footer-missioni.active-nav, #nav-footer-missioni.active-nav i, #nav-footer-missioni.active-nav .footer-nav-label { color:#a78bfa !important; }
+#nav-footer-stanze.active-nav, #nav-footer-stanze.active-nav i, #nav-footer-stanze.active-nav .footer-nav-label { color:#4ade80 !important; }
+#nav-footer-allenati.active-nav, #nav-footer-allenati.active-nav i, #nav-footer-allenati.active-nav .footer-nav-label { color:#fb923c !important; }
+.footer-nav-tile.active-nav i { box-shadow: 0 0 16px currentColor !important; }
+.footer-nav-tile.active-nav { filter: drop-shadow(0 0 8px currentColor) !important; }
