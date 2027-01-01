@@ -7503,3 +7503,20 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 @media (max-width: 600px) {
     #main-app .player-card::after { animation: none !important; opacity: 0 !important; }
 }
+
+/* [203] Niente luccichio al click, draft completo su ogni device */
+#main-app .player-card.carta-scelta-volo {
+    transform: none !important;
+    box-shadow: none !important;
+}
+#main-app .player-card.carta-spenta { transform: none !important; }
+#main-app .player-card::after { animation: none !important; opacity: 0 !important; }
+#main-app .player-card, .draft-side-count, .draft-side-skip {
+    min-height: clamp(52px, 8.2dvh, 68px) !important;
+}
+@media (max-height: 700px) {
+    #main-app .player-card, .draft-side-count, .draft-side-skip { min-height: 52px !important; }
+    #draft-panel h2 { font-size: 20px !important; }
+    .draft-panel-subtitle { font-size: 12.5px !important; }
+    #budget-card-row .dash-card { padding: 7px 12px !important; }
+}
