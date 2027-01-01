@@ -7578,3 +7578,9 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .recap-allenamento-actions .btn-action-primary { justify-content:center; min-height:52px; font-size:16px; }
 .recap-allenamento-actions .recap-home-btn { background:linear-gradient(155deg,#38bdf8,#0284c7) !important; color:#fff !important; }
 .voti-box:has(.recap-allenamento-actions) > h2 { display:none; }
+
+/* [211] Crediti carta volante senza rettangolo giallo */
+.carta-volante .valore-badge-draft {
+    background: transparent !important; border: none !important;
+    box-shadow: none !important; color: #ffd23f !important;
+}
