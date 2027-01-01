@@ -7379,3 +7379,14 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%23e2e8f0' stroke-width='16'%3E%3Cpath d='M90 150h430v300H90z'/%3E%3Cpath d='M90 210h430M90 270h430M90 330h430M90 390h430M150 150v300M220 150v300M290 150v300M360 150v300M430 150v300' stroke-width='7' opacity='.75'/%3E%3C/g%3E%3Ccircle cx='470' cy='455' r='72' fill='%23fff' stroke='%230f172a' stroke-width='12'/%3E%3Cpath fill='%230f172a' d='M470 405l38 28-15 45h-46l-15-45z'/%3E%3C/svg%3E");
 }
 .draft-card-right { margin-right: 72px !important; }
+
+/* [191] Una sola icona ruolo, piccola diagonale centrata */
+#main-app .player-card::after { content: none !important; background: none !important; animation: none !important; }
+#main-app .player-card::before {
+    width: 54px !important; height: 54px !important;
+    right: 14px !important; top: 50% !important;
+    transform: translateY(-50%) rotate(-10deg) !important;
+    opacity: .38 !important;
+    font-size: 0 !important; color: transparent !important;
+}
+.draft-card-right { margin-right: 58px !important; }
