@@ -7290,3 +7290,21 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     border-color: rgba(248,113,113,.9) !important;
     box-shadow: inset 0 0 26px rgba(248,113,113,.20), 0 0 14px rgba(248,113,113,.30) !important;
 }
+
+/* [186] Ruolo/crediti in colonna fissa, contorni accennati */
+.draft-card-right {
+    display: grid !important;
+    grid-template-columns: 34px 64px !important;
+    align-items: center !important;
+    justify-content: end !important;
+    margin-left: auto !important;
+}
+#main-app .player-role-letter { justify-self: center !important; }
+#main-app .valore-badge-draft {
+    justify-self: end !important; text-align: right !important;
+    min-width: 0 !important; width: 64px !important;
+}
+#main-app .player-card.Portiere { border-color: rgba(251,191,36,.38) !important; box-shadow: inset 0 0 18px rgba(251,191,36,.08) !important; }
+#main-app .player-card.Difensore { border-color: rgba(74,222,128,.38) !important; box-shadow: inset 0 0 18px rgba(74,222,128,.07) !important; }
+#main-app .player-card.Centrocampista { border-color: rgba(56,189,248,.42) !important; box-shadow: inset 0 0 18px rgba(56,189,248,.08) !important; }
+#main-app .player-card.Attaccante { border-color: rgba(248,113,113,.42) !important; box-shadow: inset 0 0 18px rgba(248,113,113,.08) !important; }
