@@ -7568,3 +7568,7 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 /* [208] Glow menu solo accennato */
 .footer-nav-tile.active-nav i { box-shadow: 0 0 7px currentColor !important; }
 .footer-nav-tile.active-nav { filter: drop-shadow(0 0 3px currentColor) !important; }
+
+/* [209] Glow menu appena accennato */
+.footer-nav-tile.active-nav i { box-shadow: 0 0 3px currentColor !important; }
+.footer-nav-tile.active-nav { filter: none !important; }
