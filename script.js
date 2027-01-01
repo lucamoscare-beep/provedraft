@@ -4817,10 +4817,11 @@ function renderPlayers() {
                 });
                 setTimeout(() => {
                     clone.remove();
-                    rosaEl.classList.remove("role-box-pulse");
-                    void rosaEl.offsetWidth;
-                    rosaEl.classList.add("role-box-pulse");
-                }, 640);
+                    const nuovoContatore = document.getElementById("side-count-" + p.ruolo) || rosaEl;
+                    nuovoContatore.classList.remove("role-box-pulse");
+                    void nuovoContatore.offsetWidth;
+                    nuovoContatore.classList.add("role-box-pulse");
+                }, 660);
             }
             setTimeout(() => {
                 delete container.dataset.sceltaInCorso;
