@@ -7593,3 +7593,11 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 /* [213] Classifiche Mister: colonne squadre/omino strette */
 .cell-squadre-cnt { width: 42px !important; padding: 4px 2px !important; }
 .cell-eye { width: 30px !important; }
+
+/* [214] Colonna Mister larghissima */
+.mister-table { table-layout: fixed !important; width: 100% !important; }
+.mister-table th:nth-child(1), .mister-table td:nth-child(1) { width: 38px !important; }
+.mister-table th:nth-child(2), .mister-table td:nth-child(2) { width: auto !important; }
+.mister-table th:nth-child(3), .mister-table td:nth-child(3) { width: 52px !important; }
+.mister-table th:nth-child(4), .mister-table td:nth-child(4) { width: 42px !important; }
+.mister-table th:nth-child(5), .mister-table td:nth-child(5) { width: 30px !important; }
