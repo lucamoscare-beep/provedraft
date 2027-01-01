@@ -7572,3 +7572,9 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 /* [209] Glow menu appena accennato */
 .footer-nav-tile.active-nav i { box-shadow: 0 0 3px currentColor !important; }
 .footer-nav-tile.active-nav { filter: none !important; }
+
+/* [210] Fine allenamento: nuovo draft o Home */
+.recap-allenamento-actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.recap-allenamento-actions .btn-action-primary { justify-content:center; min-height:52px; font-size:16px; }
+.recap-allenamento-actions .recap-home-btn { background:linear-gradient(155deg,#38bdf8,#0284c7) !important; color:#fff !important; }
+.voti-box:has(.recap-allenamento-actions) > h2 { display:none; }

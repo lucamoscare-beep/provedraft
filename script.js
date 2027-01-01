@@ -4452,7 +4452,13 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
         });
     });
 
-    if (sq.votiGiornata && Object.keys(sq.votiGiornata).length > 0) {
+    if (sq.isTest) {
+        document.getElementById("tabellino-container").innerHTML =
+            '<div class="recap-allenamento-actions">' +
+            '<button type="button" class="btn-action-primary" onclick="avviaTestDraft()">Nuovo Draft allenamento</button>' +
+            '<button type="button" class="btn-action-primary recap-home-btn" onclick="tornaAllaHome()">Home</button>' +
+            '</div>';
+    } else if (sq.votiGiornata && Object.keys(sq.votiGiornata).length > 0) {
         mostraTabellinoVoti(sq);
     } else {
         document.getElementById("tabellino-container").innerHTML = `<p style="text-align:center; color:var(--text-muted); font-size:12px;">I voti per questa squadra non sono ancora stati calcolati.</p>`;
