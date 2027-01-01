@@ -7530,3 +7530,18 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     box-shadow: inset 0 0 18px rgba(255,255,255,.04) !important;
 }
 #main-app .player-card { transition: opacity .2s ease !important; }
+
+/* [205] Hover draft annullato davvero */
+@media (hover: hover) and (pointer: fine) {
+    #main-app .player-card:hover,
+    #main-app .player-card.Portiere:hover,
+    #main-app .player-card.Difensore:hover,
+    #main-app .player-card.Centrocampista:hover,
+    #main-app .player-card.Attaccante:hover,
+    #main-app .player-card.super-player:hover {
+        transform: none !important;
+        border-top-width: 1px !important;
+        box-shadow: inset 0 0 18px rgba(255,255,255,.04) !important;
+        filter: none !important;
+    }
+}

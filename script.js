@@ -4727,7 +4727,6 @@ function nextPick() {
     updateProgressBar();
     updateDashboardCounters();
     const mainApp = document.getElementById("main-app");
-    if (mainApp) mainApp.scrollTop = 0;
 
     const totaleInRosa = Object.values(rosa).reduce((acc, arr) => acc + arr.length, 0);
 
