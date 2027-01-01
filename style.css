@@ -7270,3 +7270,23 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #main-app .players-container { gap: 7px !important; }
 #draft-panel { padding: 12px !important; }
 #draft-panel h2 { font-size: 25px !important; }
+
+/* [185] Ruolo/crediti a destra, bagliore colore ruolo */
+.draft-card-right { margin-left: auto; justify-content: flex-end; }
+#main-app .valore-badge-draft { min-width: 58px; text-align: right; }
+#main-app .player-card.Portiere {
+    border-color: rgba(251,191,36,.85) !important;
+    box-shadow: inset 0 0 26px rgba(251,191,36,.20), 0 0 14px rgba(251,191,36,.28) !important;
+}
+#main-app .player-card.Difensore {
+    border-color: rgba(74,222,128,.85) !important;
+    box-shadow: inset 0 0 26px rgba(74,222,128,.18), 0 0 14px rgba(74,222,128,.26) !important;
+}
+#main-app .player-card.Centrocampista {
+    border-color: rgba(56,189,248,.9) !important;
+    box-shadow: inset 0 0 26px rgba(56,189,248,.20), 0 0 14px rgba(56,189,248,.30) !important;
+}
+#main-app .player-card.Attaccante {
+    border-color: rgba(248,113,113,.9) !important;
+    box-shadow: inset 0 0 26px rgba(248,113,113,.20), 0 0 14px rgba(248,113,113,.30) !important;
+}
