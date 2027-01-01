@@ -8487,6 +8487,18 @@ async function condividiSquadraSuSocial(rete) {
     const testo = "Ho fatto la mia squadra su 1di5: " + (sq.nomeSquadra || "") +
         " (giornata " + giornata + "). Riesci a battermi? Gioca su https://1di5.it";
     const url = "https://1di5.it";
+    // Prima proviamo a mandare l'IMMAGINE della formazione con la
+    // condivisione del telefono (WhatsApp/Telegram/Instagram/Facebook
+    // la ricevono come foto). Solo se non e' possibile, link di testo.
+    try {
+        const canvas0 = disegnaImmagineSquadraCondivisione(sq);
+        const blob0 = await new Promise(res => canvas0.toBlob(res, "image/png"));
+        const file0 = new File([blob0], "squadra-1di5.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file0] })) {
+            await navigator.share({ title: "La mia squadra su 1di5", text: testo, files: [file0] });
+            return;
+        }
+    } catch (e) { if (e && e.name === "AbortError") return; }
     if (rete === "whatsapp") { window.open("https://wa.me/?text=" + encodeURIComponent(testo), "_blank"); return; }
     if (rete === "telegram") { window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(testo), "_blank"); return; }
     if (rete === "facebook") { window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url) + "&quote=" + encodeURIComponent(testo), "_blank"); return; }
