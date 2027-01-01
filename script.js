@@ -1400,7 +1400,7 @@ function renderizzaMisterDelMeseProfilo(uData) {
     sezione.innerHTML = '<div class="mister-mese-profilo-head">' +
         '<span class="mister-mese-medal vinto">' +
             '<img src="mister-oro.png" class="mister-mese-profilo-icona" alt="Mister del Mese">' +
-            '<span class="mister-mese-medal-crown"><i class="fa-solid fa-crown"></i></span>' +
+            '<span class="mister-mese-medal-crown">👑</span>' +
             '<span class="mister-mese-medal-count">' + titoli.length + "</span>" +
         "</span>" +
         '<span class="mister-mese-profilo-testo">' +

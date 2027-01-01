@@ -7430,3 +7430,19 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     color: #ffd23f !important; font-size: 21px !important;
     filter: drop-shadow(0 0 7px rgba(255,210,63,.95)) !important;
 }
+
+/* [195] Correzione vera: niente icone ruolo, corona oro */
+#main-app .player-card.Portiere::before,
+#main-app .player-card.Difensore::before,
+#main-app .player-card.Centrocampista::before,
+#main-app .player-card.Attaccante::before {
+    content: "" !important;
+    background-image: linear-gradient(115deg, transparent 58%, rgba(255,255,255,.10) 58.4%, transparent 59%, transparent 68%, rgba(255,255,255,.07) 68.4%, transparent 69%) !important;
+}
+#main-app .player-crown-head {
+    font-size: 22px !important; line-height: 1 !important;
+    filter: drop-shadow(0 0 6px rgba(255,210,63,.9)) !important;
+}
+
+/* [196] Box draft puliti, niente linee diagonali */
+#main-app .player-card::before { content: none !important; background: none !important; }
