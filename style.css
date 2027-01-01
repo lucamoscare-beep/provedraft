@@ -7390,3 +7390,12 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
     font-size: 0 !important; color: transparent !important;
 }
 .draft-card-right { margin-right: 58px !important; }
+
+/* [192] Guanto migliore, icone libere senza cornice */
+#main-app .player-card::before {
+    border: none !important; box-shadow: none !important;
+    background-color: transparent !important; filter: none !important;
+}
+#main-app .player-card.Portiere::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'%3E%3Cpath fill='%23f8fafc' d='M205 560c-45 0-75-35-75-85V250c0-28 20-50 45-50s45 22 45 50V145c0-28 20-50 45-50s45 22 45 50v105V125c0-28 20-50 45-50s45 22 45 50v140V170c0-25 18-45 42-45s42 20 42 45v210c0 105-75 180-180 180h-99z'/%3E%3Cpath fill='%23fbbf24' d='M130 475h380v45c0 25-20 40-45 40H175c-25 0-45-20-45-45v-40z'/%3E%3C/svg%3E") !important;
+}
