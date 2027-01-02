@@ -1931,7 +1931,19 @@ function getRealUsername(uData, defaultAuthUser) {
     return "Utente";
 }
 
+// [258] Override mercato admin: letto da configurazione/mercato.
+let overrideMercato = null;
+async function caricaOverrideMercato() {
+    try {
+        const snap = await db.collection("configurazione").doc("mercato").get();
+        if (snap.exists) {
+            const d = snap.data();
+            if (Number(d.giornata) === ACTIVE_MATCHDAY) overrideMercato = !!d.apertoManualmente;
+        }
+    } catch (e) {}
+}
 function isMarketOpen() {
+    if (overrideMercato !== null) return overrideMercato;
     if (isTestMode) return true;
     const adesso = new Date();
     if (!CURRENT_MATCHDAY_START || !CURRENT_MATCHDAY_END) return true;
@@ -1946,6 +1958,7 @@ function isMarketOpen() {
 }
 
 function isMarketOpenForMatchday(giornata) {
+    if (overrideMercato !== null && Number(giornata) === ACTIVE_MATCHDAY) return overrideMercato;
     if (isTestMode) return true;
     if (giornata < ACTIVE_MATCHDAY) return false;
     if (giornata === ACTIVE_MATCHDAY) return isMarketOpen();
@@ -2276,6 +2289,7 @@ auth.onAuthStateChanged(async (user) => {
         let displayUsername = getRealUsername(null, user);
         try {
             const uData = await assicuraDocumentoUtente(user);
+        caricaOverrideMercato();
             if (uData) {
                 displayUsername = getRealUsername(uData, user);
                 controllaRuoloAdmin(uData);
@@ -6729,6 +6743,7 @@ async function adminForzaStatoMercato(apri) {
             aggiornatoIl: new Date()
         }, { merge: true });
 
+        overrideMercato = apri;
         mostraNotifica(
             apri ? "Mercato Riaperto" : "Mercato Chiuso",
             apri ? "🔓 Override attivo: il mercato è stato riaperto." : "🔒 Override attivo: il mercato è stato chiuso.",
