@@ -8422,11 +8422,12 @@ async function disegnaImmagineSquadraCondivisione(sq) {
     ctx.textAlign = "center";
     ctx.fillStyle = "#93c5fd"; ctx.font = "700 34px 'Barlow Condensed', Arial, sans-serif";
     ctx.fillText("U N O   D I   C I N Q U E", W / 2, 168);
-    ctx.fillStyle = "#facc15"; ctx.font = "italic 900 76px 'Barlow Condensed', Arial, sans-serif";
-    ctx.fillText("LA MIA SQUADRA", W / 2, 238);
     const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
+    // [241] Nome squadra in giallo, sotto la giornata.
+    ctx.fillStyle = "#facc15"; ctx.font = "italic 900 76px 'Barlow Condensed', Arial, sans-serif";
+    ctx.fillText(String(sq.nomeSquadra || "La mia squadra").toUpperCase(), W / 2, 238);
     ctx.fillStyle = "#ffffff"; ctx.font = "600 40px 'Barlow', Arial, sans-serif";
-    ctx.fillText((sq.nomeSquadra || "La mia squadra") + " · Giornata " + giornata, W / 2, 300);
+    ctx.fillText("Giornata " + giornata, W / 2, 300);
     // Campo in prospettiva
     const pitch = [[150, 390], [930, 390], [1000, 1080], [80, 1080]];
     const pg = ctx.createLinearGradient(0, 370, 0, 1130);
@@ -8474,8 +8475,8 @@ async function condividiSquadraRecap() {
     const sq = currentRecapSquadraObj;
     if (!sq) return;
     const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
-    const testo = "Ho fatto la mia squadra su 1di5: " + (sq.nomeSquadra || "") +
-        " (giornata " + giornata + "). Riesci a battermi? Gioca su https://1di5.it";
+    const testo = "Guarda la mia squadra *" + (sq.nomeSquadra || "") +
+        "* per la giornata " + giornata + " su 1di5: riesci a battermi? Gioca su 1di5.it";
     try {
         const canvas = await disegnaImmagineSquadraCondivisione(sq);
         const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
@@ -8512,8 +8513,8 @@ async function condividiSquadraSuSocial(rete) {
     const sq = currentRecapSquadraObj;
     if (!sq) return;
     const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
-    const testo = "Ho fatto la mia squadra su 1di5: " + (sq.nomeSquadra || "") +
-        " (giornata " + giornata + "). Riesci a battermi? Gioca su https://1di5.it";
+    const testo = "Guarda la mia squadra *" + (sq.nomeSquadra || "") +
+        "* per la giornata " + giornata + " su 1di5: riesci a battermi? Gioca su 1di5.it";
     const url = "https://1di5.it";
     // Prima proviamo a mandare l'IMMAGINE della formazione con la
     // condivisione del telefono (WhatsApp/Telegram/Instagram/Facebook
