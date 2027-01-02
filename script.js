@@ -2357,8 +2357,10 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
             globalCardBox.onclick = () => apriSchermataClassifica(giornataCorrente);
         }
     } catch (err) {
+        // [246] Lettura fallita: riprova, mai 0 fuorviante.
         const badgeEl = document.getElementById("total-global-teams-count");
-        if (badgeEl) badgeEl.innerText = "0";
+        if (badgeEl) badgeEl.innerText = "…";
+        setTimeout(() => calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente), 3000);
     }
 }
 
@@ -8371,7 +8373,7 @@ window.addEventListener("appinstalled", () => {
 let __utentiCache=null, __utentiCacheAt=0, __utentiPromise=null;
 async function getUtentiSnapshotCached(force=false){
   const now=Date.now();
-  if(!force && __utentiCache && now-__utentiCacheAt<300000) return __utentiCache;
+  if(false) return __utentiCache; // [245] dati sempre freschi: gettoni, squadre, classifiche, statistiche, missioni, stanze
   if(__utentiPromise) return __utentiPromise;
   __utentiPromise=Promise.race([db.collection("utenti").get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]).then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
     .catch(e=>{__utentiPromise=null;throw e;});
