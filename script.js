@@ -2310,7 +2310,7 @@ async function caricaDatiUtenteCloud() {
 
 async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_MATCHDAY) {
     try {
-        const snapshot = await getUtentiSnapshotCached();
+        const snapshot = await getUtentiSnapshotCached(true) // [243] conteggio sempre fresco;
         let conteggioTotale = 0;
 
         allUsersSnapshotCache = [];
@@ -2379,7 +2379,7 @@ function nomiSquadreDaCache(giornata) {
 
 async function ottieniNomiSquadreGlobaliGiornata(giornata) {
     try {
-        const snapshot = await getUtentiSnapshotCached();
+        const snapshot = await getUtentiSnapshotCached(true) // [244] elenco sempre fresco;
         let nomiSquadre = [];
 
         snapshot.forEach(doc => {
@@ -3163,7 +3163,7 @@ async function apriSchermataClassifica(giornata, opzioni) {
     if (misterPaginationEl) misterPaginationEl.style.display = "none";
 
     try {
-        const snapshot = await getUtentiSnapshotCached();
+        const snapshot = await getUtentiSnapshotCached(true) // [244] elenco sempre fresco;
         // Se nel frattempo l'utente ha scelto un'altra giornata, questa
         // risposta e' vecchia: non deve sovrascrivere quella nuova.
         if (richiestaSeq !== classificaRichiestaSeq) return;
