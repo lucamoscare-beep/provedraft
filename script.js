@@ -2102,6 +2102,25 @@ function apriPopupRegolamento(event) {
     );
 }
 
+
+// [250] Errori Firebase tradotti in italiano, senza riferimenti tecnici.
+function messaggioErroreAuth(err) {
+    const codice = (err && err.code) || "";
+    const messaggi = {
+        "auth/email-already-in-use": "Questa email è già registrata. Prova ad accedere oppure recupera la password.",
+        "auth/invalid-email": "L'indirizzo email non è valido. Controllalo e riprova.",
+        "auth/weak-password": "La password è troppo debole: deve avere almeno 6 caratteri.",
+        "auth/missing-password": "Inserisci una password.",
+        "auth/user-not-found": "Nessun account trovato con questa email.",
+        "auth/wrong-password": "Password errata. Riprova oppure recupera la password.",
+        "auth/invalid-credential": "Email o password errate. Controlla e riprova.",
+        "auth/user-disabled": "Questo account è stato disattivato. Scrivici a info@1di5.it.",
+        "auth/too-many-requests": "Troppi tentativi. Aspetta qualche minuto e riprova.",
+        "auth/network-request-failed": "Connessione assente o instabile. Controlla la rete e riprova.",
+        "auth/operation-not-allowed": "Registrazione momentaneamente non disponibile. Riprova più tardi."
+    };
+    return messaggi[codice] || "Qualcosa è andato storto. Controlla i dati e riprova.";
+}
 async function handleForgotPassword(e) {
     e.preventDefault();
     const email = document.getElementById('forgot-email').value.trim();
@@ -2110,7 +2129,7 @@ async function handleForgotPassword(e) {
         mostraNotifica("Email Inviata", "✉️ Email di ripristino inviata! Controlla la tua casella di posta.", "success");
         switchAuthTab('login');
     } catch (err) {
-        mostraNotifica("Errore Invio", "❌ Errore durante l'invio dell'email: " + err.message, "error");
+        mostraNotifica("Errore Invio", messaggioErroreAuth(err), "error");
     }
 }
 
@@ -2123,6 +2142,8 @@ async function handleRegister(e) {
     const password = document.getElementById('reg-password').value;
     const privacyCheckbox = document.getElementById('reg-accept-privacy');
 
+    if (username.length < 3) { mostraNotifica("Nome Mister", "Il nome Mister è troppo corto: servono almeno 3 caratteri.", "warning"); return; }
+    if (username.length > 20) { mostraNotifica("Nome Mister", "Il nome Mister è troppo lungo: massimo 20 caratteri.", "warning"); return; }
     if (nomeNonConsentito(username)) { avvisaNomeNonConsentito(); return; }
 
     if (privacyCheckbox && !privacyCheckbox.checked) {
@@ -2178,7 +2199,7 @@ async function handleRegister(e) {
         // [103] Niente modale doppia: il benvenuto lo fa la
         // sequenza onboarding (benvenuto -> installazione -> tour).
     } catch (err) {
-        mostraNotifica("Errore Registrazione", err.message, "error");
+        mostraNotifica("Errore Registrazione", messaggioErroreAuth(err), "error");
     }
 }
 
@@ -2190,7 +2211,7 @@ async function handleLogin(e) {
     try {
         await auth.signInWithEmailAndPassword(email, password);
     } catch (err) {
-        mostraNotifica("Errore Login", err.message, "error");
+        mostraNotifica("Errore Login", messaggioErroreAuth(err), "error");
     }
 }
 
