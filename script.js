@@ -151,7 +151,9 @@ const CALENDARIO_FALLBACK = {
     16: { inizio: new Date("2026-12-18T18:30:00"), fine: new Date("2026-12-20T23:00:00") },
     17: { inizio: new Date("2027-01-02T12:30:00"), fine: new Date("2027-01-03T23:00:00") },
     18: { inizio: new Date("2027-01-05T18:30:00"), fine: new Date("2027-01-07T23:00:00") },
-    19: { inizio: new Date("2027-01-09T15:00:00"), fine: new Date("2027-01-11T23:00:00") }
+    19: { inizio: new Date("2027-01-09T15:00:00"), fine: new Date("2027-01-11T23:00:00") },
+    20: { inizio: new Date("2027-01-15T18:30:00"), fine: new Date("2027-01-18T23:00:00") },
+    21: { inizio: new Date("2027-01-22T20:45:00"), fine: new Date("2027-01-25T23:00:00") }
 };
 
 let ACTIVE_MATCHDAY = 13;
