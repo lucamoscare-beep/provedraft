@@ -3655,7 +3655,12 @@ function ottieniListaTraguardi(uData) {
         { id: "triplice_impegno_15", titolo: "Triplice impegno", descrizione: "Iscrivi tre squadre contemporaneamente a 15 giornate", icona: "fa-solid fa-star", colore: "#ffd23f", sbloccato: giornateTriplice >= 15, attuale: giornateTriplice, target: 15 },
         { id: "signore_delle_stanze", titolo: "Signore delle Stanze", descrizione: "Vinci come Mister all'interno di una stanza creata o a cui sei invitato", icona: "fa-solid fa-crown", colore: "#c4b5fd", sbloccato: missioniStanze.signoreDelleStanze, attuale: missioniStanze.signoreDelleStanze ? 1 : 0, target: 1 },
         { id: "creatore_di_stanze", titolo: "Creatore di Stanze", descrizione: "Crea una stanza con almeno 6 partecipanti", icona: "fa-solid fa-door-open", colore: "#d1d5db", sbloccato: missioniStanze.creatoreDiStanze, attuale: missioniStanze.creatoreDiStanze ? 1 : 0, target: 1 },
-        { id: "mister_del_mese", titolo: "Mister del Mese", descrizione: "Vinci il titolo di Mister del Mese in un mese di campionato", icona: "fa-solid fa-calendar-check", colore: "#c4b5fd", sbloccato: misterDelMese.titoli.length >= 1, attuale: misterDelMese.titoli.length >= 1 ? 1 : 0, target: 1 }
+        { id: "mister_del_mese", titolo: "Mister del Mese", descrizione: "Vinci il titolo di Mister del Mese in un mese di campionato", icona: "fa-solid fa-calendar-check", colore: "#c4b5fd", sbloccato: misterDelMese.titoli.length >= 1, attuale: misterDelMese.titoli.length >= 1 ? 1 : 0, target: 1 },
+        // [254] Missioni facili per i nuovi utenti (N° 25-28).
+        { id: "primo_draft", titolo: "Primo Draft", descrizione: "Crea e salva la tua prima squadra", icona: "fa-solid fa-shield-halved", colore: "#d1d5db", sbloccato: numSquadre >= 1, attuale: Math.min(numSquadre, 1), target: 1 },
+        { id: "benvenuto_mister", titolo: "Benvenuto Mister", descrizione: "Completa il tour guidato", icona: "fa-solid fa-compass", colore: "#d1d5db", sbloccato: !!(uData && uData.tourVisto), attuale: (uData && uData.tourVisto) ? 1 : 0, target: 1 },
+        { id: "app_in_tasca", titolo: "App in tasca", descrizione: "Installa 1di5 sulla schermata Home del telefono", icona: "fa-solid fa-mobile-screen-button", colore: "#d1d5db", sbloccato: !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true, attuale: ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true) ? 1 : 0, target: 1 },
+        { id: "tre_gettoni", titolo: "Tre Gettoni", descrizione: "Usa tutti e 3 i gettoni in una giornata", icona: "fa-solid fa-ticket", colore: "#d1d5db", sbloccato: giornateTriplice >= 1, attuale: giornateTriplice >= 1 ? 1 : 0, target: 1 }
     ];
 }
 
@@ -3711,7 +3716,11 @@ const RARITA_MISSIONI = {
     triplice_impegno_15: "LEGGENDARIA",
     signore_delle_stanze: "EPICA",
     creatore_di_stanze: "COMUNE",
-    mister_del_mese: "EPICA"
+    mister_del_mese: "EPICA",
+    primo_draft: "COMUNE",
+    benvenuto_mister: "COMUNE",
+    app_in_tasca: "COMUNE",
+    tre_gettoni: "COMUNE"
 };
 function raritaMissione(t) {
     return RARITA_MISSIONI[t && t.id] || "RARA";
