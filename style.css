@@ -7702,3 +7702,9 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #btn-recap-back-classifica::after { content:""; position:absolute; top:0; left:-80%; width:60%; height:100%; background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent); animation:draft-card-shine 2.8s ease-in-out infinite; }
 .social-share-row { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,#facc15,#eab308); border-radius:16px; padding:10px 14px; margin-bottom:15px; }
 .condividi-squadra-label { background:none; border:none; color:#111827; font-weight:900; font-size:16px; cursor:pointer; flex:1; text-align:left; padding:6px 0; }
+
+/* [239] Modifica Formazione senza spessore con shine; condivisione solo bordo azzurro */
+#btn-recap-modifica-formazione { box-shadow:none !important; position:relative; overflow:hidden; }
+#btn-recap-modifica-formazione::after { content:""; position:absolute; top:0; left:-80%; width:60%; height:100%; background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent); animation:draft-card-shine 2.8s ease-in-out infinite; }
+.social-share-row { background:transparent !important; border:2px solid #38bdf8; }
+.condividi-squadra-label { color:#ffffff !important; }
