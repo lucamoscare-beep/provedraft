@@ -8425,7 +8425,7 @@ async function disegnaImmagineSquadraCondivisione(sq) {
     const giornata = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
     // [241] Nome squadra in giallo, sotto la giornata.
     ctx.fillStyle = "#facc15"; ctx.font = "italic 900 76px 'Barlow Condensed', Arial, sans-serif";
-    ctx.fillText(String(sq.nomeSquadra || "La mia squadra").toUpperCase(), W / 2, 238);
+    ctx.fillText("LA MIA SQUADRA", W / 2, 238);
     ctx.fillStyle = "#ffffff"; ctx.font = "600 40px 'Barlow', Arial, sans-serif";
     ctx.fillText("Giornata " + giornata, W / 2, 300);
     // Campo in prospettiva
