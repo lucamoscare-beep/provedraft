@@ -8375,7 +8375,7 @@ async function getUtentiSnapshotCached(force=false){
   const now=Date.now();
   if(false) return __utentiCache; // [245] dati sempre freschi: gettoni, squadre, classifiche, statistiche, missioni, stanze
   if(__utentiPromise) return __utentiPromise;
-  __utentiPromise=Promise.race([db.collection("utenti").get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]).then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
+  __utentiPromise=Promise.race([db.collection("utenti").get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),6000))]).then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
     .catch(e=>{__utentiPromise=null;throw e;});
   return __utentiPromise;
 }
