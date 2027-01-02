@@ -2160,13 +2160,15 @@ async function handleRegister(e) {
             await res.user.sendEmailVerification();
         } catch (profileErr) {}
 
+        // [257] Dati personali in documento privato separato.
+        try {
+            await db.collection("utenti_privati").doc(res.user.uid).set(
+                { nome: nome, cognome: cognome, email: email }, { merge: true });
+        } catch (e) {}
         try {
             await db.collection("utenti").doc(res.user.uid).set({
                 username: username,
                 displayName: username,
-                nome: nome,
-                cognome: cognome,
-                email: email,
                 privacyAccepted: true,
                 privacyAcceptedAt: new Date(),
                 squadre: [],
@@ -2228,15 +2230,28 @@ async function assicuraDocumentoUtente(user) {
     if (!user) return null;
     const ref = db.collection("utenti").doc(user.uid);
     const snap = await ref.get();
-    if (snap.exists) return snap.data();
+    if (snap.exists) {
+        // [257] Migrazione: sposta dati personali nel privato.
+        const d = snap.data();
+        if (d.email || d.nome || d.cognome) {
+            try {
+                await db.collection("utenti_privati").doc(user.uid).set(
+                    { nome: d.nome || "", cognome: d.cognome || "", email: d.email || user.email || "" },
+                    { merge: true });
+                await ref.update({
+                    email: firebase.firestore.FieldValue.delete(),
+                    nome: firebase.firestore.FieldValue.delete(),
+                    cognome: firebase.firestore.FieldValue.delete()
+                });
+            } catch (e) {}
+        }
+        return d;
+    }
     const username = (user.displayName || "").trim() ||
         ((user.email || "").split("@")[0] || "Mister");
     const dati = {
         username: username,
         displayName: username,
-        nome: "",
-        cognome: "",
-        email: user.email || "",
         squadre: [],
         draftTentati: 0,
         onboardingVisto: false,
@@ -2601,7 +2616,7 @@ function renderWelcomeScreen() {
                 </div>
                 <div class="team-card-info">
                     <div class="team-card-name-wrapper ${isLongName ? 'is-scrolling' : ''}">
-                        <span class="team-card-name-scroll ${isLongName ? 'scrolling' : ''}">${nomeSquadra}</span>
+                        <span class="team-card-name-scroll ${isLongName ? 'scrolling' : ''}">${escapeHtmlStanze(nomeSquadra)}</span>
                     </div>
                     <span class="team-card-label">${infoModulo}</span>
                     ${punteggioHtml}
@@ -2683,12 +2698,12 @@ function renderBoxSquadreAllenatoreClassifica(righe, esistonoVoti, giornata) {
                 <div class="my-ranking-team-top">
                     <div class="my-ranking-team-name">
                         <div class="marquee-container">
-                            <span class="marquee-text">${item.nomeSquadra}</span>
+                            <span class="marquee-text">${escapeHtmlStanze(item.nomeSquadra)}</span>
                         </div>
                     </div>
                     <div class="my-ranking-team-right">
                         <span class="my-ranking-tier-pill ${fascia.cssClass}">${fascia.label}</span>
-                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
+                        <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
                             <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
@@ -2735,12 +2750,12 @@ function renderPaginaClassifica(page = 1) {
         if (!esistonoVoti) {
             tr.innerHTML = `
                 <td class="rank-cell" style="color:var(--text-muted);">-</td>
-                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
+                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${escapeHtmlStanze(item.nomeSquadra)}</span></div></td>
                 <td class="cell-pts" style="color:var(--text-muted); font-size:10px;">-</td>
                 <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
+                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${escapeHtmlStanze(item.username)}</span></div></td>
                 <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
                         <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                 </td>
@@ -2753,12 +2768,12 @@ function renderPaginaClassifica(page = 1) {
 
             tr.innerHTML = `
                 <td class="rank-cell">${rankDisplay}</td>
-                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${item.nomeSquadra}</span></div></td>
+                <td style="font-weight:800; color:#fff;"><div class="marquee-container"><span class="marquee-text">${escapeHtmlStanze(item.nomeSquadra)}</span></div></td>
                 <td class="cell-pts" style="font-weight:900; color:var(--accent-neon-green);">${item.punteggio}</td>
                 <td class="cell-cred" style="color:var(--accent-gold); font-weight:700;">${item.budgetResiduo}</td>
-                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${item.username}</span></div></td>
+                <td style="font-weight:700; color:var(--accent-blue); cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')"><div class="marquee-container"><span class="marquee-text">${escapeHtmlStanze(item.username)}</span></div></td>
                 <td class="cell-eye">
-                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
+                    <button onclick="visualizzaSquadraGenerica('${item.userId}', '${item.nomeSquadra.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione">
                         <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                 </td>
@@ -2992,7 +3007,7 @@ function calcolaERenderizzaClassificaMister(mode = misterRankingMode, giornata =
                 card.innerHTML = `
                     <div class="podium-rank-badge"><div class="podium-position">${targetRank}°</div>${getPodiumCupSvg(targetRank)}</div>
                     <div class="podium-main">
-                        <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">${misterItem.username}</div>
+                        <div class="podium-team-name" style="cursor:pointer;" onclick="apriProfiloUtente('${misterItem.userId}')">${escapeHtmlStanze(misterItem.username)}</div>
                         <div class="podium-user-name"><i class="fa-solid fa-shield-halved"></i> ${misterItem.numeroSquadre} ${misterItem.numeroSquadre === 1 ? "squadra" : "squadre"}</div>
                         ${subtextHtml}
                     </div>
@@ -3045,7 +3060,7 @@ function renderBoxMisterLoggato(righe, esistonoVoti) {
                 <div class="my-ranking-team-top">
                     <div class="my-ranking-team-name">
                         <div class="marquee-container">
-                            <span class="marquee-text">${mioProfilo.username}</span>
+                            <span class="marquee-text">${escapeHtmlStanze(mioProfilo.username)}</span>
                         </div>
                     </div>
                     <div class="my-ranking-team-right">
@@ -3109,7 +3124,7 @@ function renderPaginaMister(page = 1) {
         tr.innerHTML = `
             <td class="rank-cell" style="${!esistonoVoti ? 'color:var(--text-muted);' : ''}">${rankDisplay}</td>
             <td style="font-weight:800; color:#fff; cursor:pointer;" onclick="apriProfiloUtente('${item.userId}')">
-                <div class="marquee-container"><span class="marquee-text">${item.username}</span></div>
+                <div class="marquee-container"><span class="marquee-text">${escapeHtmlStanze(item.username)}</span></div>
             </td>
             ${ptsHtml}
             <td class="cell-squadre-cnt" style="text-align:center; color:var(--accent-blue); font-weight:800;">${item.numeroSquadre}</td>
@@ -3311,14 +3326,14 @@ async function apriSchermataClassifica(giornata, opzioni) {
                     card.innerHTML = `
                         <div class="podium-rank-badge"><div class="podium-position">${targetRank}°</div>${getPodiumCupSvg(targetRank)}</div>
                         <div class="podium-main">
-                            <div class="podium-team-name">${leaderCard.nomeSquadra}</div>
-                            <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')">${leaderCard.username}</div>
+                            <div class="podium-team-name">${escapeHtmlStanze(leaderCard.nomeSquadra)}</div>
+                            <div class="podium-user-name" onclick="apriProfiloUtente('${leaderCard.userId}')">${escapeHtmlStanze(leaderCard.username)}</div>
                             ${subtextHtml}
                         </div>
                         <div class="podium-side">
                             <div class="podium-score">${leaderCard.punteggio} pt</div>
                             <div class="podium-budget">Budget: ${leaderCard.budgetResiduo} cr</div>
-                            <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/'/g, "\\'")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
+                            <button onclick="visualizzaSquadraGenerica('${leaderCard.userId}', '${leaderCard.nomeSquadra.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${giornata})" class="btn-classifica-eye" title="Vedi Formazione" aria-label="Vedi Formazione">
                                 <svg class="lucide-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </div>
@@ -5123,7 +5138,7 @@ function apriModaleScelta(ruolo, targetType, indexTitolare = null) {
         let paramType = targetType === "campo_indice" ? `campo_indice_${indexTitolare}` : targetType;
 
         cardHtml += `
-            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/'/g, "\\'")}', '${ruolo}', '${paramType}')">
+            <div class="modal-player-item" style="border-left: 3px solid ${colorRuolo};" onclick="assegnaGiocatoreDaModale('${p.nome.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', '${ruolo}', '${paramType}')">
                 <div>
                     <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                     <span style="font-size:10px; color:var(--text-muted);">${p.squadra}${partitaHtml}</span>
@@ -5172,7 +5187,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
             const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
             const partitaHtml = partitaLabel ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>` : "";
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-neon-green);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted); white-space:nowrap;">${p.squadra}${partitaHtml}</span>
@@ -5186,7 +5201,7 @@ function apriModaleRimuoviGiocatore(ruolo) {
             const partitaLabel = getPartitaLabel(p.squadra, ACTIVE_MATCHDAY);
             const partitaHtml = partitaLabel ? ` <span style="color:var(--accent-blue); font-weight:800;">· ${partitaLabel}</span>` : "";
             cardHtml += `
-                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/'/g, "\\'")}', '${ruolo}')">
+                <div class="modal-player-item" style="border-left: 3px solid var(--accent-gold);" onclick="eseguiRimozioneGiocatore('${p.nome.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', '${ruolo}')">
                     <div>
                         <div class="marquee-container" style="max-width:200px;"><span class="marquee-text" style="color:#fff; font-size:12px; font-weight:bold;">${p.nome}</span></div>
                         <span style="font-size:10px; color:var(--text-muted); white-space:nowrap;">${p.squadra}${partitaHtml}</span>
@@ -6732,6 +6747,7 @@ let mieStanze = [];
 let stanzaCorrente = null;
 let giornataStanzaSelezionata = null;
 
+function escapeHtml(testo) { return escapeHtmlStanze(testo); }
 function escapeHtmlStanze(testo) {
     return String(testo == null ? "" : testo)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -7492,7 +7508,7 @@ function renderDettaglioStanza() {
             html += '<div class="stanze-empty">Nessuna squadra dei partecipanti per questa giornata.</div>';
         } else {
             html += lista.map(r =>
-                '<button type="button" class="stanza-rank-row stanza-rank-click" title="Vedi formazione" aria-label="Vedi formazione di ' + escapeHtmlStanze(r.nomeSquadra) + '" onclick="visualizzaSquadraGenerica(\'' + r.uid + '\', \'' + String(r.nomeSquadra).replace(/'/g, "\\'") + '\', ' + giornataStanzaSelezionata + ', \'stanza\')">' +
+                '<button type="button" class="stanza-rank-row stanza-rank-click" title="Vedi formazione" aria-label="Vedi formazione di ' + escapeHtmlStanze(r.nomeSquadra) + '" onclick="visualizzaSquadraGenerica(\'' + r.uid + '\', \'' + String(r.nomeSquadra).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;") + '\', ' + giornataStanzaSelezionata + ', \'stanza\')">' +
                 '<div class="stanza-rank-pos">' + r.rank + '°</div>' +
                 '<div class="stanza-rank-main"><div class="stanza-rank-nome">' + escapeHtmlStanze(r.nomeSquadra) + '</div>' +
                 '<div class="stanza-rank-sub">' + escapeHtmlStanze(r.username) + ' · budget residuo ' + r.budgetResiduo + ' cr</div></div>' +
