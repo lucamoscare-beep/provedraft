@@ -8364,7 +8364,7 @@ window.addEventListener("appinstalled", () => {
   const t=setInterval(()=>{ pct=Math.min(92,pct+Math.random()*14); if(el())el().innerText=Math.floor(pct)+"%"; if(bar())bar().style.width=pct+"%"; },220);
   window.__nascondiCaricamento=function(){ clearInterval(t); if(el())el().innerText="100%"; if(bar())bar().style.width="100%";
     setTimeout(()=>{ const o=document.getElementById("app-loading-overlay"); if(o)o.style.display="none"; },250); };
-  setTimeout(()=>window.__nascondiCaricamento(),12000);
+  setTimeout(()=>window.__nascondiCaricamento(),5000);
 })();
 
 // [217] Cache utenti: una lettura sola riusata da tutte le pagine
