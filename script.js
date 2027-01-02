@@ -2318,6 +2318,17 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
         if (t0) t0.innerText = giornataCorrente;
     } catch (e) {}
     try {
+        // [249] Prima il conteggio pronto: lettura istantanea.
+        try {
+            const cDoc = await db.collection("configurazione").doc("conteggi").get();
+            const pronto = cDoc.exists ? cDoc.data()["giornata" + giornataCorrente] : null;
+            if (typeof pronto === "number") {
+                const b1 = document.getElementById("total-global-teams-count");
+                if (b1) b1.innerText = pronto;
+                try { localStorage.setItem("1di5-squadre-iscritte-" + giornataCorrente, String(pronto)); } catch (e) {}
+                return;
+            }
+        } catch (e) {}
         const snapshot = await getUtentiSnapshotCached(true) // [243] conteggio sempre fresco;
         let conteggioTotale = 0;
 
@@ -5539,6 +5550,12 @@ async function confermaFormazioneDefinitiva() {
 
         aggiornaOverlayCaricamento("Salvataggio in corso…");
         await userDocRef.set({ squadre: userSquadre }, { merge: true });
+        // [249] Conteggio pronto per giornata (richiede regola Firestore).
+        try {
+            await db.collection("configurazione").doc("conteggi").set(
+                { ["giornata" + ACTIVE_MATCHDAY]: firebase.firestore.FieldValue.increment(1) },
+                { merge: true });
+        } catch (e) {}
 
         nascondiOverlayCaricamento();
         mostraNotifica("Formazione Salvata!", `🎉 Squadra "<strong>${tempNomeSquadra}</strong>" convalidata e salvata con successo per la Giornata ${ACTIVE_MATCHDAY}!`, "success");

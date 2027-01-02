@@ -1,0 +1,5 @@
+Da aggiungere nelle regole Firestore, dentro match /configurazione/{doc}:
+allow read: if request.auth != null;
+allow update: if request.auth != null && doc == "conteggi"
+  && request.resource.data.diff(resource.data).affectedKeys().size() == 1;
+allow create: if request.auth != null && doc == "conteggi";
