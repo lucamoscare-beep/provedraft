@@ -8382,9 +8382,9 @@ async function getUtentiSnapshotCached(force=false){
 // Logo corretto: 1 bianco, DI azzurro unito, 5 bianco.
 // Nei pallini dorati il RUOLO (POR/DIF/CEN/ATT), non lettere a caso.
 function abbreviazioneRuoloCondivisione(ruolo) {
-    return { Portiere: "POR", Difensore: "DIF", Centrocampista: "CEN", Attaccante: "ATT" }[ruolo] || "";
+    return { Portiere: "P", Difensore: "D", Centrocampista: "C", Attaccante: "A" }[ruolo] || "";
 }
-function disegnaImmagineSquadraCondivisione(sq) {
+async function disegnaImmagineSquadraCondivisione(sq) {
     const W = 1080, H = 1350;
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
@@ -8392,6 +8392,14 @@ function disegnaImmagineSquadraCondivisione(sq) {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, "#071126"); grad.addColorStop(0.55, "#0a1f45"); grad.addColorStop(1, "#071126");
     ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    // [240] Sfondo stadio generato una volta, dati disegnati sopra.
+    try {
+        const sfondo = await new Promise((res, rej) => {
+            const im = new Image(); im.onload = () => res(im); im.onerror = rej;
+            im.src = "condivisione-sfondo.jpg";
+        });
+        ctx.drawImage(sfondo, 0, 0, W, H);
+    } catch (e) {}
     // Riflettori stadio
     [[70, 330], [1010, 330]].forEach(([x, y]) => {
         const g = ctx.createRadialGradient(x, y, 10, x, y, 360);
@@ -8420,42 +8428,39 @@ function disegnaImmagineSquadraCondivisione(sq) {
     ctx.fillStyle = "#ffffff"; ctx.font = "600 40px 'Barlow', Arial, sans-serif";
     ctx.fillText((sq.nomeSquadra || "La mia squadra") + " · Giornata " + giornata, W / 2, 300);
     // Campo in prospettiva
-    const pitch = [[170, 370], [910, 370], [1010, 1130], [70, 1130]];
+    const pitch = [[150, 390], [930, 390], [1000, 1080], [80, 1080]];
     const pg = ctx.createLinearGradient(0, 370, 0, 1130);
     pg.addColorStop(0, "#166534"); pg.addColorStop(1, "#14532d");
     ctx.beginPath(); pitch.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
     ctx.fillStyle = pg; ctx.fill();
     ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 3;
-    [560, 750, 940].forEach(y => {
-        const t = (y - 370) / 760, xl = 170 + (70 - 170) * t, xr = 910 + (1010 - 910) * t;
-        ctx.beginPath(); ctx.moveTo(xl, y); ctx.lineTo(xr, y); ctx.stroke();
-    });
-    ctx.beginPath(); ctx.ellipse(W / 2, 750, 105, 72, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(115, 735); ctx.lineTo(965, 735); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(W / 2, 735, 100, 95, 0, 0, Math.PI * 2); ctx.stroke();
     const reparti = ["Portiere", "Difensore", "Centrocampista", "Attaccante"];
-    const ys = [465, 655, 845, 1035];
+    const ys = [455, 610, 780, 970];
     reparti.forEach((ruolo, ri) => {
         const giocatori = (sq.schierati || []).filter(p => p && p.ruolo === ruolo);
         const n = giocatori.length || 1;
         giocatori.forEach((p, i) => {
             const x = W / 2 + (i - (n - 1) / 2) * (820 / Math.max(n, 1));
             const y = ys[ri];
-            const bg = ctx.createRadialGradient(x - 14, y - 16, 8, x, y, 52);
-            bg.addColorStop(0, "#fef08a"); bg.addColorStop(1, "#eab308");
-            ctx.beginPath(); ctx.arc(x, y, 50, 0, Math.PI * 2);
+            const coloreRuolo = { Portiere: "#facc15", Difensore: "#38bdf8", Centrocampista: "#4ade80", Attaccante: "#f87171" }[ruolo] || "#facc15";
+            ctx.beginPath(); ctx.arc(x, y, 34, 0, Math.PI * 2);
+            const bg = coloreRuolo;
             ctx.fillStyle = bg; ctx.fill();
             ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.stroke();
-            ctx.fillStyle = "#0a1428"; ctx.font = "900 30px 'Barlow Condensed', Arial, sans-serif";
+            ctx.fillStyle = "#0a1428"; ctx.font = "900 34px 'Barlow Condensed', Arial, sans-serif";
             ctx.fillText(abbreviazioneRuoloCondivisione(ruolo), x, y + 2);
             const nome = String(p.nome || "");
-            let fs = 30; ctx.font = "700 " + fs + "px 'Barlow', Arial, sans-serif";
+            let fs = 40; ctx.font = "700 " + fs + "px 'Barlow', Arial, sans-serif";
             const maxW = Math.min(230, 860 / Math.max(n, 1) - 14);
             while (ctx.measureText(nome).width > maxW - 24 && fs > 18) { fs -= 2; ctx.font = "700 " + fs + "px 'Barlow', Arial, sans-serif"; }
             const bw = Math.min(maxW, ctx.measureText(nome).width + 34);
             ctx.fillStyle = "rgba(7,17,38,0.94)";
-            ctx.beginPath(); ctx.roundRect(x - bw / 2, y + 60, bw, 46, 14); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(x - bw / 2, y + 42, bw, 56, 14); ctx.fill();
             ctx.strokeStyle = "rgba(56,189,248,0.8)"; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = "#ffffff"; ctx.fillText(nome, x, y + 84);
+            ctx.fillStyle = "#ffffff"; ctx.fillText(nome, x, y + 71);
         });
     });
     ctx.fillStyle = "#ffffff"; ctx.font = "italic 900 58px 'Barlow Condensed', Arial, sans-serif";
@@ -8472,7 +8477,7 @@ async function condividiSquadraRecap() {
     const testo = "Ho fatto la mia squadra su 1di5: " + (sq.nomeSquadra || "") +
         " (giornata " + giornata + "). Riesci a battermi? Gioca su https://1di5.it";
     try {
-        const canvas = disegnaImmagineSquadraCondivisione(sq);
+        const canvas = await disegnaImmagineSquadraCondivisione(sq);
         const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
         const file = new File([blob], "squadra-1di5.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -8514,7 +8519,7 @@ async function condividiSquadraSuSocial(rete) {
     // condivisione del telefono (WhatsApp/Telegram/Instagram/Facebook
     // la ricevono come foto). Solo se non e' possibile, link di testo.
     try {
-        const canvas0 = disegnaImmagineSquadraCondivisione(sq);
+        const canvas0 = await disegnaImmagineSquadraCondivisione(sq);
         const blob0 = await new Promise(res => canvas0.toBlob(res, "image/png"));
         const file0 = new File([blob0], "squadra-1di5.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file0] })) {
@@ -8529,7 +8534,7 @@ async function condividiSquadraSuSocial(rete) {
         // Instagram da browser non accetta testo/immagine gia' pronti:
         // proviamo la condivisione nativa con immagine, altrimenti scarichiamo.
         try {
-            const canvas = disegnaImmagineSquadraCondivisione(sq);
+            const canvas = await disegnaImmagineSquadraCondivisione(sq);
             const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
             const file = new File([blob], "squadra-1di5.png", { type: "image/png" });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
