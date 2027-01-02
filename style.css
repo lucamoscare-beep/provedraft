@@ -7676,3 +7676,23 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 .caricamento-box { background:#0b1c3a; border:1px solid #38bdf8; border-radius:18px; padding:26px 34px; color:#fff; font-weight:800; font-size:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
 .caricamento-spinner { width:44px; height:44px; border-radius:50%; border:5px solid rgba(56,189,248,0.25); border-top-color:#facc15; animation:caricamento-gira 0.8s linear infinite; }
 @keyframes caricamento-gira { to { transform:rotate(360deg); } }
+
+/* [230] Modali differenziate: ognuna col suo colore */
+.modale-mister-oro { text-align:center; margin-bottom:6px; }
+.modale-mister-oro img { height:120px; filter:drop-shadow(0 0 22px rgba(250,204,21,.55)); }
+#onboarding-benvenuto-modal .new-mission-modal-card { border-color:rgba(250,204,21,.7)!important; background:radial-gradient(circle at 50% 0%,rgba(250,204,21,.22),transparent 55%),linear-gradient(180deg,#0d2148,#081630)!important; box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 38px rgba(250,204,21,.30)!important; }
+#onboarding-tour-modal .new-mission-modal-card { border-color:rgba(45,212,191,.7)!important; background:radial-gradient(circle at 50% 0%,rgba(45,212,191,.20),transparent 55%),linear-gradient(180deg,#0a2a33,#081630)!important; box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 38px rgba(45,212,191,.28)!important; }
+#onboarding-tour-modal .new-mission-modal-icon { background:linear-gradient(135deg,#2dd4bf,#0d9488)!important; }
+#onboarding-tour-modal .new-mission-modal-go { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#04241f; }
+#new-mission-modal .new-mission-modal-card { border-color:rgba(167,139,250,.75)!important; background:radial-gradient(circle at 50% 0%,rgba(139,92,246,.28),transparent 55%),linear-gradient(180deg,#22104d,#0d0a2e)!important; box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 42px rgba(139,92,246,.40)!important; }
+#new-mission-modal .new-mission-modal-icon { background:linear-gradient(135deg,#a78bfa,#7c3aed)!important; }
+#new-mission-modal .new-mission-modal-go { background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; }
+#mission-done-modal .new-mission-modal-card { border-color:rgba(74,222,128,.75)!important; background:radial-gradient(circle at 50% 0%,rgba(34,197,94,.24),transparent 55%),linear-gradient(180deg,#0a2e1c,#081630)!important; box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 42px rgba(34,197,94,.35)!important; }
+#mission-done-modal .new-mission-modal-icon { background:linear-gradient(135deg,#4ade80,#16a34a)!important; }
+#mission-done-modal .new-mission-modal-go { background:linear-gradient(135deg,#4ade80,#16a34a); color:#052e16; }
+#stanza-invite-modal .new-mission-modal-card { background:radial-gradient(circle at 50% 0%,rgba(52,211,153,.22),transparent 55%),linear-gradient(180deg,#0a2e22,#081630)!important; }
+#installa-app-modal .new-mission-modal-card { background:radial-gradient(circle at 50% 0%,rgba(56,189,248,.24),transparent 55%),linear-gradient(180deg,#0a2547,#081630)!important; }
+.new-mission-modal-icon { width:84px!important; height:84px!important; font-size:38px!important; border-radius:50%!important; }
+
+/* [233] Testi introduttivi Stanze leggibili */
+.stanze-form-note { font-size:15px !important; line-height:1.5 !important; color:#dbeafe !important; }

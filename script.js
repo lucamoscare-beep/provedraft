@@ -2401,7 +2401,11 @@ async function ottieniNomiSquadreGlobaliGiornata(giornata) {
 function verificaDisponibilitaVotiOk() {
     const ultimaGiornataVoti = getUltimaGiornataConVoti();
     const fileName = `voti_ok${ultimaGiornataVoti}.xlsx`;
-    return fetch(fileName, { method: "HEAD", cache: "no-store" })
+    // [232] Timeout: un HEAD appeso non deve bloccare le missioni.
+    const ctrlVoti = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timerVoti = ctrlVoti ? setTimeout(() => ctrlVoti.abort(), 5000) : null;
+    return fetch(fileName, { method: "HEAD", cache: "no-store", signal: ctrlVoti ? ctrlVoti.signal : undefined })
+        .finally(() => { if (timerVoti) clearTimeout(timerVoti); })
         .then(res => {
             isVotiOkAvailable = res.ok;
             updateHomeStatusBannerState();
@@ -3849,12 +3853,18 @@ async function apriProfiloUtente(targetUserId) {
     });
 
     try {
-        let userDoc = await db.collection("utenti").doc(targetUserId).get();
+        // [234] Timeout + un secondo tentativo: mai Statistiche appese.
+        const leggiDocUtente = () => Promise.race([
+            db.collection("utenti").doc(targetUserId).get(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))]);
+        let userDoc;
+        try { userDoc = await leggiDocUtente(); }
+        catch (e1) { userDoc = await leggiDocUtente(); }
         if (richiestaSeq !== profiloRichiestaSeq) return; // profilo cambiato nel frattempo
         if (!userDoc.exists && isViewingOwnProfile && currentUser) {
             // [113] Proprio profilo senza documento: ricrealo e rileggi.
             try { await assicuraDocumentoUtente(currentUser); } catch (e) {}
-            userDoc = await db.collection("utenti").doc(targetUserId).get();
+            userDoc = await leggiDocUtente();
             if (richiestaSeq !== profiloRichiestaSeq) return;
         }
         if (!userDoc.exists) {
@@ -3966,7 +3976,7 @@ async function apriProfiloUtente(targetUserId) {
 
         const [podiStats, stanzeMissioni] = await Promise.all([
             ottieniPodiStats(targetUserId),
-            caricaDatiStanzeMissioni(targetUserId, true)
+            caricaDatiStanzeMissioni(targetUserId) // [232] cache 2 min, niente rilettura forzata
         ]);
         if (richiestaSeq !== profiloRichiestaSeq) return;
 
@@ -4105,9 +4115,10 @@ async function apriSchermataMissioni(targetUserId, opzioni) {
 
     try {
         const [userDoc, podiStats, stanzeMissioni] = await Promise.all([
-            db.collection("utenti").doc(uid).get(),
+            Promise.race([db.collection("utenti").doc(uid).get(),
+                new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))]), // [232]
             ottieniPodiStats(uid),
-            caricaDatiStanzeMissioni(uid, true)
+            caricaDatiStanzeMissioni(uid) // [232] cache 2 min, niente rilettura forzata
         ]);
         if (richiestaSeq !== missioniRichiestaSeq) return; // schermata riaperta nel frattempo
         const baseData = userDoc.exists ? userDoc.data() : {};
@@ -4124,9 +4135,15 @@ async function apriSchermataMissioni(targetUserId, opzioni) {
         if (currentUser && uid === currentUser.uid) verificaMissioniCompletate(uData);
     } catch (e) {
         if (richiestaSeq !== missioniRichiestaSeq) return;
-        ultimiDatiUtenteMissioni = {};
-        if (paginaPropria) segnaMissioniComeViste({});
-        renderizzaTraguardi({});
+        // [232] Se una lettura fallisce/va in timeout, mostra gli
+        // ultimi dati buoni invece di azzerare le missioni.
+        const datiBuoni = (paginaPropria && ultimiDatiUtenteMissioni &&
+            ultimiDatiUtenteMissioni.uid === uid &&
+            Array.isArray(ultimiDatiUtenteMissioni.squadre))
+            ? ultimiDatiUtenteMissioni : {};
+        ultimiDatiUtenteMissioni = datiBuoni;
+        if (paginaPropria) segnaMissioniComeViste(datiBuoni);
+        renderizzaTraguardi(datiBuoni);
         // [102] Fallback senza errori: carta assente = cima pagina.
         scorriAllaMissioneNuovaSePendente();
     }
@@ -4301,7 +4318,10 @@ let recapOrigine = "classifica";
 async function visualizzaSquadraGenerica(userId, nomeSquadra, giornata, origine) {
     recapOrigine = origine === "stanza" ? "stanza" : "classifica";
     try {
-        const doc = await db.collection("utenti").doc(userId).get();
+        // [236] Timeout apertura squadra da classifica.
+        const doc = await Promise.race([
+            db.collection("utenti").doc(userId).get(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))]);
         if (!doc.exists) {
             mostraNotifica("Utente Non Trovato", "Impossibile trovare l'allenatore selezionato.", "error");
             return;
@@ -4363,6 +4383,11 @@ function renderRecapScreenReadOnly(sq, usernameOwner, fromClassifica = false, ow
 
     const btnModifica = document.getElementById("btn-recap-modifica-formazione");
     const isOwner = currentUser && ownerUserId === currentUser.uid;
+    // [229] Condivisione solo delle proprie formazioni.
+    const btnCondividi = document.getElementById("btn-recap-condividi");
+    if (btnCondividi) btnCondividi.style.display = isOwner ? "" : "none";
+    const rigaSocial = document.querySelector(".social-share-row");
+    if (rigaSocial) rigaSocial.style.display = isOwner ? "" : "none";
     const giornataSquadra = sq.giornata !== undefined ? sq.giornata : ACTIVE_MATCHDAY;
     const isMarketOpenForThisTeam = isMarketOpenForMatchday(giornataSquadra);
 
@@ -6689,32 +6714,35 @@ async function assicuraSnapshotUtentiStanze() {
 
 async function caricaStanzeUtente(uid) {
     if (!uid) return [];
+    // [232] Le due letture partono insieme (prima erano in fila:
+    // query membriUids, poi scansione di TUTTE le stanze per le
+    // stanze vecchie senza membriUids) e ognuna ha un timeout:
+    // se una resta appesa, si usano i risultati dell'altra invece
+    // di bloccare Missioni/Stanze all'infinito.
+    const conTimeout = (promessa) => Promise.race([
+        promessa,
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
+    ]);
+    const [perMembri, tutte] = await Promise.allSettled([
+        conTimeout(db.collection("stanze").where("membriUids", "array-contains", uid).get()),
+        conTimeout(db.collection("stanze").get())
+    ]);
     const perId = {};
-    try {
-        const snap = await db.collection("stanze")
-            .where("membriUids", "array-contains", uid).get();
-        snap.docs.forEach(doc => { perId[doc.id] = Object.assign({ id: doc.id }, doc.data()); });
-    } catch (e) { /* si prova comunque il recupero qui sotto */ }
-    try {
-        // Stanze vecchie senza membriUids: la query sopra non le vede.
-        // Vanno cercate sempre (non solo se la query torna vuota),
-        // altrimenti chi e' anche in una stanza normale non le vede
-        // piu'. Se le regole Firestore un giorno vieteranno la lettura
-        // di tutte le stanze, questo blocco fallira' in silenzio e
-        // resteranno i risultati della query su membriUids.
-        const snap = await db.collection("stanze").get();
-        snap.docs.forEach(doc => {
+    if (perMembri.status === "fulfilled") {
+        perMembri.value.docs.forEach(doc => { perId[doc.id] = Object.assign({ id: doc.id }, doc.data()); });
+    }
+    if (tutte.status === "fulfilled") {
+        tutte.value.docs.forEach(doc => {
             const d = doc.data();
             if ((d.membri || []).some(m => m && m.uid === uid)) {
                 perId[doc.id] = Object.assign({ id: doc.id }, d);
             }
         });
-    } catch (e) { /* restano le stanze trovate con membriUids */ }
+    }
     const stanze = Object.values(perId);
     stanze.sort((a, b) => (b.creataIl || 0) - (a.creataIl || 0));
     return stanze;
 }
-
 async function caricaMieStanze() {
     if (!currentUser) { mieStanze = []; return mieStanze; }
     mieStanze = await caricaStanzeUtente(currentUser.uid);
@@ -8343,9 +8371,9 @@ window.addEventListener("appinstalled", () => {
 let __utentiCache=null, __utentiCacheAt=0, __utentiPromise=null;
 async function getUtentiSnapshotCached(force=false){
   const now=Date.now();
-  if(!force && __utentiCache && now-__utentiCacheAt<60000) return __utentiCache;
+  if(!force && __utentiCache && now-__utentiCacheAt<300000) return __utentiCache;
   if(__utentiPromise) return __utentiPromise;
-  __utentiPromise=db.collection("utenti").get().then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
+  __utentiPromise=Promise.race([db.collection("utenti").get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]).then(s=>{__utentiCache=s;__utentiCacheAt=Date.now();__utentiPromise=null;return s;})
     .catch(e=>{__utentiPromise=null;throw e;});
   return __utentiPromise;
 }
@@ -8527,6 +8555,11 @@ function mostraCaricamento() {
         const o = document.getElementById("caricamento-overlay");
         if (o && __caricamentoAttivi > 0) o.style.display = "flex";
     }, 250);
+    setTimeout(() => { // [231] sicurezza: mai bloccato
+        __caricamentoAttivi = 0;
+        const o = document.getElementById("caricamento-overlay");
+        if (o) o.style.display = "none";
+    }, 10000);
 }
 function nascondiCaricamento() {
     __caricamentoAttivi = Math.max(0, __caricamentoAttivi - 1);
