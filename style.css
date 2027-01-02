@@ -7708,3 +7708,6 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 #btn-recap-modifica-formazione::after { content:""; position:absolute; top:0; left:-80%; width:60%; height:100%; background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent); animation:draft-card-shine 2.8s ease-in-out infinite; }
 .social-share-row { background:transparent !important; border:2px solid #38bdf8; }
 .condividi-squadra-label { color:#ffffff !important; }
+
+/* [251] Benvenuto: Mister con carte, non icona Mister del Mese */
+.modale-benvenuto-carte img { width:220px; max-width:80%; border-radius:16px; }
