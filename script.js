@@ -2309,6 +2309,14 @@ async function caricaDatiUtenteCloud() {
 }
 
 async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_MATCHDAY) {
+    // [248] Ultimo numero noto subito, poi aggiornamento fresco.
+    try {
+        const ultimo = localStorage.getItem("1di5-squadre-iscritte-" + giornataCorrente);
+        const b0 = document.getElementById("total-global-teams-count");
+        if (b0 && ultimo) b0.innerText = ultimo;
+        const t0 = document.getElementById("global-teams-giornata-num");
+        if (t0) t0.innerText = giornataCorrente;
+    } catch (e) {}
     try {
         const snapshot = await getUtentiSnapshotCached(true) // [243] conteggio sempre fresco;
         let conteggioTotale = 0;
@@ -2338,6 +2346,7 @@ async function calcolaEVisualizzaTotaleSquadreGlobali(giornataCorrente = ACTIVE_
         const badgeEl = document.getElementById("total-global-teams-count");
         if (badgeEl) {
             badgeEl.innerText = conteggioTotale;
+            try { localStorage.setItem("1di5-squadre-iscritte-" + giornataCorrente, String(conteggioTotale)); } catch (e) {}
             badgeEl.classList.toggle("cifre-4", String(conteggioTotale).length === 4);
             badgeEl.classList.toggle("cifre-5", String(conteggioTotale).length >= 5);
             badgeEl.style.cursor = "pointer";
