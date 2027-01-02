@@ -7696,3 +7696,9 @@ button.btn-classifica-eye { color: #38bdf8 !important; }
 
 /* [233] Testi introduttivi Stanze leggibili */
 .stanze-form-note { font-size:15px !important; line-height:1.5 !important; color:#dbeafe !important; }
+
+/* [237] Recap: Classifiche senza ombra con shine, barra condivisione unica */
+#btn-recap-back-classifica { box-shadow:none !important; position:relative; overflow:hidden; }
+#btn-recap-back-classifica::after { content:""; position:absolute; top:0; left:-80%; width:60%; height:100%; background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent); animation:draft-card-shine 2.8s ease-in-out infinite; }
+.social-share-row { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,#facc15,#eab308); border-radius:16px; padding:10px 14px; margin-bottom:15px; }
+.condividi-squadra-label { background:none; border:none; color:#111827; font-weight:900; font-size:16px; cursor:pointer; flex:1; text-align:left; padding:6px 0; }

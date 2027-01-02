@@ -1203,17 +1203,14 @@
             <button id="btn-recap-modifica-formazione" onclick="avviaModificaFormazioneSalvata()" class="btn-action-primary" style="display:none; background: linear-gradient(135deg, #38bdf8, #0284c7); padding:8px 14px; font-size:12px; flex:none;">
                 <i class="fa-solid fa-pen-to-square"></i> Modifica Formazione
             </button>
-            <button id="btn-recap-condividi" onclick="condividiSquadraRecap()" class="btn-condividi-1di5" type="button">
-                <i class="fa-solid fa-share-nodes"></i> Condividi squadra
-            </button>
             <button id="btn-recap-back-classifica" onclick="tornaDaRecap()" class="btn-action-primary" style="background:linear-gradient(135deg, #f59e0b, #d97706); padding:8px 14px; font-size:12px; display:none; flex:none;">
-                <i class="fa-solid fa-ranking-star"></i> Classifica
+                <i class="fa-solid fa-ranking-star"></i> Classifiche
             </button>
         </div>
     </div>
 
-    <div class="social-share-row" aria-label="Condividi sui social">
-        <span>Condividi su</span>
+    <div class="social-share-row" id="btn-recap-condividi" aria-label="Condividi squadra">
+        <button type="button" class="condividi-squadra-label" onclick="condividiSquadraRecap()"><i class="fa-solid fa-share-nodes"></i> Condividi squadra</button>
         <button type="button" class="social-btn whatsapp" onclick="condividiSquadraSuSocial('whatsapp')" aria-label="Condividi su WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
         <button type="button" class="social-btn instagram" onclick="condividiSquadraSuSocial('instagram')" aria-label="Condividi su Instagram"><i class="fa-brands fa-instagram"></i></button>
         <button type="button" class="social-btn facebook" onclick="condividiSquadraSuSocial('facebook')" aria-label="Condividi su Facebook"><i class="fa-brands fa-facebook-f"></i></button>
